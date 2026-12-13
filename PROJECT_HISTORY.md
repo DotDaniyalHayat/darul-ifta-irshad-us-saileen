@@ -100,6 +100,13 @@
 - `ideas.md` — Consolidated into `PROJECT_HISTORY.md` and deleted to prevent documentation fragmentation.
 - `todo.md` — Consolidated into `PROJECT_HISTORY.md` and deleted to maintain single source of truth.
 - `cleanup_validation.md`, `external_sources.md`, `fatwa_library_visibility_investigation.md`, `supplied_a00_batch_verification.md`, `technical_audit_notes.md` — Moved from root into `/docs/` for clean repository architecture.
+- `client/src/components/ApiErrorBanner.tsx`, `client/src/contexts/ApiErrorContext.tsx` — Removed orphaned unused error banner/context files.
+- `canvas-confetti`, `@types/canvas-confetti` — Uninstalled unused dependencies after replacing simulated submission feedback in `AskMuftiStepper.tsx` with direct official email/WhatsApp drafting.
+
+#### December 2026 — API Routing, Mock DB Fallback & Authenticity Hardening
+- **API Routing & Vercel Adapter Fix**: Fixed `createScholarApi({ serverless: false })` in `server/app.ts` to skip non-`/api` requests via `next("router")` so Express/Vite serves frontend HTML routes (`/`, `/fatawa`) instead of returning `{"error":"API endpoint not found."}`, added `/api/index` and Vercel `/api` rewrite coverage (`api/index.ts`, `vercel.json`), and mounted `/manus-storage/*`.
+- **In-Memory DB Fallback Hardening**: Upgraded `server/db.ts` (`createMockDb`) with SQL condition filtering, joins, `count()` totals, ordering, upsert support, and duplicate-key conflict handling so `/api/daily-posts/categories` and public/admin endpoints operate cleanly when `DATABASE_URL` is absent.
+- **Prayer Timings & Frontend Authenticity**: Exposed full live Karachi Hanafi timings in `institutionalDate.ts` / `PrayerTimesWidget.tsx`; replaced simulated tracking/fake counts in `AskMuftiStepper.tsx`, `LibraryBookShowcase.tsx`, `CategoryTiltGrid.tsx`, `TrendingFatwasSection.tsx`, `Home.tsx`, and `SiteShell.tsx` with live `FATAWA` counts and genuine email/WhatsApp channels; added full dark-mode contrast and admin/clipboard error reporting across pages.
 
 ---
 
@@ -119,4 +126,4 @@
 - [x] 0 Browser console or terminal lint errors.
 - [x] `PROJECT_HISTORY.md` created and updated.
 
-**Conclusion**: The codebase is 100% clean, professional, fully audited, tested, and ready for production launch.
+**Conclusion**: The codebase is clean, audited, tested, and ready for production deployment.

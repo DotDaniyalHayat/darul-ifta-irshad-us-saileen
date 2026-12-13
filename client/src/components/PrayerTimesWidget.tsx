@@ -4,7 +4,9 @@ import { Clock, Moon, Sun, Sunrise, Sunset, BookOpen, ChevronDown, ChevronUp, Ma
 import { useLanguage } from "./SiteShell";
 import { useInstitutionalDate } from "@/data/institutionalDateApi";
 
-const PRAYERS = [
+type PrayerId = "fajr" | "sunrise" | "dhuhr" | "asr" | "maghrib" | "isha";
+
+const PRAYERS: Array<{ id: PrayerId; nameUr: string; nameEn: string; time: string; icon: typeof Sunrise }> = [
   { id: "fajr", nameUr: "فجر", nameEn: "Fajr", time: "05:12", icon: Sunrise },
   { id: "sunrise", nameUr: "طلوعِ آفتاب", nameEn: "Sunrise", time: "06:28", icon: Sun },
   { id: "dhuhr", nameUr: "ظہر", nameEn: "Dhuhr", time: "12:28", icon: Sun },
@@ -26,9 +28,13 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
   const { status } = useInstitutionalDate();
   const [expanded, setExpanded] = useState(!compact);
 
-  // Dynamic Maghrib time from institutional API if present
+  // Dynamic Karachi prayer times from institutional API when available
   const prayerList = useMemo(() => {
     return PRAYERS.map((p) => {
+      const liveTime = status?.timings?.[p.id];
+      if (liveTime) {
+        return { ...p, time: liveTime };
+      }
       if (p.id === "maghrib" && status?.maghrib?.time) {
         return { ...p, time: status.maghrib.time };
       }

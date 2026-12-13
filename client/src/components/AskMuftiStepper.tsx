@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock, FileText, Lock, Paperclip, Search, Send, Shield, Sparkles, User } from "lucide-react";
-import confetti from "canvas-confetti";
+import { ArrowLeft, ArrowRight, Lock, Mail, MessageCircle, Paperclip, Phone, Send, Shield } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "./SiteShell";
+
+const OFFICIAL_EMAIL = "ask.darulifa.irshadussaaileen@gmail.com";
+const WHATSAPP_NUMBER = "923332617671";
 
 const CATEGORY_OPTIONS = [
   { id: "Worship", ur: "عبادات (نماز، روزہ، زکوٰۃ، حج)", en: "Worship (Salah, Fasting, Hajj)" },
@@ -18,11 +20,10 @@ export function AskMuftiStepper() {
   const { language } = useLanguage();
   const urdu = language === "ur";
 
-  const [activeTab, setActiveTab] = useState<"submit" | "track">("submit");
+  const [activeTab, setActiveTab] = useState<"submit" | "followup">("submit");
   const [step, setStep] = useState(1);
   const totalSteps = 4;
 
-  // Form State
   const [category, setCategory] = useState("Worship");
   const [subject, setSubject] = useState("");
   const [name, setName] = useState("");
@@ -30,19 +31,35 @@ export function AskMuftiStepper() {
   const [phone, setPhone] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [questionText, setQuestionText] = useState("");
-  const [attachedFileName, setAttachedFileName] = useState("");
-  const [submittedTrackingId, setSubmittedTrackingId] = useState("");
+  const [draftPrepared, setDraftPrepared] = useState<"email" | "whatsapp" | null>(null);
 
-  // Tracking query state
-  const [trackingInput, setTrackingInput] = useState("");
-  const [trackingResult, setTrackingResult] = useState<{
-    id: string;
-    subject: string;
-    status: string;
-    submittedDate: string;
-    assignedTo: string;
-    eta: string;
-  } | null>(null);
+  const selectedCategoryLabel = useMemo(() => {
+    const match = CATEGORY_OPTIONS.find((item) => item.id === category);
+    return match ? (urdu ? match.ur : match.en) : category;
+  }, [category, urdu]);
+
+  const structuredBody = useMemo(() => {
+    return [
+      `Subject: ${subject.trim()}`,
+      `Category: ${selectedCategoryLabel}`,
+      `Inquirer: ${isAnonymous ? "Anonymous" : name.trim() || "Not provided"}`,
+      `WhatsApp / Phone: ${phone.trim() || "Not provided"}`,
+      `Email: ${email.trim() || "Not provided"}`,
+      "",
+      "Question:",
+      questionText.trim(),
+      "",
+      "Note: If you have supporting documents or screenshots, please attach them directly when sending this message.",
+    ].join("\n");
+  }, [email, isAnonymous, name, phone, questionText, selectedCategoryLabel, subject]);
+
+  const mailtoUrl = useMemo(() => {
+    return `mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent(`Fatwa request: ${subject.trim()}`)}&body=${encodeURIComponent(structuredBody)}`;
+  }, [structuredBody, subject]);
+
+  const whatsappUrl = useMemo(() => {
+    return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(structuredBody)}`;
+  }, [structuredBody]);
 
   const handleNext = () => {
     if (step === 1 && !subject.trim()) {
@@ -50,7 +67,7 @@ export function AskMuftiStepper() {
       return;
     }
     if (step === 2 && !isAnonymous && !name.trim()) {
-      toast.error(urdu ? "براہِ کرم اپنا نام یا شناخت درج کریں، یا 'پوشیدہ' منتخب کریں۔" : "Please enter your name or enable anonymous mode.");
+      toast.error(urdu ? "براہِ کرم اپنا نام درج کریں، یا 'پوشیدہ' منتخب کریں۔" : "Please enter your name or enable anonymous mode.");
       return;
     }
     if (step === 3 && questionText.trim().length < 20) {
@@ -64,40 +81,18 @@ export function AskMuftiStepper() {
     setStep((prev) => Math.max(prev - 1, 1));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleOpenEmailDraft = (e: React.FormEvent) => {
     e.preventDefault();
-    const trackingCode = `FS-${Math.floor(1000 + Math.random() * 9000)}`;
-    setSubmittedTrackingId(trackingCode);
-
-    // Fire celebration confetti
-    try {
-      confetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ["#D1AC5B", "#075A9B", "#064E3B", "#FFFFFF"],
-      });
-    } catch {
-      // fallback if canvas not available
-    }
-
-    toast.success(urdu ? "آپ کا سوال کامیابی سے موصول ہو گیا ہے" : "Your question was successfully received!");
+    setDraftPrepared("email");
+    toast.success(urdu ? "ای میل کا مسودہ تیار کر دیا گیا ہے" : "Email draft prepared in your mail client");
+    window.setTimeout(() => {
+      window.location.href = mailtoUrl;
+    }, 0);
   };
 
-  const handleLookupTracking = (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = trackingInput.trim().toUpperCase();
-    if (!clean) return;
-
-    // Simulate status check
-    setTrackingResult({
-      id: clean,
-      subject: urdu ? "وراثت اور مشترکہ جائیداد کی شرعی تقسیم" : "Islamic division of joint property & estate",
-      status: urdu ? "زیرِ تحقیق مفتیانِ کرام" : "Under Scholarly Review",
-      submittedDate: "12 Oct 2026",
-      assignedTo: urdu ? "حضرت مولانا مفتی عبد المنان صاحب" : "Hazrat Maulana Mufti Abdul Mannan Sahib",
-      eta: urdu ? "24 تا 48 گھنٹے" : "Within 24 to 48 Hours",
-    });
+  const handleOpenWhatsAppDraft = () => {
+    setDraftPrepared("whatsapp");
+    toast.success(urdu ? "واٹس ایپ پیغام تیار کر دیا گیا ہے" : "WhatsApp inquiry message opened");
   };
 
   const resetForm = () => {
@@ -108,14 +103,12 @@ export function AskMuftiStepper() {
     setPhone("");
     setIsAnonymous(false);
     setQuestionText("");
-    setAttachedFileName("");
-    setSubmittedTrackingId("");
+    setDraftPrepared(null);
   };
 
   return (
     <section className="relative overflow-hidden bg-[#FAF7F0] dark:bg-[#041226] px-5 py-20 sm:px-8 lg:py-28" id="ask-mufti">
       <div className="mx-auto max-w-4xl">
-        {/* Section Header */}
         <div className="text-center">
           <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#C89C46]">
             <span className="h-px w-8 bg-[#C89C46]" />
@@ -125,16 +118,15 @@ export function AskMuftiStepper() {
           <h2 className={`mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#10223A] dark:text-white ${
             urdu ? "font-urdu leading-tight" : "font-display"
           }`}>
-            {urdu ? "مفتی صاحب سے شرعی مسئلہ دریافت کریں" : "Consult a Mufti & Submit Question"}
+            {urdu ? "مفتی صاحب سے شرعی مسئلہ دریافت کریں" : "Prepare an Inquiry for Our Scholars"}
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#596C80] dark:text-white/70">
             {urdu
-              ? "اپنا مسئلہ اعتماد اور مکمل رازداری کے ساتھ لکھیں۔ معتبر مفتیانِ کرام قرآن و سنت کی روشنی میں تحقیق کے بعد جواب مرحمت فرمائیں گے۔"
-              : "Submit your theological or jurisprudence question with complete confidentiality. Reviewed under recognized Hanafi scholars with verified references."}
+              ? "اپنا مسئلہ ترتیب سے تحریر کریں اور سرکاری ای میل یا واٹس ایپ کے ذریعے دارالافتاء کو ارسال کریں۔"
+              : "Compose your question step by step, then send it directly to our official Darul Ifta email or WhatsApp desk."}
           </p>
         </div>
 
-        {/* Tab Selector: Submit vs Track */}
         <div className="mt-10 flex justify-center">
           <div className="inline-flex rounded-lg border border-[#D5CDC0] dark:border-white/10 bg-white/70 dark:bg-white/5 p-1 text-xs">
             <button
@@ -146,404 +138,353 @@ export function AskMuftiStepper() {
                   : "text-[#586A7E] dark:text-white/70 hover:text-[#10223A] dark:hover:text-white"
               }`}
             >
-              {urdu ? "نیا سوال جمع کریں" : "Submit New Question"}
+              {urdu ? "نیا سوال تیار کریں" : "Compose Question"}
             </button>
             <button
               type="button"
-              onClick={() => setActiveTab("track")}
+              onClick={() => setActiveTab("followup")}
               className={`rounded-md px-5 py-2.5 font-semibold transition ${
-                activeTab === "track"
+                activeTab === "followup"
                   ? "bg-[#075A9B] text-white shadow-sm dark:bg-[#D1AC5B] dark:text-[#041226]"
                   : "text-[#586A7E] dark:text-white/70 hover:text-[#10223A] dark:hover:text-white"
               }`}
             >
-              {urdu ? "پہلے سے جمع شدہ سوال کا اسٹیٹس دیکھیں" : "Track Existing Question"}
+              {urdu ? "پہلے بھیجے گئے سوال پر رابطہ" : "Follow Up on an Inquiry"}
             </button>
           </div>
         </div>
 
-        {/* Submission Stepper Card */}
         {activeTab === "submit" && (
           <div className="mt-8 overflow-hidden rounded-2xl border border-[#D7CEC0] dark:border-white/10 bg-white dark:bg-[#071F3D] shadow-[0_20px_50px_rgba(4,18,38,0.08)]">
-            {submittedTrackingId ? (
-              /* Success Confirmation Card */
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="p-8 sm:p-12 text-center"
-                dir={urdu ? "rtl" : "ltr"}
-              >
-                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#1E7246]/10 text-[#1E7246]">
-                  <CheckCircle2 className="h-10 w-10" />
-                </div>
-                <h3 className={`mt-5 text-2xl sm:text-3xl font-bold text-[#10223A] dark:text-white ${
-                  urdu ? "font-urdu" : "font-display"
-                }`}>
-                  {urdu ? "جزاکم اللہ خیراً، آپ کا سوال موصول ہو چکا ہے!" : "Your Question Has Been Successfully Registered!"}
-                </h3>
-                <p className="mt-2 text-sm text-[#5B6D82] dark:text-white/70">
-                  {urdu
-                    ? "دارالافتاء کے نگراں مفتیانِ کرام آپ کے مسئلے کا مکمل شرعی و فقہی جائزہ لے رہے ہیں۔"
-                    : "The supervisory scholarly board has queued your inquiry for research and authoritative response."}
-                </p>
-
-                <div className="mx-auto mt-6 inline-flex flex-col items-center justify-center rounded-xl border border-[#D1AC5B]/40 bg-[#FCFAF5] dark:bg-white/5 p-4 sm:px-8">
-                  <span className="text-[11px] font-bold uppercase tracking-widest text-[#936E27] dark:text-[#F3D794]">
-                    {urdu ? "آپ کا سوال ٹریکنگ کوڈ" : "Your Tracking Reference ID"}
-                  </span>
-                  <span className="mt-1 font-mono text-2xl sm:text-3xl font-bold tracking-wider text-[#075A9B] dark:text-[#D1AC5B]">
-                    #{submittedTrackingId}
-                  </span>
-                </div>
-
-                <div className="mt-8 flex flex-wrap justify-center gap-3">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(submittedTrackingId);
-                      toast.success(urdu ? "ٹریکنگ کوڈ کاپی ہو گیا" : "Tracking ID copied");
-                    }}
-                    className="rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white/70 dark:bg-white/5 px-5 py-2.5 text-xs font-semibold hover:bg-black/5"
-                  >
-                    {urdu ? "کوڈ محفوظ کریں" : "Copy Tracking ID"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={resetForm}
-                    className="rounded-lg bg-[#075A9B] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#064A80]"
-                  >
-                    {urdu ? "ایک اور سوال جمع کریں" : "Ask Another Question"}
-                  </button>
-                </div>
-              </motion.div>
-            ) : (
-              <div>
-                {/* Stepper Progress Bar */}
-                <div className="border-b border-[#E7DFD0] dark:border-white/10 bg-[#FAF7F0] dark:bg-white/[0.02] p-4 sm:p-6">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#6E8094] dark:text-white/70 mb-3">
-                    <span>
-                      {urdu ? `مرحلہ ${step} از ${totalSteps}` : `Step ${step} of ${totalSteps}`}
-                    </span>
-                    <span className="font-bold text-[#075A9B] dark:text-[#D1AC5B]">
-                      {step === 1 && (urdu ? "موضوع اور عنوان" : "Subject & Category")}
-                      {step === 2 && (urdu ? "سائل کی تفصیلات" : "Your Contact Info")}
-                      {step === 3 && (urdu ? "مسئلے کی تفصیل" : "Question Detail")}
-                      {step === 4 && (urdu ? "نظرِ ثانی اور تصدیق" : "Review & Submit")}
-                    </span>
-                  </div>
-                  {/* Visual Bar */}
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5DDD0] dark:bg-white/10">
-                    <motion.div
-                      className="h-full bg-[#075A9B] dark:bg-[#D1AC5B]"
-                      animate={{ width: `${(step / totalSteps) * 100}%` }}
-                      transition={{ duration: 0.3 }}
-                    />
-                  </div>
-                </div>
-
-                {/* Form Step Body */}
-                <form onSubmit={handleSubmit} className="p-6 sm:p-8" dir={urdu ? "rtl" : "ltr"}>
-                  <AnimatePresence mode="wait">
-                    {step === 1 && (
-                      <motion.div
-                        key="step1"
-                        initial={{ opacity: 0, x: urdu ? -20 : 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: urdu ? 20 : -20 }}
-                        className="space-y-6"
-                      >
-                        <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
-                            {urdu ? "شرعی باب / کیٹیگری منتخب کریں" : "Select Jurisprudence Category"}
-                          </label>
-                          <select
-                            value={category}
-                            onChange={(e) => setCategory(e.target.value)}
-                            className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#071F3D] px-4 py-3 text-sm outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
-                          >
-                            {CATEGORY_OPTIONS.map((c) => (
-                              <option key={c.id} value={c.id}>
-                                {urdu ? c.ur : c.en}
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
-                            {urdu ? "سوال کا مختصر عنوان" : "Question Subject / One-Line Title"}
-                          </label>
-                          <input
-                            type="text"
-                            value={subject}
-                            onChange={(e) => setSubject(e.target.value)}
-                            placeholder={urdu ? "مثلاً: سونا اور کیش پر زکوٰۃ کا حساب" : "e.g., Zakat on inherited gold & business shares"}
-                            className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#071F3D] px-4 py-3 text-sm outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
-                          />
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {step === 2 && (
-                      <motion.div
-                        key="step2"
-                        initial={{ opacity: 0, x: urdu ? -20 : 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: urdu ? 20 : -20 }}
-                        className="space-y-6"
-                      >
-                        {/* Anonymous Toggle */}
-                        <div className="flex items-center justify-between rounded-xl border border-[#D1AC5B]/30 bg-[#FCFAF5] dark:bg-white/5 p-4">
-                          <div className="flex items-center gap-3">
-                            <Lock className="h-5 w-5 text-[#936E27] dark:text-[#F3D794]" />
-                            <div>
-                              <p className="text-sm font-bold text-[#10223A] dark:text-white">
-                                {urdu ? "نام اور شناخت مکمل پوشیدہ رکھیں" : "Keep Question Fully Anonymous"}
-                              </p>
-                              <p className="text-xs text-[#6B7D90] dark:text-white/60">
-                                {urdu ? "آپ کا ذاتی نام ریکارڈ یا فتویٰ میں کہیں شائع نہیں کیا جائے گا۔" : "Your personal identity will not be shared publicly or published in the registry."}
-                              </p>
-                            </div>
-                          </div>
-                          <input
-                            type="checkbox"
-                            checked={isAnonymous}
-                            onChange={(e) => setIsAnonymous(e.target.checked)}
-                            className="h-5 w-5 rounded border-[#D5CDC0] text-[#075A9B] focus:ring-[#075A9B]"
-                          />
-                        </div>
-
-                        {!isAnonymous && (
-                          <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
-                              {urdu ? "سائل کا نام" : "Full Name"}
-                            </label>
-                            <input
-                              type="text"
-                              value={name}
-                              onChange={(e) => setName(e.target.value)}
-                              placeholder={urdu ? "محمد عبد اللہ" : "Abdullah Khan"}
-                              className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#071F3D] px-4 py-3 text-sm outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
-                            />
-                          </div>
-                        )}
-
-                        <div className="grid gap-4 sm:grid-cols-2">
-                          <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
-                              {urdu ? "ای میل (جواب وصولی کے لیے)" : "Email Address (Optional)"}
-                            </label>
-                            <input
-                              type="email"
-                              value={email}
-                              onChange={(e) => setEmail(e.target.value)}
-                              placeholder="name@example.com"
-                              className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#071F3D] px-4 py-3 text-sm outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
-                            />
-                          </div>
-                          <div>
-                            <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
-                              {urdu ? "واٹس ایپ نمبر (مفت رابطہ)" : "WhatsApp Number"}
-                            </label>
-                            <input
-                              type="tel"
-                              value={phone}
-                              onChange={(e) => setPhone(e.target.value)}
-                              placeholder="+92 300 1234567"
-                              className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#071F3D] px-4 py-3 text-sm outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
-                            />
-                          </div>
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {step === 3 && (
-                      <motion.div
-                        key="step3"
-                        initial={{ opacity: 0, x: urdu ? -20 : 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: urdu ? 20 : -20 }}
-                        className="space-y-6"
-                      >
-                        <div>
-                          <div className="flex items-center justify-between">
-                            <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
-                              {urdu ? "مسئلے کی تفصیلی وضاحت" : "Detailed Religious Inquiry"}
-                            </label>
-                            <span className="font-mono text-xs text-[#7B8B9C] dark:text-white/60">
-                              {questionText.length}/2000 {urdu ? "حروف" : "chars"}
-                            </span>
-                          </div>
-                          <textarea
-                            rows={6}
-                            value={questionText}
-                            onChange={(e) => setQuestionText(e.target.value)}
-                            placeholder={urdu ? "براہِ کرم تمام ضروری تفصیلات، فریقین اور شرائط صاف الفاظ میں درج فرمائیں۔" : "Explain the full situation, context, parties involved, and the specific question..."}
-                            className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#071F3D] p-4 text-sm leading-relaxed outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
-                          />
-                        </div>
-
-                        {/* File Upload Simulation */}
-                        <div className="rounded-lg border border-dashed border-[#D5CDC0] dark:border-white/20 p-5 text-center">
-                          <Paperclip className="mx-auto h-6 w-6 text-[#7B8B9C] dark:text-white/60" />
-                          <p className="mt-2 text-xs font-semibold text-[#10223A] dark:text-white">
-                            {urdu ? "معاہدہ، دستاویز یا رسید منسلک کریں (اختیاری)" : "Attach contract, invoice, or screenshot (Optional)"}
-                          </p>
-                          <p className="mt-1 text-[11px] text-[#7B8B9C] dark:text-white/60">
-                            {urdu ? "پی ڈی ایف یا تصاویر (زیادہ سے زیادہ 3 ایم بی)" : "PDF or Images up to 3MB"}
-                          </p>
-                          <input
-                            type="file"
-                            onChange={(e) => {
-                              const file = e.target.files?.[0];
-                              if (file) setAttachedFileName(file.name);
-                            }}
-                            className="mt-3 text-xs"
-                          />
-                          {attachedFileName && (
-                            <p className="mt-2 font-mono text-xs text-[#1E7246] dark:text-[#78C99B]">
-                              ✓ {attachedFileName}
-                            </p>
-                          )}
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {step === 4 && (
-                      <motion.div
-                        key="step4"
-                        initial={{ opacity: 0, x: urdu ? -20 : 20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: urdu ? 20 : -20 }}
-                        className="space-y-5"
-                      >
-                        <div className="rounded-xl border border-[#D1AC5B]/30 bg-[#FCFAF5] dark:bg-white/5 p-5">
-                          <h4 className="text-xs font-bold uppercase tracking-wider text-[#936E27] dark:text-[#F3D794]">
-                            {urdu ? "سوال کا جائزہ و حتمی تصدیق" : "Summary of Your Inquiry"}
-                          </h4>
-                          <div className="mt-4 space-y-3 text-sm">
-                            <div className="flex justify-between border-b border-black/5 dark:border-white/10 pb-2">
-                              <span className="text-[#647689] dark:text-white/60">{urdu ? "کیٹیگری" : "Category"}:</span>
-                              <span className="font-semibold">{category}</span>
-                            </div>
-                            <div className="flex justify-between border-b border-black/5 dark:border-white/10 pb-2">
-                              <span className="text-[#647689] dark:text-white/60">{urdu ? "عنوان" : "Subject"}:</span>
-                              <span className="font-semibold">{subject}</span>
-                            </div>
-                            <div className="flex justify-between border-b border-black/5 dark:border-white/10 pb-2">
-                              <span className="text-[#647689] dark:text-white/60">{urdu ? "سائل" : "Inquirer"}:</span>
-                              <span className="font-semibold">{isAnonymous ? (urdu ? "پوشیدہ" : "Anonymous") : name || "-"}</span>
-                            </div>
-                            <div>
-                              <span className="text-[#647689] dark:text-white/60">{urdu ? "متن" : "Inquiry"}:</span>
-                              <p className="mt-1 line-clamp-3 italic text-xs leading-relaxed text-[#405367] dark:text-white/80">
-                                {questionText}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 rounded-lg bg-[#075A9B]/10 p-3 text-xs text-[#075A9B] dark:text-[#97C5E9]">
-                          <Shield className="h-4 w-4 shrink-0" />
-                          <span>{urdu ? "تمام سوالات دارالافتاء کے مصدقہ ریکارڈ میں محفوظ رہتے ہیں۔" : "All submissions are securely held under the institutional oversight."}</span>
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-
-                  {/* Navigation Buttons */}
-                  <div className="mt-8 flex items-center justify-between border-t border-[#E7DFD0] dark:border-white/10 pt-5">
-                    {step > 1 ? (
-                      <button
-                        type="button"
-                        onClick={handleBack}
-                        className="inline-flex items-center gap-2 rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-white/5 px-4 py-2.5 text-xs font-semibold hover:bg-black/5"
-                      >
-                        <ArrowLeft className="h-4 w-4" />
-                        <span>{urdu ? "واپس" : "Back"}</span>
-                      </button>
-                    ) : <span />}
-
-                    {step < totalSteps ? (
-                      <button
-                        type="button"
-                        onClick={handleNext}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#075A9B] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#064A80]"
-                      >
-                        <span>{urdu ? "اگلا مرحلہ" : "Continue"}</span>
-                        <ArrowRight className="h-4 w-4" />
-                      </button>
-                    ) : (
-                      <button
-                        type="submit"
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#D1AC5B] px-8 py-3 text-xs font-bold uppercase tracking-wider text-[#06152E] shadow-lg transition hover:bg-[#E4C77F]"
-                      >
-                        <Send className="h-4 w-4" />
-                        <span>{urdu ? "فتویٰ سوال جمع فرمائیں" : "Submit Question to Scholars"}</span>
-                      </button>
-                    )}
-                  </div>
-                </form>
+            <div className="border-b border-[#E7DFD0] dark:border-white/10 bg-[#FAF7F0] dark:bg-white/[0.02] p-4 sm:p-6">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#6E8094] dark:text-white/70 mb-3">
+                <span>
+                  {urdu ? `مرحلہ ${step} از ${totalSteps}` : `Step ${step} of ${totalSteps}`}
+                </span>
+                <span className="font-bold text-[#075A9B] dark:text-[#D1AC5B]">
+                  {step === 1 && (urdu ? "موضوع اور عنوان" : "Subject & Category")}
+                  {step === 2 && (urdu ? "سائل کی تفصیلات" : "Your Contact Info")}
+                  {step === 3 && (urdu ? "مسئلے کی تفصیل" : "Question Detail")}
+                  {step === 4 && (urdu ? "نظرِ ثانی اور ارسال" : "Review & Send")}
+                </span>
               </div>
-            )}
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[#E5DDD0] dark:bg-white/10">
+                <motion.div
+                  className="h-full bg-[#075A9B] dark:bg-[#D1AC5B]"
+                  animate={{ width: `${(step / totalSteps) * 100}%` }}
+                  transition={{ duration: 0.3 }}
+                />
+              </div>
+            </div>
+
+            <form onSubmit={handleOpenEmailDraft} className="p-6 sm:p-8 text-[#10223A] dark:text-white" dir={urdu ? "rtl" : "ltr"}>
+              <AnimatePresence mode="wait">
+                {step === 1 && (
+                  <motion.div
+                    key="step1"
+                    initial={{ opacity: 0, x: urdu ? -20 : 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: urdu ? 20 : -20 }}
+                    className="space-y-6"
+                  >
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
+                        {urdu ? "شرعی باب / کیٹیگری منتخب کریں" : "Select Jurisprudence Category"}
+                      </label>
+                      <select
+                        value={category}
+                        onChange={(e) => setCategory(e.target.value)}
+                        className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#061830] px-4 py-3 text-sm text-[#10223A] dark:text-white outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
+                      >
+                        {CATEGORY_OPTIONS.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {urdu ? c.ur : c.en}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
+                        {urdu ? "سوال کا مختصر عنوان" : "Question Subject / One-Line Title"}
+                      </label>
+                      <input
+                        type="text"
+                        value={subject}
+                        onChange={(e) => setSubject(e.target.value)}
+                        placeholder={urdu ? "مثلاً: سونا اور کیش پر زکوٰۃ کا حساب" : "e.g., Zakat on inherited gold & business shares"}
+                        className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#061830] px-4 py-3 text-sm text-[#10223A] dark:text-white outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
+                      />
+                    </div>
+                  </motion.div>
+                )}
+
+                {step === 2 && (
+                  <motion.div
+                    key="step2"
+                    initial={{ opacity: 0, x: urdu ? -20 : 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: urdu ? 20 : -20 }}
+                    className="space-y-6"
+                  >
+                    <div className="flex items-center justify-between rounded-xl border border-[#D1AC5B]/30 bg-[#FCFAF5] dark:bg-white/5 p-4">
+                      <div className="flex items-center gap-3">
+                        <Lock className="h-5 w-5 text-[#936E27] dark:text-[#F3D794]" />
+                        <div>
+                          <p className="text-sm font-bold text-[#10223A] dark:text-white">
+                            {urdu ? "نام اور شناخت مکمل پوشیدہ رکھیں" : "Keep Question Anonymous"}
+                          </p>
+                          <p className="text-xs text-[#6B7D90] dark:text-white/60">
+                            {urdu ? "آپ کا ذاتی نام ریکارڈ یا فتویٰ میں کہیں شائع نہیں کیا جائے گا۔" : "Your personal identity will not be shared publicly."}
+                          </p>
+                        </div>
+                      </div>
+                      <input
+                        type="checkbox"
+                        checked={isAnonymous}
+                        onChange={(e) => setIsAnonymous(e.target.checked)}
+                        className="h-5 w-5 rounded border-[#D5CDC0] text-[#075A9B] focus:ring-[#075A9B]"
+                      />
+                    </div>
+
+                    {!isAnonymous && (
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
+                          {urdu ? "سائل کا نام" : "Full Name"}
+                        </label>
+                        <input
+                          type="text"
+                          value={name}
+                          onChange={(e) => setName(e.target.value)}
+                          placeholder={urdu ? "محمد عبد اللہ" : "Abdullah Khan"}
+                          className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#061830] px-4 py-3 text-sm text-[#10223A] dark:text-white outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
+                        />
+                      </div>
+                    )}
+
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
+                          {urdu ? "ای میل (اختیاری)" : "Email Address (Optional)"}
+                        </label>
+                        <input
+                          type="email"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          placeholder="name@example.com"
+                          className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#061830] px-4 py-3 text-sm text-[#10223A] dark:text-white outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
+                          {urdu ? "واٹس ایپ نمبر (اختیاری)" : "WhatsApp Number (Optional)"}
+                        </label>
+                        <input
+                          type="tel"
+                          value={phone}
+                          onChange={(e) => setPhone(e.target.value)}
+                          placeholder="+92 300 1234567"
+                          className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#061830] px-4 py-3 text-sm text-[#10223A] dark:text-white outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
+                        />
+                      </div>
+                    </div>
+                  </motion.div>
+                )}
+
+                {step === 3 && (
+                  <motion.div
+                    key="step3"
+                    initial={{ opacity: 0, x: urdu ? -20 : 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: urdu ? 20 : -20 }}
+                    className="space-y-6"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between">
+                        <label className="block text-xs font-bold uppercase tracking-wider text-[#495B6F] dark:text-white/80">
+                          {urdu ? "مسئلے کی تفصیلی وضاحت" : "Detailed Religious Inquiry"}
+                        </label>
+                        <span className="font-mono text-xs text-[#7B8B9C] dark:text-white/60">
+                          {questionText.length}/2000 {urdu ? "حروف" : "chars"}
+                        </span>
+                      </div>
+                      <textarea
+                        rows={6}
+                        maxLength={2000}
+                        value={questionText}
+                        onChange={(e) => setQuestionText(e.target.value)}
+                        placeholder={urdu ? "براہِ کرم تمام ضروری تفصیلات، فریقین اور شرائط صاف الفاظ میں درج فرمائیں۔" : "Explain the full situation, context, parties involved, and the specific question..."}
+                        className="mt-2 w-full rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#061830] p-4 text-sm leading-relaxed text-[#10223A] dark:text-white outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
+                      />
+                    </div>
+
+                    <div className="flex items-start gap-3 rounded-lg border border-dashed border-[#D5CDC0] dark:border-white/20 bg-[#FCFAF5] dark:bg-white/[0.03] p-4 text-xs leading-relaxed text-[#52627A] dark:text-white/75">
+                      <Paperclip className="mt-0.5 h-4 w-4 shrink-0 text-[#075A9B] dark:text-[#D1AC5B]" />
+                      <p>
+                        {urdu
+                          ? "معاہدہ، دستاویز یا تصویر منسلک کرنے کی ضرورت ہو تو اگلے مرحلے میں ای میل یا واٹس ایپ چیٹ کھول کر براہِ راست منسلک فرمائیں۔"
+                          : "If you need to attach a contract, document, or screenshot, attach it directly inside your email or WhatsApp chat after opening the draft in the next step."}
+                      </p>
+                    </div>
+                  </motion.div>
+                )}
+
+                {step === 4 && (
+                  <motion.div
+                    key="step4"
+                    initial={{ opacity: 0, x: urdu ? -20 : 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: urdu ? 20 : -20 }}
+                    className="space-y-5"
+                  >
+                    {draftPrepared && (
+                      <div className="rounded-xl border-l-4 border-[#1E7246] bg-[#F2F7F4] dark:bg-[#1E7246]/15 p-4 text-xs leading-relaxed text-[#1F4E35] dark:text-[#A9DFBF]" role="status">
+                        <p className="font-bold text-sm">
+                          {draftPrepared === "email"
+                            ? (urdu ? "ای میل کا مسودہ تیار ہو گیا ہے" : "Your email draft is ready")
+                            : (urdu ? "واٹس ایپ پیغام تیار ہو گیا ہے" : "Your WhatsApp message is ready")}
+                        </p>
+                        <p className="mt-1">
+                          {urdu
+                            ? "آپ کا سوال صرف اس وقت موصول ہوگا جب آپ ای میل یا واٹس ایپ میں پیغام ارسال کریں گے۔"
+                            : "Your request is received only after you send that email or WhatsApp message."}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="rounded-xl border border-[#D1AC5B]/30 bg-[#FCFAF5] dark:bg-white/5 p-5">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#936E27] dark:text-[#F3D794]">
+                        {urdu ? "سوال کا جائزہ و حتمی تصدیق" : "Summary of Your Inquiry"}
+                      </h4>
+                      <div className="mt-4 space-y-3 text-sm">
+                        <div className="flex justify-between border-b border-black/5 dark:border-white/10 pb-2">
+                          <span className="text-[#647689] dark:text-white/60">{urdu ? "کیٹیگری" : "Category"}:</span>
+                          <span className="font-semibold">{selectedCategoryLabel}</span>
+                        </div>
+                        <div className="flex justify-between border-b border-black/5 dark:border-white/10 pb-2">
+                          <span className="text-[#647689] dark:text-white/60">{urdu ? "عنوان" : "Subject"}:</span>
+                          <span className="font-semibold">{subject}</span>
+                        </div>
+                        <div className="flex justify-between border-b border-black/5 dark:border-white/10 pb-2">
+                          <span className="text-[#647689] dark:text-white/60">{urdu ? "سائل" : "Inquirer"}:</span>
+                          <span className="font-semibold">{isAnonymous ? (urdu ? "پوشیدہ" : "Anonymous") : name || "-"}</span>
+                        </div>
+                        <div>
+                          <span className="text-[#647689] dark:text-white/60">{urdu ? "متن" : "Inquiry"}:</span>
+                          <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-[#405367] dark:text-white/80">
+                            {questionText}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 rounded-lg bg-[#075A9B]/10 p-3 text-xs text-[#075A9B] dark:text-[#97C5E9]">
+                      <Shield className="h-4 w-4 shrink-0" />
+                      <span>
+                        {urdu
+                          ? "ای میل یا واٹس ایپ بھیجنے کے لیے نیچے دیے گئے بٹن استعمال کریں؛ جواب متعلقہ مفتی صاحب کی تحقیق کے بعد دیا جاتا ہے۔"
+                          : "Use either official dispatch option below to send your question directly; guidance is reviewed individually by a qualified Mufti."}
+                      </span>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#E7DFD0] dark:border-white/10 pt-5">
+                {step > 1 ? (
+                  <button
+                    type="button"
+                    onClick={handleBack}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-white/5 px-4 py-2.5 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/10"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    <span>{urdu ? "واپس" : "Back"}</span>
+                  </button>
+                ) : <span />}
+
+                {step < totalSteps ? (
+                  <button
+                    type="button"
+                    onClick={handleNext}
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#075A9B] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#064A80]"
+                  >
+                    <span>{urdu ? "اگلا مرحلہ" : "Continue"}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={resetForm}
+                      className="rounded-lg border border-[#D5CDC0] dark:border-white/20 px-4 py-2.5 text-xs font-semibold text-[#52627A] dark:text-white/75 hover:bg-black/5 dark:hover:bg-white/10"
+                    >
+                      {urdu ? "نیا سوال لکھیں" : "Reset"}
+                    </button>
+                    <a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      onClick={handleOpenWhatsAppDraft}
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#1E7246] bg-[#1E7246] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#175B37]"
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      <span>{urdu ? "واٹس ایپ پر بھیجیں" : "Send via WhatsApp"}</span>
+                    </a>
+                    <button
+                      type="submit"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#D1AC5B] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#06152E] shadow-lg transition hover:bg-[#E4C77F]"
+                    >
+                      <Send className="h-4 w-4" />
+                      <span>{urdu ? "ای میل مسودہ کھولیں" : "Open Email Draft"}</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </form>
           </div>
         )}
 
-        {/* Tracking Card */}
-        {activeTab === "track" && (
-          <div className="mt-8 rounded-2xl border border-[#D7CEC0] dark:border-white/10 bg-white dark:bg-[#071F3D] p-6 sm:p-10 shadow-[0_20px_50px_rgba(4,18,38,0.08)]" dir={urdu ? "rtl" : "ltr"}>
-            <form onSubmit={handleLookupTracking} className="flex flex-col gap-3 sm:flex-row">
-              <input
-                type="text"
-                value={trackingInput}
-                onChange={(e) => setTrackingInput(e.target.value)}
-                placeholder={urdu ? "مثلاً: FS-8492" : "Enter Tracking ID e.g., FS-8492"}
-                className="flex-1 rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-white dark:bg-[#071F3D] px-4 py-3 font-mono text-sm uppercase outline-none focus:border-[#075A9B] dark:focus:border-[#D1AC5B]"
-              />
-              <button
-                type="submit"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#075A9B] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-white hover:bg-[#064A80]"
-              >
-                <Search className="h-4 w-4" />
-                <span>{urdu ? "اسٹیٹس چیک کریں" : "Track Inquiry"}</span>
-              </button>
-            </form>
+        {activeTab === "followup" && (
+          <div className="mt-8 rounded-2xl border border-[#D7CEC0] dark:border-white/10 bg-white dark:bg-[#071F3D] p-6 sm:p-10 shadow-[0_20px_50px_rgba(4,18,38,0.08)] text-[#10223A] dark:text-white" dir={urdu ? "rtl" : "ltr"}>
+            <h3 className={`text-2xl font-bold ${urdu ? "font-urdu" : "font-display"}`}>
+              {urdu ? "اپنے سوال کی تازہ صورتحال معلوم کریں" : "Follow Up With the Darul Ifta Desk"}
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-[#596C80] dark:text-white/70">
+              {urdu
+                ? "اگر آپ نے پہلے ای میل یا واٹس ایپ پر سوال ارسال کیا تھا تو اسی سلسلے یا اپنے نام و تاریخ کے ساتھ براہِ راست درج ذیل سرکاری ذرائع پر رابطہ کریں۔"
+                : "If you already sent an inquiry by email or WhatsApp, reply to the same thread or contact our desk directly with your name and inquiry date."}
+            </p>
 
-            {trackingResult && (
-              <motion.div
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="mt-8 rounded-xl border border-[#D1AC5B]/35 bg-[#FCFAF5] dark:bg-white/5 p-6"
+            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+              <a
+                href={`mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent("Follow-up on Fatwa Inquiry")}`}
+                className="flex flex-col gap-2 rounded-xl border border-[#D5CDC0] dark:border-white/15 bg-[#FCFAF5] dark:bg-white/5 p-5 transition hover:border-[#075A9B] dark:hover:border-[#D1AC5B]"
               >
-                <div className="flex items-center justify-between border-b border-[#E7DFD0] dark:border-white/10 pb-3">
-                  <span className="font-mono text-lg font-bold text-[#075A9B] dark:text-[#D1AC5B]">
-                    {trackingResult.id}
-                  </span>
-                  <span className="flex items-center gap-1.5 rounded-full bg-[#1E7246]/10 px-3 py-1 text-xs font-semibold text-[#1E7246] dark:text-[#78C99B]">
-                    <Clock className="h-3 w-3" />
-                    {trackingResult.status}
-                  </span>
-                </div>
-                <div className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
-                  <div>
-                    <span className="text-[#647689] dark:text-white/60">{urdu ? "موضوع" : "Subject"}:</span>
-                    <p className="font-semibold text-sm mt-0.5">{trackingResult.subject}</p>
-                  </div>
-                  <div>
-                    <span className="text-[#647689] dark:text-white/60">{urdu ? "نگراں مفتی" : "Supervising Scholar"}:</span>
-                    <p className="font-semibold text-sm mt-0.5">{trackingResult.assignedTo}</p>
-                  </div>
-                  <div>
-                    <span className="text-[#647689] dark:text-white/60">{urdu ? "تاریخِ وصولی" : "Received Date"}:</span>
-                    <p className="font-semibold text-sm mt-0.5">{trackingResult.submittedDate}</p>
-                  </div>
-                  <div>
-                    <span className="text-[#647689] dark:text-white/60">{urdu ? "تخمینی وقتِ جواب" : "Estimated Response"}:</span>
-                    <p className="font-semibold text-sm mt-0.5 text-[#1E7246] dark:text-[#78C99B]">{trackingResult.eta}</p>
-                  </div>
-                </div>
-              </motion.div>
-            )}
+                <Mail className="h-5 w-5 text-[#075A9B] dark:text-[#D1AC5B]" />
+                <span className="text-xs font-bold uppercase tracking-wider">{urdu ? "سرکاری ای میل" : "Official Email"}</span>
+                <span className="break-all text-xs text-[#52627A] dark:text-white/70">{OFFICIAL_EMAIL}</span>
+              </a>
+
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noreferrer"
+                className="flex flex-col gap-2 rounded-xl border border-[#D5CDC0] dark:border-white/15 bg-[#FCFAF5] dark:bg-white/5 p-5 transition hover:border-[#075A9B] dark:hover:border-[#D1AC5B]"
+              >
+                <MessageCircle className="h-5 w-5 text-[#075A9B] dark:text-[#D1AC5B]" />
+                <span className="text-xs font-bold uppercase tracking-wider">WhatsApp</span>
+                <span className="text-xs text-[#52627A] dark:text-white/70">+92 333 2617671</span>
+              </a>
+
+              <a
+                href={`tel:+${WHATSAPP_NUMBER}`}
+                className="flex flex-col gap-2 rounded-xl border border-[#D5CDC0] dark:border-white/15 bg-[#FCFAF5] dark:bg-white/5 p-5 transition hover:border-[#075A9B] dark:hover:border-[#D1AC5B]"
+              >
+                <Phone className="h-5 w-5 text-[#075A9B] dark:text-[#D1AC5B]" />
+                <span className="text-xs font-bold uppercase tracking-wider">{urdu ? "فون رابطہ" : "Telephone"}</span>
+                <span className="text-xs text-[#52627A] dark:text-white/70">+92 333 2617671</span>
+              </a>
+            </div>
           </div>
         )}
       </div>

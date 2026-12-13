@@ -1,18 +1,19 @@
 import { useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Coins, Heart, Landmark, ShieldCheck, Sparkles, Utensils, ArrowUpRight } from "lucide-react";
+import { BookOpen, Heart, Landmark, Scale, ShieldCheck, Sparkles, ArrowUpRight } from "lucide-react";
 import { Link } from "wouter";
+import { FATAWA, type FatwaCategory } from "@/data/fatawa";
 import { useLanguage } from "./SiteShell";
 
 interface CategoryCardProps {
   id: string;
-  categoryKey: string;
+  categoryKey: FatwaCategory | "All";
   titleUr: string;
   titleEn: string;
   descUr: string;
   descEn: string;
   count: number;
-  icon: typeof Coins;
+  icon: typeof Landmark;
   accent: string;
 }
 
@@ -20,68 +21,68 @@ const CATEGORIES: CategoryCardProps[] = [
   {
     id: "worship",
     categoryKey: "Worship",
-    titleUr: "عبادات و طہارت",
-    titleEn: "Taharah, Salah & Fasting",
-    descUr: "نماز، روزہ، حج، عمرہ، طہارت اور غسل کے روزمرہ فقہی مسائل و احکام۔",
-    descEn: "Rulings on purification, daily prayers, fasting, Hajj, Umrah, and personal worship.",
-    count: 2450,
+    titleUr: "عبادات، نماز، روزہ و زکوٰۃ",
+    titleEn: "Worship, Salah, Fasting & Zakat",
+    descUr: "طہارت، نماز، روزہ، زکوٰۃ، حج، عمرہ اور قربانی کے مستند فقہی احکام و مسائل۔",
+    descEn: "Rulings on purification, daily prayers, fasting, Zakat, Hajj, Umrah, and personal worship.",
+    count: FATAWA.filter((f) => f.category === "Worship").length,
     icon: Sparkles,
     accent: "#075A9B",
   },
   {
-    id: "zakat",
+    id: "transactions",
     categoryKey: "Transactions",
-    titleUr: "زکوٰۃ، صدقات و عشر",
-    titleEn: "Zakat, Charity & Ushur",
-    descUr: "سونے چاندی، نقدی، تجارتی مال، شیئرز اور اموالِ زکوٰۃ کا شرعی حساب اور مصارف۔",
-    descEn: "Calculation of gold, cash, trade assets, shares, and designated recipients of Zakat.",
-    count: 1180,
-    icon: Coins,
-    accent: "#C89C46",
+    titleUr: "تجارت، مالیات و معاملات",
+    titleEn: "Transactions & Islamic Finance",
+    descUr: "خرید و فروخت، شراکت، قرض، اسلامی مالیات، ملازمت اور جدید کاروباری معاملات۔",
+    descEn: "Islamic contracts, trade, employment, banking questions, and lawful financial dealings.",
+    count: FATAWA.filter((f) => f.category === "Transactions").length,
+    icon: Landmark,
+    accent: "#064E3B",
   },
   {
     id: "family",
     categoryKey: "Marriage & Divorce",
     titleUr: "نکاح، طلاق و عائلی امور",
-    titleEn: "Family, Nikah & Divorce",
-    descUr: "رشتہ، نکاح، مہر، طلاق، خلع، نفقہ اور بچوں کی پرورش سے متعلق رہنمائی۔",
-    descEn: "Comprehensive guidance on marriage, dowry, custody, marital disputes, and divorce.",
-    count: 1840,
+    titleEn: "Marriage, Divorce & Family Affairs",
+    descUr: "نکاح، مہر، طلاق، خلع، عدت، نفقہ اور گھریلو و عائلی مسائل کی شرعی رہنمائی۔",
+    descEn: "Comprehensive guidance on marriage, dowry, divorce, khula, iddah, and family matters.",
+    count: FATAWA.filter((f) => f.category === "Marriage & Divorce").length,
     icon: Heart,
     accent: "#8B1E3F",
   },
   {
-    id: "business",
-    categoryKey: "Transactions",
-    titleUr: "تجارت، اسلامی مالیات و کرپٹو",
-    titleEn: "Finance, Business & Crypto",
-    descUr: "خرید و فروخت، شراکت، اسلامی بینکاری، فاریکس، اسٹاک مارکیٹ اور ڈیجیٹل کرنسی۔",
-    descEn: "Islamic contracts, banking, stock market, online freelancing, and digital currencies.",
-    count: 1620,
-    icon: Landmark,
-    accent: "#064E3B",
+    id: "inheritance",
+    categoryKey: "Inheritance & Wills",
+    titleUr: "وراثت، ترکہ اور وصیت",
+    titleEn: "Inheritance & Wills",
+    descUr: "وراثت کے حصص، ترکہ کی تقسیم، وصیت، ہبہ اور خاندانی جائیداد کے شرعی احکام۔",
+    descEn: "Shariah estate distribution, shares of heirs, wills, gifting, and property rulings.",
+    count: FATAWA.filter((f) => f.category === "Inheritance & Wills").length,
+    icon: Scale,
+    accent: "#C89C46",
   },
   {
-    id: "halal",
+    id: "conduct",
     categoryKey: "Belief & Conduct",
-    titleUr: "طب، غذائیں اور حلال و حرام",
-    titleEn: "Halal Food, Medicine & Diet",
-    descUr: "ذبیحہ، حلال و حرام اجزاء، طبی طریقہ علاج، انجکشن، کاسمیٹکس اور جدید مصنوعات۔",
-    descEn: "Animal slaughtering, food ingredients, modern medical therapies, and halal standards.",
-    count: 940,
-    icon: Utensils,
-    accent: "#0A5C36",
-  },
-  {
-    id: "modern",
-    categoryKey: "Belief & Conduct",
-    titleUr: "جدید عصری و فکری مسائل",
-    titleEn: "Modern Contemporary Issues",
-    descUr: "آرٹیفیشل انٹیلیجنس، سوشل میڈیا، کاپی رائٹ، بیمہ اور عصرِ حاضر کے جدید تقاضے۔",
-    descEn: "Artificial intelligence, social media conduct, intellectual property, and emerging ethics.",
-    count: 810,
+    titleUr: "عقائد، اخلاق اور آدابِ زندگی",
+    titleEn: "Belief & Conduct",
+    descUr: "ایمانیات، اسلامی آداب، معاشرتی حقوق، حلال و حرام اور روزمرہ شرعی رہنمائی۔",
+    descEn: "Creed, Islamic ethics, social responsibilities, lawful conduct, and everyday rulings.",
+    count: FATAWA.filter((f) => f.category === "Belief & Conduct").length,
     icon: ShieldCheck,
     accent: "#1A365D",
+  },
+  {
+    id: "all",
+    categoryKey: "All",
+    titleUr: "مکمل مصدقہ فہرستِ فتاویٰ",
+    titleEn: "Complete Fatwa Library",
+    descUr: "تمام ابواب کے مصدقہ اردو فتاویٰ اور محفوظ شدہ اصل پی ڈی ایف دستاویزات ایک جگہ ملاحظہ کریں۔",
+    descEn: "Browse the entire indexed archive of verified rulings with direct links to original sanitized PDFs.",
+    count: FATAWA.length,
+    icon: BookOpen,
+    accent: "#0A5C36",
   },
 ];
 
@@ -115,6 +116,9 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
   };
 
   const Icon = category.icon;
+  const href = category.categoryKey === "All"
+    ? "/fatawa"
+    : `/fatawa?category=${encodeURIComponent(category.categoryKey)}`;
 
   return (
     <motion.div
@@ -148,7 +152,7 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
             <Icon className="h-6 w-6" />
           </div>
           <span className="font-mono text-xs font-semibold text-[#738394] dark:text-white/60">
-            {category.count.toLocaleString()}+ {urdu ? "فتاویٰ" : "Fatwas"}
+            {category.count.toLocaleString()} {urdu ? "فتاویٰ" : "Fatwas"}
           </span>
         </div>
 
@@ -167,7 +171,7 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
 
       <div className="mt-6 pt-4 border-t border-[#EDE7DC] dark:border-white/10 flex items-center justify-between">
         <Link
-          href={`/fatawa?category=${encodeURIComponent(category.categoryKey)}`}
+          href={href}
           className="inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#075A9B] dark:text-[#F3D794] transition group-hover:text-[#B48332]"
         >
           <span>{urdu ? "فتاویٰ ملاحظہ کریں" : "Explore rulings"}</span>

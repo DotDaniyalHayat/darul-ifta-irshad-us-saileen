@@ -21,7 +21,7 @@ export default function Methodology() {
 
   return (
     <SiteShell>
-      <main className="methodology-page bg-[#FBF9F3]">
+      <main className="methodology-page bg-[#FBF9F3] dark:bg-[#041226]">
         <section className="page-hero methodology-hero">
           <div className="page-hero-pattern" />
           <div className="relative mx-auto max-w-[1360px] px-5 py-18 sm:px-8 sm:py-24">

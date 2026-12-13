@@ -131,60 +131,256 @@ function getTableName(table: unknown): string {
   return "";
 }
 
-function evalCondition(item: Record<string, unknown>, cond: unknown): boolean {
-  if (!cond || typeof cond !== "object") return true;
-  const c = cond as { queryChunks?: unknown[] };
-  if (!c.queryChunks) return true;
+type RowContext = {
+  primary: Record<string, unknown>;
+  tables: Record<string, Record<string, unknown> | null>;
+};
 
-  const chunks = c.queryChunks;
-  for (let i = 0; i < chunks.length; i++) {
-    const chunk = chunks[i] as { queryChunks?: unknown[]; name?: string; value?: unknown };
-    if (chunk && chunk.queryChunks) {
-      if (!evalCondition(item, chunk)) return false;
+function isStringChunk(chunk: unknown): chunk is { value: string[] } {
+  return Boolean(chunk && typeof chunk === "object" && Array.isArray((chunk as { value?: unknown }).value) && !("queryChunks" in chunk) && !("name" in chunk));
+}
+
+function isColumnChunk(chunk: unknown): chunk is { name: string; table?: unknown } {
+  return Boolean(chunk && typeof chunk === "object" && typeof (chunk as { name?: unknown }).name === "string" && "table" in chunk);
+}
+
+function readColumnValue(ctx: RowContext, col: { name: string; table?: unknown }): unknown {
+  const tableName = getTableName(col.table);
+  if (tableName && tableName in ctx.tables) {
+    const tableRow = ctx.tables[tableName];
+    return tableRow ? tableRow[col.name] : null;
+  }
+  return ctx.primary[col.name];
+}
+
+function toComparable(val: unknown): number | string | null {
+  if (val === null || val === undefined) return null;
+  if (val instanceof Date) return val.getTime();
+  if (typeof val === "boolean") return val ? 1 : 0;
+  if (typeof val === "number") return val;
+  return String(val);
+}
+
+function valuesEqual(a: unknown, b: unknown): boolean {
+  if (a instanceof Date && b instanceof Date) return a.getTime() === b.getTime();
+  if (typeof a === "boolean") return a === Boolean(b);
+  if (typeof b === "boolean") return Boolean(a) === b;
+  return a === b;
+}
+
+function likeMatch(value: unknown, pattern: unknown): boolean {
+  if (value === null || value === undefined || typeof pattern !== "string") return false;
+  const text = String(value).toLowerCase();
+  const escaped = pattern.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const regexStr = "^" + escaped.replace(/%/g, ".*").replace(/_/g, ".") + "$";
+  return new RegExp(regexStr, "s").test(text);
+}
+
+function evalCondition(rowOrCtx: Record<string, unknown> | RowContext, cond: unknown): boolean {
+  if (!cond || typeof cond !== "object") return true;
+  const ctx: RowContext = "primary" in rowOrCtx && "tables" in rowOrCtx
+    ? (rowOrCtx as RowContext)
+    : { primary: rowOrCtx as Record<string, unknown>, tables: {} };
+  const chunks = (cond as { queryChunks?: unknown[] }).queryChunks;
+  if (!Array.isArray(chunks) || chunks.length === 0) return true;
+
+  // Check if chunks contain top-level " and " / " or " combinators
+  let combinator: "and" | "or" | null = null;
+  const segments: unknown[][] = [[]];
+  for (const chunk of chunks) {
+    if (isStringChunk(chunk)) {
+      const raw = chunk.value.join("");
+      const trimmed = raw.trim().toLowerCase();
+      if (trimmed === "(" || trimmed === ")") continue;
+      if (trimmed === "and" || trimmed === "or") {
+        combinator = trimmed;
+        segments.push([]);
+        continue;
+      }
     }
-    const col = chunk?.name;
-    const op = (chunks[i + 1] as { value?: string[] })?.value?.[0]?.trim();
-    if (col && (op === "=" || op === "!=" || op === "<>")) {
-      const valParam = chunks[i + 2] as { value?: unknown };
-      const val = valParam?.value !== undefined ? valParam.value : valParam;
-      const itemVal = item[col];
-      const match = itemVal === val || (typeof itemVal === "boolean" && itemVal === Boolean(val));
-      if (op === "=" && !match) return false;
-      if ((op === "!=" || op === "<>") && match) return false;
+    segments[segments.length - 1].push(chunk);
+  }
+
+  if (combinator) {
+    const nonEmpty = segments.filter(seg => seg.length > 0);
+    if (!nonEmpty.length) return true;
+    const evalSegment = (seg: unknown[]) =>
+      seg.length === 1 && seg[0] && typeof seg[0] === "object" && "queryChunks" in seg[0]
+        ? evalCondition(ctx, seg[0])
+        : evalCondition(ctx, { queryChunks: seg });
+    return combinator === "or" ? nonEmpty.some(evalSegment) : nonEmpty.every(evalSegment);
+  }
+
+  // Leaf expression
+  const flat: unknown[] = [];
+  for (const chunk of chunks) {
+    if (isStringChunk(chunk)) {
+      const text = chunk.value.join("");
+      if (text === "(" || text === ")") continue;
+    }
+    flat.push(chunk);
+  }
+
+  if (flat.length === 1 && flat[0] && typeof flat[0] === "object" && "queryChunks" in flat[0]) {
+    return evalCondition(ctx, flat[0]);
+  }
+
+  for (let i = 0; i < flat.length; i++) {
+    const chunk = flat[i];
+    if (isColumnChunk(chunk)) {
+      const nextChunk = flat[i + 1];
+      const op = isStringChunk(nextChunk) ? nextChunk.value.join("").trim().toLowerCase() : "";
+      const leftVal = readColumnValue(ctx, chunk);
+
+      if (op === "is not null") return leftVal !== null && leftVal !== undefined;
+      if (op === "is null") return leftVal === null || leftVal === undefined;
+
+      const rightChunk = flat[i + 2];
+      const rightVal = isColumnChunk(rightChunk)
+        ? readColumnValue(ctx, rightChunk)
+        : rightChunk && typeof rightChunk === "object" && "value" in (rightChunk as Record<string, unknown>)
+          ? (rightChunk as { value: unknown }).value
+          : rightChunk;
+
+      if (op === "=") return valuesEqual(leftVal, rightVal);
+      if (op === "!=" || op === "<>") return !valuesEqual(leftVal, rightVal);
+      if (op === "like") return likeMatch(leftVal, rightVal);
+      if (op === "<=" || op === ">=" || op === "<" || op === ">") {
+        const l = toComparable(leftVal);
+        const r = toComparable(rightVal);
+        if (l === null || r === null) return false;
+        if (op === "<=") return l <= r;
+        if (op === ">=") return l >= r;
+        if (op === "<") return l < r;
+        return l > r;
+      }
+    }
+    if (chunk && typeof chunk === "object" && "queryChunks" in chunk) {
+      if (!evalCondition(ctx, chunk)) return false;
     }
   }
   return true;
+}
+
+function getCountFieldName(fields: unknown): string | undefined {
+  if (!fields || typeof fields !== "object") return undefined;
+  for (const [key, expr] of Object.entries(fields as Record<string, unknown>)) {
+    if (!expr || typeof expr !== "object") continue;
+    const chunks = (expr as { queryChunks?: unknown[] }).queryChunks;
+    const hasCountChunk = Array.isArray(chunks) && chunks.some(
+      ch => isStringChunk(ch) && ch.value.join("").toLowerCase().includes("count("),
+    );
+    if (hasCountChunk || "mapWith" in expr) return key;
+  }
+  return undefined;
+}
+
+function extractOrderSpecs(orderArgs: unknown[]): Array<{ col: string; table: string; dir: "asc" | "desc" }> {
+  const specs: Array<{ col: string; table: string; dir: "asc" | "desc" }> = [];
+  for (const arg of orderArgs) {
+    if (!arg || typeof arg !== "object") continue;
+    const chunks = (arg as { queryChunks?: unknown[] }).queryChunks;
+    if (Array.isArray(chunks)) {
+      let col = "";
+      let table = "";
+      let dir: "asc" | "desc" = "asc";
+      for (const ch of chunks) {
+        if (isColumnChunk(ch)) {
+          col = ch.name;
+          table = getTableName(ch.table);
+        } else if (isStringChunk(ch)) {
+          const text = ch.value.join("").toLowerCase();
+          if (text.includes("desc")) dir = "desc";
+        }
+      }
+      if (col) specs.push({ col, table, dir });
+    } else if (isColumnChunk(arg)) {
+      specs.push({ col: arg.name, table: getTableName(arg.table), dir: "asc" });
+    }
+  }
+  return specs;
+}
+
+function getCollection(targetTable: string): Array<Record<string, unknown>> {
+  if (targetTable === "scholars") return inMemoryStore.scholars as unknown as Array<Record<string, unknown>>;
+  if (targetTable === "dailyPosts") return inMemoryStore.dailyPosts;
+  if (targetTable === "dailyPostCategories") return inMemoryStore.dailyPostCategories;
+  if (targetTable === "whatsappChannelImportSettings") return [inMemoryStore.whatsappSettings];
+  if (targetTable === "dailyPostImports") return inMemoryStore.dailyPostImports;
+  return [];
+}
+
+function applySetValues(row: Record<string, unknown>, valuesToSet: Record<string, unknown>) {
+  const resolved: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(valuesToSet)) {
+    if (val && typeof val === "object" && "queryChunks" in val && !(val instanceof Date)) {
+      const chunks = (val as { queryChunks?: unknown[] }).queryChunks || [];
+      const sqlText = chunks.filter(isStringChunk).map(c => c.value.join("")).join("").toLowerCase();
+      if (sqlText.includes("coalesce(")) {
+        const cols = chunks.filter(isColumnChunk);
+        let picked: unknown = null;
+        for (const col of cols) {
+          if (row[col.name] !== null && row[col.name] !== undefined) {
+            picked = row[col.name];
+            break;
+          }
+        }
+        resolved[key] = picked;
+      }
+    } else if (val !== undefined) {
+      resolved[key] = val;
+    }
+  }
+  Object.assign(row, resolved, { updatedAt: new Date() });
+}
+
+function findUniqueConflict(
+  targetTable: string,
+  values: Record<string, unknown>,
+  excludeId?: unknown,
+): Record<string, unknown> | undefined {
+  const rows = getCollection(targetTable);
+  return rows.find((row) => {
+    if (excludeId !== undefined && row.id === excludeId) return false;
+    if (targetTable === "scholars" || targetTable === "dailyPostCategories") {
+      return Boolean(values.slug && row.slug === values.slug);
+    }
+    if (targetTable === "dailyPosts") {
+      if (values.slug && row.slug === values.slug) return true;
+      if (values.source && values.sourcePostId && row.source === values.source && row.sourcePostId === values.sourcePostId) {
+        return true;
+      }
+    }
+    return false;
+  });
 }
 
 function createMockDb(): unknown {
   return {
     select(fields?: unknown) {
       let targetTable = "";
+      const joins: Array<{ table: string; condition: unknown }> = [];
       let condition: unknown = undefined;
+      let orderArgs: unknown[] = [];
       let limitCount: number | undefined = undefined;
       let offsetCount = 0;
-      let isCountQuery = false;
-
-      if (fields && typeof fields === "object") {
-        const f = fields as Record<string, unknown>;
-        if (f.value && typeof f.value === "object" && (f.value as { mapWith?: unknown }).mapWith) {
-          isCountQuery = true;
-        }
-      }
+      const countFieldName = getCountFieldName(fields);
 
       const builder = {
         from(table: unknown) {
           targetTable = getTableName(table);
           return builder;
         },
-        leftJoin(_table: unknown, _cond: unknown) {
+        leftJoin(table: unknown, cond: unknown) {
+          joins.push({ table: getTableName(table), condition: cond });
           return builder;
         },
         where(cond: unknown) {
           condition = cond;
           return builder;
         },
-        orderBy(..._args: unknown[]) {
+        orderBy(...args: unknown[]) {
+          orderArgs = args;
           return builder;
         },
         limit(countNum: number) {
@@ -197,34 +393,66 @@ function createMockDb(): unknown {
         },
         then(onfulfilled: (value: unknown) => unknown, onrejected?: (reason: unknown) => unknown) {
           try {
-            let collection: Array<Record<string, unknown>> = [];
-            if (targetTable === "scholars") {
-              collection = inMemoryStore.scholars as unknown as Array<Record<string, unknown>>;
-            } else if (targetTable === "dailyPosts") {
-              collection = inMemoryStore.dailyPosts;
-            } else if (targetTable === "dailyPostCategories") {
-              collection = inMemoryStore.dailyPostCategories;
-            } else if (targetTable === "whatsappChannelImportSettings") {
-              collection = [inMemoryStore.whatsappSettings];
-            } else if (targetTable === "dailyPostImports") {
-              collection = inMemoryStore.dailyPostImports;
+            const collection = getCollection(targetTable);
+            let contexts: RowContext[] = collection.map((primary) => {
+              const tables: Record<string, Record<string, unknown> | null> = { [targetTable]: primary };
+              for (const join of joins) {
+                const joinCollection = getCollection(join.table);
+                const matched = joinCollection.find((candidate) =>
+                  evalCondition({ primary, tables: { ...tables, [join.table]: candidate } }, join.condition),
+                );
+                tables[join.table] = matched ?? null;
+              }
+              return { primary, tables };
+            });
+
+            if (condition) {
+              contexts = contexts.filter(ctx => evalCondition(ctx, condition));
             }
 
-            let filtered = condition ? collection.filter(item => evalCondition(item, condition)) : [...collection];
+            if (countFieldName) {
+              return Promise.resolve([{ [countFieldName]: contexts.length }]).then(onfulfilled, onrejected);
+            }
 
-            if (isCountQuery) {
-              const result = [{ value: filtered.length }];
-              return Promise.resolve(result).then(onfulfilled, onrejected);
+            const sortSpecs = extractOrderSpecs(orderArgs);
+            if (sortSpecs.length) {
+              contexts.sort((a, b) => {
+                for (const spec of sortSpecs) {
+                  const rowA = spec.table && spec.table in a.tables ? a.tables[spec.table] : a.primary;
+                  const rowB = spec.table && spec.table in b.tables ? b.tables[spec.table] : b.primary;
+                  const valA = toComparable(rowA?.[spec.col]);
+                  const valB = toComparable(rowB?.[spec.col]);
+                  if (valA === valB) continue;
+                  if (valA === null) return 1;
+                  if (valB === null) return -1;
+                  const cmp = valA < valB ? -1 : 1;
+                  return spec.dir === "desc" ? -cmp : cmp;
+                }
+                return 0;
+              });
             }
 
             if (offsetCount > 0) {
-              filtered = filtered.slice(offsetCount);
+              contexts = contexts.slice(offsetCount);
             }
             if (limitCount !== undefined) {
-              filtered = filtered.slice(0, limitCount);
+              contexts = contexts.slice(0, limitCount);
             }
 
-            return Promise.resolve(filtered.map(x => ({ ...x }))).then(onfulfilled, onrejected);
+            const rows = contexts.map((ctx) => {
+              if (fields && typeof fields === "object") {
+                const projected: Record<string, unknown> = {};
+                for (const [alias, colExpr] of Object.entries(fields as Record<string, unknown>)) {
+                  if (isColumnChunk(colExpr)) {
+                    projected[alias] = readColumnValue(ctx, colExpr) ?? null;
+                  }
+                }
+                return projected;
+              }
+              return { ...ctx.primary };
+            });
+
+            return Promise.resolve(rows).then(onfulfilled, onrejected);
           } catch (e) {
             if (onrejected) return Promise.reject(e).catch(onrejected);
             throw e;
@@ -238,61 +466,142 @@ function createMockDb(): unknown {
     insert(table: unknown) {
       const targetTable = getTableName(table);
       let valuesToInsert: Record<string, unknown> = {};
+      let duplicateUpdateSet: Record<string, unknown> | undefined = undefined;
+
+      const executeInsert = () => {
+        const conflict = findUniqueConflict(targetTable, valuesToInsert);
+        if (conflict) {
+          if (duplicateUpdateSet) {
+            applySetValues(conflict, duplicateUpdateSet);
+            return Promise.resolve([{ id: conflict.id as number }]);
+          }
+          return Promise.reject(new Error(`Duplicate entry for ${targetTable}`));
+        }
+
+        let id = 1;
+        const now = new Date();
+        if (targetTable === "scholars") {
+          id = inMemoryStore.nextScholarId++;
+          const record: InMemScholar = {
+            id,
+            slug: String(valuesToInsert.slug || `scholar-${id}`),
+            nameEn: String(valuesToInsert.nameEn || ""),
+            nameUr: String(valuesToInsert.nameUr || ""),
+            titleEn: (valuesToInsert.titleEn as string) || null,
+            titleUr: (valuesToInsert.titleUr as string) || null,
+            organizationEn: (valuesToInsert.organizationEn as string) || null,
+            organizationUr: (valuesToInsert.organizationUr as string) || null,
+            shortIntroductionEn: (valuesToInsert.shortIntroductionEn as string) || null,
+            shortIntroductionUr: (valuesToInsert.shortIntroductionUr as string) || null,
+            introductionEn: (valuesToInsert.introductionEn as string) || null,
+            introductionUr: (valuesToInsert.introductionUr as string) || null,
+            educationalBackgroundEn: (valuesToInsert.educationalBackgroundEn as string) || null,
+            educationalBackgroundUr: (valuesToInsert.educationalBackgroundUr as string) || null,
+            islamicQualifications: (valuesToInsert.islamicQualifications as InMemScholar["islamicQualifications"]) || null,
+            areasOfExpertise: (valuesToInsert.areasOfExpertise as InMemScholar["areasOfExpertise"]) || null,
+            responsibilities: (valuesToInsert.responsibilities as InMemScholar["responsibilities"]) || null,
+            services: (valuesToInsert.services as InMemScholar["services"]) || null,
+            additionalInformationEn: (valuesToInsert.additionalInformationEn as string) || null,
+            additionalInformationUr: (valuesToInsert.additionalInformationUr as string) || null,
+            contactEmail: (valuesToInsert.contactEmail as string) || null,
+            contactPhone: (valuesToInsert.contactPhone as string) || null,
+            socialLinks: (valuesToInsert.socialLinks as InMemScholar["socialLinks"]) || null,
+            isPublished: Boolean(valuesToInsert.isPublished),
+            createdAt: now,
+            updatedAt: now,
+          };
+          inMemoryStore.scholars.push(record);
+        } else if (targetTable === "dailyPosts") {
+          id = inMemoryStore.nextPostId++;
+          inMemoryStore.dailyPosts.push({
+            status: "draft",
+            source: "manual",
+            sourcePostId: null,
+            sourceMediaIdentifier: null,
+            originalPostUrl: null,
+            sourceCaption: null,
+            sourcePublishedAt: null,
+            importedAt: null,
+            categoryId: null,
+            authorName: null,
+            titleEn: null,
+            titleUr: null,
+            titleAr: null,
+            excerptEn: null,
+            excerptUr: null,
+            excerptAr: null,
+            contentEn: null,
+            contentUr: null,
+            contentAr: null,
+            featuredImageStorageKey: null,
+            featuredImageUrl: null,
+            featuredImageAltEn: null,
+            featuredImageAltUr: null,
+            featuredImageAltAr: null,
+            attachmentStorageKey: null,
+            attachmentUrl: null,
+            attachmentName: null,
+            attachmentMimeType: null,
+            seoDescriptionEn: null,
+            seoDescriptionUr: null,
+            seoDescriptionAr: null,
+            scheduledAt: null,
+            publishedAt: null,
+            ...valuesToInsert,
+            id,
+            createdAt: now,
+            updatedAt: now,
+          });
+        } else if (targetTable === "dailyPostCategories") {
+          id = inMemoryStore.nextCategoryId++;
+          inMemoryStore.dailyPostCategories.push({
+            nameUr: null,
+            nameAr: null,
+            descriptionEn: null,
+            descriptionUr: null,
+            descriptionAr: null,
+            sortOrder: 0,
+            isActive: true,
+            ...valuesToInsert,
+            id,
+            createdAt: now,
+            updatedAt: now,
+          });
+        } else if (targetTable === "dailyPostImports") {
+          id = inMemoryStore.nextImportId++;
+          inMemoryStore.dailyPostImports.push({
+            source: "whatsapp_channel",
+            dailyPostId: null,
+            sourceMediaIdentifier: null,
+            originalPostUrl: null,
+            sourcePublishedAt: null,
+            errorMessage: null,
+            ...valuesToInsert,
+            id,
+            importedAt: now,
+          });
+        } else if (targetTable === "whatsappChannelImportSettings") {
+          Object.assign(inMemoryStore.whatsappSettings, valuesToInsert, { updatedAt: now });
+          id = Number(inMemoryStore.whatsappSettings.id || 1);
+        }
+
+        return Promise.resolve([{ id }]);
+      };
 
       const builder = {
         values(val: Record<string, unknown>) {
           valuesToInsert = { ...val };
           return builder;
         },
+        onDuplicateKeyUpdate(config: { set: Record<string, unknown> }) {
+          duplicateUpdateSet = config.set;
+          return builder;
+        },
         $returningId() {
-          let id = 1;
-          const now = new Date();
-          if (targetTable === "scholars") {
-            id = inMemoryStore.nextScholarId++;
-            const record: InMemScholar = {
-              id,
-              slug: String(valuesToInsert.slug || `scholar-${id}`),
-              nameEn: String(valuesToInsert.nameEn || ""),
-              nameUr: String(valuesToInsert.nameUr || ""),
-              titleEn: (valuesToInsert.titleEn as string) || null,
-              titleUr: (valuesToInsert.titleUr as string) || null,
-              organizationEn: (valuesToInsert.organizationEn as string) || null,
-              organizationUr: (valuesToInsert.organizationUr as string) || null,
-              shortIntroductionEn: (valuesToInsert.shortIntroductionEn as string) || null,
-              shortIntroductionUr: (valuesToInsert.shortIntroductionUr as string) || null,
-              introductionEn: (valuesToInsert.introductionEn as string) || null,
-              introductionUr: (valuesToInsert.introductionUr as string) || null,
-              educationalBackgroundEn: (valuesToInsert.educationalBackgroundEn as string) || null,
-              educationalBackgroundUr: (valuesToInsert.educationalBackgroundUr as string) || null,
-              islamicQualifications: (valuesToInsert.islamicQualifications as InMemScholar["islamicQualifications"]) || null,
-              areasOfExpertise: (valuesToInsert.areasOfExpertise as InMemScholar["areasOfExpertise"]) || null,
-              responsibilities: (valuesToInsert.responsibilities as InMemScholar["responsibilities"]) || null,
-              services: (valuesToInsert.services as InMemScholar["services"]) || null,
-              additionalInformationEn: (valuesToInsert.additionalInformationEn as string) || null,
-              additionalInformationUr: (valuesToInsert.additionalInformationUr as string) || null,
-              contactEmail: (valuesToInsert.contactEmail as string) || null,
-              contactPhone: (valuesToInsert.contactPhone as string) || null,
-              socialLinks: (valuesToInsert.socialLinks as InMemScholar["socialLinks"]) || null,
-              isPublished: Boolean(valuesToInsert.isPublished),
-              createdAt: now,
-              updatedAt: now,
-            };
-            inMemoryStore.scholars.push(record);
-          } else if (targetTable === "dailyPosts") {
-            id = inMemoryStore.nextPostId++;
-            inMemoryStore.dailyPosts.push({ id, ...valuesToInsert, createdAt: now, updatedAt: now });
-          } else if (targetTable === "dailyPostCategories") {
-            id = inMemoryStore.nextCategoryId++;
-            inMemoryStore.dailyPostCategories.push({ id, ...valuesToInsert, createdAt: now, updatedAt: now });
-          } else if (targetTable === "dailyPostImports") {
-            id = inMemoryStore.nextImportId++;
-            inMemoryStore.dailyPostImports.push({ id, ...valuesToInsert, importedAt: now });
-          }
-
-          return Promise.resolve([{ id }]);
+          return executeInsert();
         },
         then(onfulfilled: (value: unknown) => unknown, onrejected?: (reason: unknown) => unknown) {
-          return builder.$returningId().then(onfulfilled, onrejected);
+          return executeInsert().then(onfulfilled, onrejected);
         },
       };
 
@@ -312,21 +621,19 @@ function createMockDb(): unknown {
           return {
             then(onfulfilled: (value: unknown) => unknown, onrejected?: (reason: unknown) => unknown) {
               try {
-                let collection: Array<Record<string, unknown>> = [];
-                if (targetTable === "scholars") {
-                  collection = inMemoryStore.scholars as unknown as Array<Record<string, unknown>>;
-                } else if (targetTable === "dailyPosts") {
-                  collection = inMemoryStore.dailyPosts;
-                } else if (targetTable === "dailyPostCategories") {
-                  collection = inMemoryStore.dailyPostCategories;
-                } else if (targetTable === "whatsappChannelImportSettings") {
-                  Object.assign(inMemoryStore.whatsappSettings, valuesToSet, { updatedAt: new Date() });
+                if (targetTable === "whatsappChannelImportSettings") {
+                  applySetValues(inMemoryStore.whatsappSettings, valuesToSet);
                   return Promise.resolve([]).then(onfulfilled, onrejected);
                 }
 
+                const collection = getCollection(targetTable);
                 for (let i = 0; i < collection.length; i++) {
                   if (evalCondition(collection[i], condition)) {
-                    Object.assign(collection[i], valuesToSet, { updatedAt: new Date() });
+                    const conflict = findUniqueConflict(targetTable, valuesToSet, collection[i].id);
+                    if (conflict) {
+                      throw new Error(`Duplicate entry for ${targetTable}`);
+                    }
+                    applySetValues(collection[i], valuesToSet);
                   }
                 }
                 return Promise.resolve([]).then(onfulfilled, onrejected);

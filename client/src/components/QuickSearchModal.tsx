@@ -103,7 +103,13 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
             aria-label={urdu ? "فوری تلاش" : "Quick Search"}
           >
             {/* Input Header */}
-            <div className="flex items-center gap-3 border-b border-[#E5DECF] dark:border-white/10 px-4 py-3.5 sm:px-5">
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                handleSearchAll();
+              }}
+              className="flex items-center gap-3 border-b border-[#E5DECF] dark:border-white/10 px-4 py-3.5 sm:px-5"
+            >
               <Search className="h-5 w-5 shrink-0 text-[#075A9B] dark:text-[#D1AC5B]" />
               <input
                 type="text"
@@ -126,7 +132,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
               <kbd className="hidden sm:inline-flex items-center gap-1 rounded border border-[#D5CDBC] dark:border-white/20 bg-white/60 dark:bg-white/5 px-2 py-0.5 text-[10px] font-mono font-medium text-[#7A8B9C] dark:text-white/60">
                 ESC
               </kbd>
-            </div>
+            </form>
 
             {/* Category Filter Buttons */}
             <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E5DECF] dark:border-white/10 bg-[#F2ECE1]/60 dark:bg-white/[0.02] px-4 py-2 text-xs">
@@ -229,7 +235,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
             <div className="flex items-center justify-between border-t border-[#E5DECF] dark:border-white/10 bg-[#F2ECE1]/80 dark:bg-white/[0.03] px-4 py-2.5 text-xs text-[#6B7C8E] dark:text-white/60">
               <span className="flex items-center gap-1.5">
                 <BookOpen className="h-3.5 w-3.5 text-[#075A9B] dark:text-[#D1AC5B]" />
-                {urdu ? "10,000+ مستند فتاویٰ آرکائیو میں موجود" : "10,000+ verified fatwas indexed"}
+                {urdu ? `${FATAWA.length} مستند فتاویٰ آرکائیو میں موجود` : `${FATAWA.length} verified fatwas indexed`}
               </span>
               <button
                 type="button"

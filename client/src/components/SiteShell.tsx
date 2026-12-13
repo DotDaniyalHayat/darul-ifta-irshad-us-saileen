@@ -18,11 +18,8 @@ import {
   Search,
   Sun,
   Moon,
-  Sparkles,
-  Send,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { toast } from "sonner";
 import { useTheme } from "@/contexts/ThemeContext";
 import { QuickSearchModal } from "./QuickSearchModal";
 import { SmoothScroll } from "./SmoothScroll";
@@ -137,7 +134,6 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const [newsletterEmail, setNewsletterEmail] = useState("");
   const [location] = useLocation();
   const t = copy[language];
   const homePrefix = location === "/" ? "" : "/";
@@ -240,16 +236,6 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
   const returnToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
 
-  const handleNewsletterSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim() || !newsletterEmail.includes("@")) {
-      toast.error(language === "ur" ? "براہِ کرم درست ای میل پتہ درج کریں۔" : "Please enter a valid email address.");
-      return;
-    }
-    toast.success(language === "ur" ? "آپ کو ہفتہ وار فتاویٰ کے لیے سبسکرائب کر لیا گیا ہے۔" : "Subscribed successfully to weekly Islamic rulings.");
-    setNewsletterEmail("");
-  };
-
   return (
     <SmoothScroll>
       <div className={`site-shell min-h-screen overflow-x-hidden bg-white dark:bg-[#030B17] text-[#10223A] dark:text-[#E6EDF5] ${language === "ur" ? "font-urdu" : "font-sans"}`}>
@@ -285,9 +271,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
               {/* Primary Nav Links */}
               <nav className="hidden items-center gap-5 lg:flex" aria-label="Primary navigation">
                 <Link href="/" className={`nav-link ${location === "/" ? "nav-link-active" : ""}`}>{t.home}</Link>
-                {links.map((item) => (
-                  <a key={item.label} href={item.href} className={`nav-link ${location === item.href ? "nav-link-active" : ""}`}>{item.label}</a>
-                ))}
+                {links.map((item) =>
+                  item.href.includes("#") ? (
+                    <a key={item.label} href={item.href} className={`nav-link ${location === item.href ? "nav-link-active" : ""}`}>{item.label}</a>
+                  ) : (
+                    <Link key={item.label} href={item.href} className={`nav-link ${location === item.href || location.startsWith(`${item.href}/`) ? "nav-link-active" : ""}`}>{item.label}</Link>
+                  )
+                )}
                 <a href={onlineBayanUrl} target="_blank" rel="noreferrer" className="nav-link nav-link-bayan">
                   {language === "ur" ? "آن لائن بیان" : "Online Bayan"}
                   <ExternalLink className="h-3 w-3" />
@@ -370,18 +360,31 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                       { href: "/", label: t.home },
                       ...links,
                       { href: "/ask-fatwa", label: language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa" },
-                    ].map((item, index) => (
-                      <a
-                        onClick={() => setOpen(false)}
-                        key={item.label}
-                        href={item.href}
-                        className="mobile-nav-link"
-                        style={{ "--mobile-nav-index": index } as CSSProperties}
-                      >
-                        <span>{item.label}</span>
-                        <ChevronRight className="h-4 w-4 text-[#D1AC5B]" />
-                      </a>
-                    ))}
+                    ].map((item, index) =>
+                      item.href.includes("#") ? (
+                        <a
+                          onClick={() => setOpen(false)}
+                          key={item.label}
+                          href={item.href}
+                          className="mobile-nav-link"
+                          style={{ "--mobile-nav-index": index } as CSSProperties}
+                        >
+                          <span>{item.label}</span>
+                          <ChevronRight className="h-4 w-4 text-[#D1AC5B]" />
+                        </a>
+                      ) : (
+                        <Link
+                          onClick={() => setOpen(false)}
+                          key={item.label}
+                          href={item.href}
+                          className="mobile-nav-link"
+                          style={{ "--mobile-nav-index": index } as CSSProperties}
+                        >
+                          <span>{item.label}</span>
+                          <ChevronRight className="h-4 w-4 text-[#D1AC5B]" />
+                        </Link>
+                      )
+                    )}
                     <a href={onlineBayanUrl} target="_blank" rel="noreferrer" className="mobile-nav-bayan">
                       <span>{language === "ur" ? "آن لائن بیان سنیں" : "Listen to Online Bayan"}</span>
                       <ExternalLink className="h-4 w-4" />
@@ -425,7 +428,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
               <div>
                 <h3 className="footer-title">{t.quick}</h3>
                 <div className="footer-links">
-                  {links.slice(0, 5).map((item) => <a href={item.href} key={item.label}>{item.label}</a>)}
+                  {links.slice(0, 5).map((item) =>
+                    item.href.includes("#") ? (
+                      <a href={item.href} key={item.label}>{item.label}</a>
+                    ) : (
+                      <Link href={item.href} key={item.label}>{item.label}</Link>
+                    )
+                  )}
                 </div>
               </div>
 
@@ -433,35 +442,39 @@ export default function SiteShell({ children }: { children: ReactNode }) {
               <div>
                 <h3 className="footer-title">{t.serviceLinks}</h3>
                 <div className="footer-links">
-                  <a href="/fatawa">{language === "ur" ? "فتویٰ سروس" : "Fatwa Service"}</a>
+                  <Link href="/fatawa">{language === "ur" ? "فتویٰ سروس" : "Fatwa Service"}</Link>
                   <a href="/#services">{language === "ur" ? "اسلامی تعلیم" : "Islamic Education"}</a>
                   <a href="/#services">{language === "ur" ? "اشاعت و طباعت" : "Publications"}</a>
-                  <a href="/ask-fatwa">{language === "ur" ? "علمی مشاورت" : "Scholarly Consultation"}</a>
+                  <Link href="/ask-fatwa">{language === "ur" ? "علمی مشاورت" : "Scholarly Consultation"}</Link>
                   <a href={onlineBayanUrl} target="_blank" rel="noreferrer" className="text-[#E9D4A2]">{language === "ur" ? "آن لائن بیان" : "Online Bayan"}</a>
                 </div>
               </div>
 
-              {/* Newsletter & Contact */}
+              {/* Official Channels & Contact */}
               <div>
-                <h3 className="footer-title">{language === "ur" ? "ہفتہ وار فتاویٰ سبسکرپشن" : "Weekly Jurisprudence Newsletter"}</h3>
+                <h3 className="footer-title">{language === "ur" ? "سرکاری علمی ذرائع" : "Follow Official Updates"}</h3>
                 <p className="mt-2 font-sans text-xs leading-relaxed text-white/70">
-                  {language === "ur" ? "اہم اور جدید فتاویٰ اپنے ای میل ان باکس میں مفت حاصل فرمائیں۔" : "Receive authenticated Islamic rulings and beneficial reflections weekly."}
+                  {language === "ur"
+                    ? "روزانہ شرعی پیغامات اور اعلانات کے لیے ہمارے سرکاری واٹس ایپ چینل اور روزانہ پوسٹس سے جڑے رہیں۔"
+                    : "Stay connected with published Daily Posts and verified announcements through our official channels."}
                 </p>
-                <form onSubmit={handleNewsletterSubmit} className="mt-4 flex gap-2">
-                  <input
-                    type="email"
-                    value={newsletterEmail}
-                    onChange={(e) => setNewsletterEmail(e.target.value)}
-                    placeholder={language === "ur" ? "اپنا ای میل لکھیں" : "Your email address"}
-                    className="w-full rounded-lg border border-white/20 bg-white/10 px-3.5 py-2 text-xs text-white placeholder:text-white/40 outline-none focus:border-[#D1AC5B]"
-                  />
-                  <button
-                    type="submit"
-                    className="shrink-0 rounded-lg bg-[#D1AC5B] px-4 py-2 text-xs font-bold uppercase text-[#06152E] hover:bg-[#E4C77F]"
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <a
+                    href={whatsappChannelUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#D1AC5B] px-3.5 py-2 text-xs font-bold text-[#06152E] transition hover:bg-[#E4C77F]"
                   >
-                    <Send className="h-3.5 w-3.5" />
-                  </button>
-                </form>
+                    <Radio className="h-3.5 w-3.5" />
+                    <span>{language === "ur" ? "واٹس ایپ چینل" : "WhatsApp Channel"}</span>
+                  </a>
+                  <Link
+                    href="/daily-posts"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-[#D1AC5B] hover:text-[#E9D4A2]"
+                  >
+                    <span>{t.dailyPosts}</span>
+                  </Link>
+                </div>
 
                 <div className="mt-6 border-t border-white/10 pt-4">
                   <h3 className="footer-title">{t.contactUs}</h3>

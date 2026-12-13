@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { FATAWA, type Fatwa } from "@/data/fatawa";
 import { useLanguage } from "./SiteShell";
 
-type TabId = "latest" | "popular" | "transactions" | "family";
+type TabId = "latest" | "inheritance" | "transactions" | "family";
 
 export function TrendingFatwasSection() {
   const { language } = useLanguage();
@@ -16,11 +16,11 @@ export function TrendingFatwasSection() {
   const displayedFatwas = useMemo(() => {
     switch (activeTab) {
       case "transactions":
-        return FATAWA.filter((f) => f.category === "Transactions" || f.category === "Inheritance & Wills").slice(0, 6);
+        return FATAWA.filter((f) => f.category === "Transactions").slice(0, 6);
       case "family":
         return FATAWA.filter((f) => f.category === "Marriage & Divorce").slice(0, 6);
-      case "popular":
-        return FATAWA.slice(10, 16);
+      case "inheritance":
+        return FATAWA.filter((f) => f.category === "Inheritance & Wills").slice(0, 6);
       case "latest":
       default:
         return FATAWA.slice(0, 6);
@@ -64,7 +64,7 @@ export function TrendingFatwasSection() {
             <h2 className={`mt-3 font-display text-3xl sm:text-4xl lg:text-5xl text-[#10223A] dark:text-white ${
               urdu ? "font-urdu text-4xl sm:text-5xl leading-tight" : ""
             }`}>
-              {urdu ? "تازہ ترین اور اہم سوالات و جوابات" : "Recent & Trending Jurisprudence"}
+              {urdu ? "تازہ ترین اور اہم سوالات و جوابات" : "Featured & Categorized Fatawa"}
             </h2>
           </div>
 
@@ -72,7 +72,7 @@ export function TrendingFatwasSection() {
           <div className="flex flex-wrap items-center gap-1 rounded-lg border border-[#D5CDC0] dark:border-white/10 bg-[#FAF7F0] dark:bg-white/5 p-1 text-xs">
             {[
               { id: "latest", ur: "تازہ ترین فتاویٰ", en: "Latest Fatwas" },
-              { id: "popular", ur: "مقبول ترین مسائل", en: "Most Viewed" },
+              { id: "inheritance", ur: "وراثت و ترکہ", en: "Inheritance & Wills" },
               { id: "transactions", ur: "معاملات و مالیات", en: "Finance & Trade" },
               { id: "family", ur: "نکاح و خاندانی امور", en: "Family & Nikah" },
             ].map((tab) => (
@@ -273,7 +273,7 @@ export function TrendingFatwasSection() {
                       {urdu ? "شرعی و فقہی مآخذ و حوالہ جات" : "Scholarly References & Fiqh Citations"}
                     </p>
                     <p className="mt-1 font-mono text-xs text-[#4B5E72] dark:text-white/80">
-                      {selectedFatwa.reference || "القرآن الکریم، کتبِ فقہ حنفی و فتاویٰ دارالعلوم کراچی"}
+                      {selectedFatwa.reference || "Darul Ifta Irshad-us-Saileen Karachi PDF Archive"}
                     </p>
                   </div>
                 </div>

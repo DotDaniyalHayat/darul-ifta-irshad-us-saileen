@@ -1,11 +1,21 @@
 import { useEffect, useState } from "react";
 
+export type PrayerTimings = {
+  fajr: string;
+  sunrise: string;
+  dhuhr: string;
+  asr: string;
+  maghrib: string;
+  isha: string;
+};
+
 export type InstitutionalDateStatus = {
   boundary: "maghrib";
   karachiTimezone: "Asia/Karachi";
   hijri: { day: number; month: number; year: number; en: string; ur: string };
   gregorian: { iso: string; en: string; ur: string };
   maghrib: { time: string; startsAt: string; nextSyncAt: string };
+  timings?: PrayerTimings;
   source: { name: string; method: string; url: string };
   verification: { status: "verified" | "source_mismatch" | "fallback" | "manual_override"; checkedAt: string; message?: string };
 };

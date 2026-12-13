@@ -29,7 +29,7 @@
       "destination": "https://darulifta-bkfbzf6u.manus.space/manus-storage/:path*"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api(?:/|$)|manus-storage/).*)",
       "destination": "/index.html"
     }
   ]

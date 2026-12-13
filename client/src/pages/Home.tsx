@@ -4,19 +4,15 @@
  * with Framer Motion scroll animations, 3D tilt cards, interactive search,
  * and seamless bilingual support.
  */
-import { useEffect, useState, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
-  BookOpen,
   BookOpenCheck,
   CalendarDays,
-  CheckCircle2,
   Copy,
   GraduationCap,
-  HeartHandshake,
-  Landmark,
   Mail,
   MessageCircle,
   Phone,
@@ -24,13 +20,12 @@ import {
   ScrollText,
   Search,
   Send,
-  Shield,
-  Sparkles,
   UsersRound,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import SiteShell, { SectionHeading, useLanguage } from "@/components/SiteShell";
+import { FATAWA } from "@/data/fatawa";
 import { useInstitutionalDate } from "@/data/institutionalDateApi";
 import { usePublishedScholars } from "@/data/scholarsApi";
 import { dailyPostsApi, type DailyPost } from "@/data/dailyPostsApi";
@@ -399,19 +394,19 @@ export default function Home() {
                 </div>
               </form>
 
-              {/* Trust Badges */}
+              {/* Institutional Highlights */}
               <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/15 pt-6 max-w-lg">
                 <div>
-                  <p className="font-mono text-2xl font-bold text-[#F3D794]">10,000+</p>
-                  <p className="text-xs text-white/75">{urdu ? "مستند فتاویٰ شائع شدہ" : "Fatwas Published"}</p>
+                  <p className="font-mono text-2xl font-bold text-[#F3D794]">{FATAWA.length}</p>
+                  <p className="text-xs text-white/75">{urdu ? "محفوظ شدہ پی ڈی ایف فتاویٰ" : "Archived PDF Fatawa"}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-2xl font-bold text-[#F3D794]">100%</p>
-                  <p className="text-xs text-white/75">{urdu ? "مصدقہ مفتیانِ کرام" : "Verified Muftis"}</p>
+                  <p className="font-mono text-2xl font-bold text-[#F3D794]">{urdu ? "فقہِ حنفی" : "Hanafi Fiqh"}</p>
+                  <p className="text-xs text-white/75">{urdu ? "قرآن و سنت کی روشنی" : "Qur'an & Sunnah Rooted"}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-2xl font-bold text-[#F3D794]">48-72h</p>
-                  <p className="text-xs text-white/75">{urdu ? "تخمینی جواب کا وقت" : "Standard Response"}</p>
+                  <p className="font-mono text-2xl font-bold text-[#F3D794]">{urdu ? "کراچی" : "Karachi"}</p>
+                  <p className="text-xs text-white/75">{urdu ? "معتبر مفتیانِ کرام" : "Qualified Mufti Oversight"}</p>
                 </div>
               </div>
 
@@ -593,7 +588,7 @@ export default function Home() {
               />
               <Link
                 href="/fatawa"
-                className="mt-8 inline-flex items-center gap-2 border-b border-[#075A9B] dark:border-[#D1AC5B] pb-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#075A9B] dark:text-[#F3D794]"
+                className="mt-8 inline-flex items-center gap-2 border-b border-[#F2E3BC]/70 pb-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#F2E3BC] transition hover:border-white hover:text-white"
               >
                 {urdu ? "فتاویٰ کی فہرست دیکھیں" : "Explore the library"}
                 <ArrowUpRight className="h-4 w-4" />

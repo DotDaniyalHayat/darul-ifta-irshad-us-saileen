@@ -2,7 +2,7 @@ import { timingSafeEqual } from "crypto";
 import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
-import { createDailyPostStorageKey, storagePut } from "./storage";
+import { createDailyPostStorageKey, inMemoryStorage, storagePut } from "./storage";
 import { createDailyPost, createDailyPostCategory, deleteDailyPost, deleteDailyPostCategory, duplicateDailyPost, getAdminDailyPost, getPublicDailyPost, getWhatsappChannelImportSettings, importWhatsappChannelPost, listAdminDailyPostCategories, listAdminDailyPosts, listPublicDailyPostCategories, listPublicDailyPosts, listRelatedPublicDailyPosts, listWhatsappChannelImportHistory, parseDailyPostCategoryInput, parseDailyPostInput, parseWhatsappImportInput, recordWhatsappImportFailure, updateDailyPost, updateDailyPostCategory, updateWhatsappChannelImportSettings } from "./dailyPosts";
 import { getInstitutionalDateStatus } from "./institutionalDate";
 import { createScholar, deleteScholar, getPublishedScholar, getScholarById, listAllScholars, listPublishedScholars, parseScholarInput, updateScholar } from "./scholars";
@@ -10,30 +10,36 @@ import { createScholar, deleteScholar, getPublishedScholar, getScholarById, list
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-export function createScholarApi() {
+export function createScholarApi({ serverless = false }: { serverless?: boolean } = {}) {
   const api = express.Router();
   api.use((req, res, next) => {
+    const rawUrl = req.url || "/";
+    const queryIndex = rawUrl.indexOf("?");
+    let pathname = queryIndex >= 0 ? rawUrl.slice(0, queryIndex) : rawUrl;
+    const query = queryIndex >= 0 ? rawUrl.slice(queryIndex) : "";
+
+    if (!serverless && pathname !== "/api" && !pathname.startsWith("/api/")) {
+      return next("router");
+    }
+
     res.removeHeader("X-Powered-By");
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
     res.setHeader("Permissions-Policy", "camera=(), geolocation=(), microphone=()");
 
-    if (req.url) {
-      let path = req.url;
-      const queryIndex = path.indexOf("?");
-      let pathname = queryIndex >= 0 ? path.slice(0, queryIndex) : path;
-      const query = queryIndex >= 0 ? path.slice(queryIndex) : "";
-
-      if (!pathname.startsWith("/api")) {
-        pathname = "/api" + (pathname.startsWith("/") ? pathname : "/" + pathname);
-      }
-
-      if (pathname.length > 4 && pathname.endsWith("/")) {
-        pathname = pathname.slice(0, -1);
-      }
-
-      req.url = pathname + query;
+    if (!pathname.startsWith("/api")) {
+      pathname = "/api" + (pathname.startsWith("/") ? pathname : "/" + pathname);
     }
+
+    if (pathname === "/api/index") {
+      pathname = "/api";
+    }
+
+    if (pathname.length > 4 && pathname.endsWith("/")) {
+      pathname = pathname.slice(0, -1);
+    }
+
+    req.url = pathname + query;
     return next();
   });
   // 3,000,000 raw bytes produce a base64 JSON body below Vercel Functions' 4.5 MB cap.
@@ -50,6 +56,7 @@ export function createScholarApi() {
   };
 
   api.get("/api", apiStatus);
+  api.get("/api/index", apiStatus);
   api.get("/api/health", apiStatus);
   api.get("/api/status", apiStatus);
 
@@ -64,7 +71,10 @@ export function createScholarApi() {
 
   const hasAdministratorAccess = (req: express.Request) => {
     const configuredKey = process.env.SCHOLAR_ADMIN_ACCESS_KEY;
-    const suppliedKey = req.get("x-scholar-admin-key");
+    const rawHeader = typeof req.get === "function"
+      ? req.get("x-scholar-admin-key")
+      : req.headers["x-scholar-admin-key"];
+    const suppliedKey = Array.isArray(rawHeader) ? rawHeader[0] : rawHeader;
 
     if (!configuredKey || !suppliedKey) return false;
     const expected = Buffer.from(configuredKey);
@@ -150,8 +160,12 @@ export function createScholarApi() {
   api.delete("/api/admin/scholars/:id", requireAdministrator, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1 || !await getScholarById(id)) return res.status(404).json({ error: "Scholar record not found." });
-    await deleteScholar(id);
-    return res.status(204).end();
+    try {
+      await deleteScholar(id);
+      return res.status(204).end();
+    } catch {
+      return res.status(503).json({ error: "Scholar records are temporarily unavailable." });
+    }
   });
 
   api.get("/api/daily-posts/categories", async (_req, res) => {
@@ -274,19 +288,34 @@ export function createScholarApi() {
     const id = Number(req.params.id);
     const input = parseDailyPostCategoryInput(req.body, true);
     if (!Number.isInteger(id) || id < 1 || !input) return res.status(400).json({ error: "Valid category changes are required." });
-    const category = await updateDailyPostCategory(id, input);
-    return category ? res.json(category) : res.status(404).json({ error: "Daily Post category not found." });
+    try {
+      const category = await updateDailyPostCategory(id, input);
+      return category ? res.json(category) : res.status(404).json({ error: "Daily Post category not found." });
+    } catch {
+      return res.status(409).json({ error: "The Daily Post category could not be updated." });
+    }
   });
   api.delete("/api/admin/daily-post-categories/:id", requireAdministrator, async (req, res) => {
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "A valid category is required." });
-    await deleteDailyPostCategory(id);
-    return res.status(204).end();
+    try {
+      await deleteDailyPostCategory(id);
+      return res.status(204).end();
+    } catch {
+      return res.status(503).json({ error: "Daily Post categories are temporarily unavailable." });
+    }
   });
 
   api.use((_req, res) => {
     res.status(404).json({ error: "API endpoint not found." });
   });
+
+  if (serverless) {
+    const serverlessApp = express();
+    serverlessApp.disable("x-powered-by");
+    serverlessApp.use(api);
+    return serverlessApp;
+  }
 
   return api;
 }
@@ -299,6 +328,32 @@ export function createApp() {
 
   app.disable("x-powered-by");
   app.use(createScholarApi());
+  app.get("/manus-storage/*", async (req, res) => {
+    const key = (req.params as Record<string, string>)[0] || "";
+    if (!key) return res.status(400).type("text/plain").send("Missing storage key");
+    const forgeBaseUrl = (process.env.BUILT_IN_FORGE_API_URL || "").replace(/\/+$/, "");
+    const forgeKey = process.env.BUILT_IN_FORGE_API_KEY;
+    if (!forgeBaseUrl || !forgeKey) {
+      const inMem = inMemoryStorage.get(key);
+      if (inMem) {
+        return res.status(200).type(inMem.contentType).send(Buffer.from(inMem.bytes));
+      }
+      res.setHeader("Cache-Control", "no-store");
+      return res.redirect(307, `https://darulifta-bkfbzf6u.manus.space/manus-storage/${key}`);
+    }
+    try {
+      const forgeUrl = new URL("v1/storage/presign/get", `${forgeBaseUrl}/`);
+      forgeUrl.searchParams.set("path", key);
+      const forgeResp = await fetch(forgeUrl, { headers: { Authorization: `Bearer ${forgeKey}` } });
+      if (!forgeResp.ok) return res.status(502).type("text/plain").send("Storage backend error");
+      const { url } = (await forgeResp.json()) as { url?: string };
+      if (!url) return res.status(502).type("text/plain").send("Empty signed URL");
+      res.setHeader("Cache-Control", "no-store");
+      return res.redirect(307, url);
+    } catch {
+      return res.status(502).type("text/plain").send("Storage proxy error");
+    }
+  });
   app.use(express.static(staticPath));
   app.get("*", (_req, res) => res.sendFile(path.join(staticPath, "index.html")));
   return app;

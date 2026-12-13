@@ -1,8 +1,13 @@
-import type { Fatwa } from "./fatawa";
+import { CATEGORY_LABELS, type Fatwa } from "./fatawa";
 import { localizeFatwa, type FatwaLanguage } from "./fatwaLocalization";
 
 export function readArchiveSearchQuery(search: string): string {
   return new URLSearchParams(search).get("q")?.trim() ?? "";
+}
+
+export function readArchiveCategory(search: string): "All" | Fatwa["category"] {
+  const raw = new URLSearchParams(search).get("category")?.trim() ?? "";
+  return raw && raw in CATEGORY_LABELS ? (raw as Fatwa["category"]) : "All";
 }
 
 export function filterFatawa(

@@ -24,11 +24,11 @@ const Terms = lazy(() => import("./pages/Terms"));
 
 function RouteLoadingFallback() {
   return (
-    <main className="flex min-h-[42vh] items-center justify-center bg-[#FBF9F3] px-5 text-center" role="status" aria-live="polite">
+    <main className="flex min-h-[42vh] items-center justify-center bg-[#FBF9F3] px-5 text-center dark:bg-[#041226]" role="status" aria-live="polite">
       <div>
-        <LoaderCircle className="mx-auto h-7 w-7 animate-spin text-[#075A9B]" aria-hidden="true" />
-        <p className="mt-3 font-urdu text-xl text-[#10223A]">صفحہ لوڈ ہو رہا ہے</p>
-        <p className="mt-1 font-sans text-sm text-[#647188]">Loading the page…</p>
+        <LoaderCircle className="mx-auto h-7 w-7 animate-spin text-[#075A9B] dark:text-[#7FB9EE]" aria-hidden="true" />
+        <p className="mt-3 font-urdu text-xl text-[#10223A] dark:text-white">صفحہ لوڈ ہو رہا ہے</p>
+        <p className="mt-1 font-sans text-sm text-[#647188] dark:text-[#9CB0CA]">Loading the page…</p>
       </div>
     </main>
   );

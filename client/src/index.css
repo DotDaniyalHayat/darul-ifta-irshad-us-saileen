@@ -385,6 +385,83 @@
   #donate h2 { color: #FFF7DB; text-shadow: 0 4px 22px rgba(0,0,0,.28); }
   #donate p { color: rgba(255,255,255,.82); }
   #donate > div:last-child > div:last-child::before { content: ""; position: absolute; inset: 8px; border: 1px solid rgba(255,218,126,.18); border-bottom: 0; border-radius: 130px 130px 0 0 / 90px 90px 0 0; pointer-events: none; }
+
+  /* Dark mode parity for custom CSS components */
+  .dark body { background: #030B17; background-image: radial-gradient(circle at 8% 5%, rgba(209,172,91,.08), transparent 27rem), radial-gradient(circle at 90% 20%, rgba(21,58,137,.22), transparent 31rem), linear-gradient(180deg, #030B17, #06152B); color: #E6EDF5; }
+  .dark .site-shell { background: #030B17; color: #E6EDF5; }
+  .dark .section-title { color: #FFF9E8; }
+  .dark .section-eyebrow span:nth-child(2) { color: #D1AC5B; }
+  .dark .section-description { color: rgba(255,255,255,.74); }
+  .dark .text-link { color: #F3D794; }
+  .dark .text-link:hover { color: #FFFFFF; }
+  .dark #services { background: linear-gradient(180deg, #041226, #061830) !important; }
+  .dark #services::after { opacity: .16; background-image: linear-gradient(rgba(209,172,91,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(209,172,91,.08) 1px, transparent 1px); }
+  .dark .service-card { border-color: rgba(209,172,91,.34); background: #071F3D; box-shadow: 0 14px 32px rgba(0,0,0,.32); }
+  .dark #scholars { background: linear-gradient(180deg, #041226, #071A34) !important; }
+  .dark #contact { background: #030E1D !important; }
+  .dark .contact-card { border-color: rgba(209,172,91,.34); background: #071F3D; }
+  .dark .contact-card h3 { color: #FFFFFF; }
+  .dark .contact-card p { color: rgba(255,255,255,.68); }
+  .dark .date-card { border-color: rgba(209,172,91,.35); background: rgba(7,31,61,.92); color: #FFFFFF; }
+  .dark .date-card::before { border-color: rgba(209,172,91,.22); }
+  .dark .arch-frame { border-color: rgba(209,172,91,.35); background: #071F3D; }
+  .dark .archive-tools { border-color: rgba(209,172,91,.35); background: #071F3D; color: #E6EDF5; background-image: radial-gradient(circle at 96% 10%, rgba(209,172,91,.1), transparent 12rem); }
+  .dark .archive-tools::before { color: rgba(243,215,148,.75); }
+  .dark .archive-introduction-note { color: rgba(255,255,255,.68); }
+  .dark .archive-search { border-color: rgba(255,255,255,.15); }
+  .dark .archive-search input { color: #FFFFFF; }
+  .dark .archive-clear-search { border-color: rgba(209,172,91,.45); color: #E9D4A2; }
+  .dark .archive-result-bar { color: rgba(255,255,255,.72); }
+  .dark .archive-result-count { color: #F3D794; }
+  .dark .archive-result-query b { color: #78C99B; }
+  .dark .filter-pill { border-color: rgba(255,255,255,.18); background: rgba(255,255,255,.06); color: rgba(255,255,255,.82); }
+  .dark .filter-pill:hover { border-color: #D1AC5B; color: #F3D794; }
+  .dark .filter-pill-active { border-color: #D1AC5B; background: #D1AC5B; color: #06152E; }
+  .dark .filter-pill-active:hover { color: #06152E; }
+  .dark .fatwa-library-record { border-color: rgba(209,172,91,.35); background: #071F3D; color: #E6EDF5; }
+  .dark .fatwa-library-index { border-color: rgba(209,172,91,.3); background: #041226; }
+  .dark .fatwa-library-record-link { color: #FFFFFF; }
+  .dark .fatwa-library-urdu-title { color: #FFF9E8; }
+  .dark .fatwa-library-english-title { color: #D1AC5B; }
+  .dark .fatwa-library-summary { color: rgba(255,255,255,.74); }
+  .dark .fatwa-library-meta { border-top-color: rgba(255,255,255,.12); color: rgba(255,255,255,.65); }
+  .dark .fatwa-library-action { border-color: rgba(255,255,255,.12); background: #05162C; }
+  .dark .fatwa-library-action > p { color: #E9D4A2; }
+  .dark .fatwa-library-pdf-link { color: #93C5FD; }
+  .dark .fatwa-library-pdf-link:hover, .dark .fatwa-library-record-link:hover .fatwa-library-urdu-title { color: #F3D794; }
+  .dark .fatwa-reading { border-color: rgba(209,172,91,.3); background: #071F3D; color: #E6EDF5; }
+  .dark .guidance-manuscript { border-left-color: #D1AC5B; background: #071F3D; color: #E6EDF5; background-blend-mode: normal, normal, soft-light; }
+  .dark .reading-label { color: #F3D794; }
+  .dark .fatwa-actions-panel { border-color: rgba(209,172,91,.35); background: #071F3D; color: #E6EDF5; }
+  .dark .record-topic { border-color: rgba(255,255,255,.15); background: rgba(255,255,255,.07); color: #DCEBFF; }
+  .dark .utility-button { border-color: rgba(255,255,255,.18); color: #E6EDF5; background: rgba(255,255,255,.04); }
+  .dark .utility-button:hover { border-color: #D1AC5B; background: rgba(209,172,91,.12); color: #F3D794; }
+  .dark .utility-button-primary { border-color: rgba(209,172,91,.55); background: #D1AC5B; color: #06152E; }
+  .dark .archive-empty-state, .dark .scholar-empty-state { border-color: rgba(209,172,91,.35); background: #071F3D; color: #E6EDF5; }
+  .dark .archive-empty-action { border-bottom-color: #D1AC5B; color: #F3D794; }
+  .dark .scholar-skeleton { border-color: rgba(255,255,255,.1); background: #071F3D; }
+  .dark .scholar-skeleton span { background: linear-gradient(90deg, #0D294D 25%, #163763 45%, #0D294D 65%); background-size: 200% 100%; }
+  .dark .form-chamber { border-color: rgba(209,172,91,.35); background: #071F3D; color: #E6EDF5; }
+  .dark .form-label { color: #E6EDF5; }
+  .dark .form-control { border-color: rgba(255,255,255,.2); background: #05162C; color: #FFFFFF; background-image: none; box-shadow: none; }
+  .dark .form-control:focus { border-color: #D1AC5B; box-shadow: 0 0 0 3px rgba(209,172,91,.18); }
+  .dark .ask-trust-note { border-color: rgba(120,201,155,.3); background: #072226; }
+  .dark .ask-trust-note p { color: #CBEBE0; }
+  .dark .ask-attachment-note { border-color: rgba(255,255,255,.2); background: rgba(255,255,255,.04); color: rgba(255,255,255,.78); }
+  .dark .ask-success-notice { background: #0A2E25; color: #E6EDF5; }
+  .dark .ask-form-heading { border-bottom-color: rgba(255,255,255,.12); }
+  .dark .methodology-index { border-color: rgba(209,172,91,.3); background: #071F3D; }
+  .dark .methodology-index summary { color: #FFF9E8; }
+  .dark .methodology-index nav { border-top-color: rgba(255,255,255,.12); }
+  .dark .methodology-index nav a { border-bottom-color: rgba(255,255,255,.08); color: rgba(255,255,255,.82); }
+  .dark .methodology-index nav a:hover { background: rgba(209,172,91,.12); color: #F3D794; }
+  .dark .methodology-index-note { color: rgba(255,255,255,.68); }
+  .dark .methodology-principle { border-color: rgba(209,172,91,.28); background: #071F3D; }
+  .dark .methodology-principle h2 { color: #FFFFFF; }
+  .dark .methodology-principle p:last-child { color: rgba(255,255,255,.76); }
+  .dark .methodology-reference-card { border-color: rgba(209,172,91,.35); background: #071F3D; }
+  .dark .methodology-reference-card h2 { color: #FFFFFF; }
+  .dark .methodology-reference-card p:last-child { color: rgba(255,255,255,.76); }
 }
 
 @media (prefers-reduced-motion: no-preference) {

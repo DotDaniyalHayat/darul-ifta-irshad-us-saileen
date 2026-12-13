@@ -83,6 +83,7 @@ export function vitePluginScholarApi(): Plugin {
     name: "scholar-api",
     configureServer(server: ViteDevServer) {
       const apiApp = express();
+      apiApp.disable("x-powered-by");
       apiApp.use(createScholarApi());
       server.middlewares.use(apiApp);
     },
@@ -117,8 +118,9 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    strictPort: false,
+    strictPort: true,
     host: "0.0.0.0",
+    hmr: false,
     allowedHosts: true,
     fs: {
       strict: true,

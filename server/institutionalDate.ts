@@ -9,12 +9,22 @@ type HijriParts = { day: number; month: number; year: number };
 type SourceResponse = { ok: boolean; json(): Promise<unknown> };
 type SourceFetch = (url: string) => Promise<SourceResponse>;
 
+export type PrayerTimings = {
+  fajr: string;
+  sunrise: string;
+  dhuhr: string;
+  asr: string;
+  maghrib: string;
+  isha: string;
+};
+
 export type InstitutionalDateStatus = {
   boundary: "maghrib";
   karachiTimezone: typeof KARACHI_TIMEZONE;
   hijri: { day: number; month: number; year: number; en: string; ur: string };
   gregorian: { iso: string; en: string; ur: string };
   maghrib: { time: string; startsAt: string; nextSyncAt: string };
+  timings?: PrayerTimings;
   source: { name: string; method: string; url: string };
   verification: {
     status: "verified" | "source_mismatch" | "fallback" | "manual_override";
@@ -26,7 +36,14 @@ export type InstitutionalDateStatus = {
 type SourcePayload = {
   code?: number;
   data?: {
-    timings?: { Maghrib?: string };
+    timings?: {
+      Fajr?: string;
+      Sunrise?: string;
+      Dhuhr?: string;
+      Asr?: string;
+      Maghrib?: string;
+      Isha?: string;
+    };
     date?: {
       gregorian?: { date?: string };
       hijri?: { day?: string; month?: { number?: number; en?: string }; year?: string };
@@ -97,13 +114,21 @@ function sourceUrl(date: GregorianDate): string {
   return `https://api.aladhan.com/v1/timings/${apiDate(date)}?${query}`;
 }
 
-async function fetchSourceDate(date: GregorianDate, fetchSource: SourceFetch): Promise<{ hijri: HijriParts; maghrib: string; sourceUrl: string }> {
+async function fetchSourceDate(
+  date: GregorianDate,
+  fetchSource: SourceFetch,
+): Promise<{ hijri: HijriParts; maghrib: string; timings?: PrayerTimings; sourceUrl: string }> {
   const url = sourceUrl(date);
   const response = await fetchSource(url);
   if (!response.ok) throw new Error("The structured prayer-time source is unavailable.");
   const payload = await response.json() as SourcePayload;
   const data = payload.data;
   const maghrib = parsePrayerTime(data?.timings?.Maghrib);
+  const fajr = parsePrayerTime(data?.timings?.Fajr);
+  const sunrise = parsePrayerTime(data?.timings?.Sunrise);
+  const dhuhr = parsePrayerTime(data?.timings?.Dhuhr);
+  const asr = parsePrayerTime(data?.timings?.Asr);
+  const isha = parsePrayerTime(data?.timings?.Isha);
   const hijriDay = Number(data?.date?.hijri?.day);
   const hijriMonth = Number(data?.date?.hijri?.month?.number);
   const hijriYear = Number(data?.date?.hijri?.year);
@@ -121,7 +146,10 @@ async function fetchSourceDate(date: GregorianDate, fetchSource: SourceFetch): P
     && data.meta.method?.id === ALADHAN_METHOD_ID;
 
   if (!isValid) throw new Error("The structured prayer-time source returned invalid or non-Karachi data.");
-  return { hijri: { day: hijriDay, month: hijriMonth, year: hijriYear }, maghrib, sourceUrl: url };
+  const timings = fajr && sunrise && dhuhr && asr && maghrib && isha
+    ? { fajr, sunrise, dhuhr, asr, maghrib, isha }
+    : undefined;
+  return { hijri: { day: hijriDay, month: hijriMonth, year: hijriYear }, maghrib, timings, sourceUrl: url };
 }
 
 function fallbackMaghrib(date: GregorianDate): string {
@@ -286,6 +314,7 @@ export async function getInstitutionalDateStatus({
       hijri: formatHijri(resolved.hijri),
       gregorian: formatGregorian(effectiveDate),
       maghrib: { time: nextMaghrib, startsAt: makeKarachiDate(nextDate, nextMaghrib).toISOString(), nextSyncAt: makeKarachiDate(nextDate, nextMaghrib).toISOString() },
+      ...(effectiveSource.timings ? { timings: effectiveSource.timings } : {}),
       source: { name: SOURCE_NAME, method: "Method 1", url: effectiveSource.sourceUrl },
       verification: {
         status: resolved.override ? "manual_override" : mismatch ? "source_mismatch" : "verified",

@@ -976,6 +976,10 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                 <Link href="/terms" className="transition hover:text-[#DCEBFA]">
                   {language === "ur" ? "شرائط و ضوابط (Terms & Conditions)" : "Terms & Conditions"}
                 </Link>
+                <span className="text-white/20">•</span>
+                <Link href="/admin" className="transition hover:text-[#93C5FD] font-semibold">
+                  {urdu ? "انتظامیہ (Admin)" : "Admin Portal"}
+                </Link>
               </div>
             </div>
           </div>

@@ -12,6 +12,7 @@ import Home from "./pages/Home";
 
 const AskFatwa = lazy(() => import("./pages/AskFatwa"));
 const Contact = lazy(() => import("./pages/Contact"));
+const AdminHub = lazy(() => import("./pages/AdminHub"));
 const DailyPostDetail = lazy(() => import("./pages/DailyPostDetail"));
 const DailyPosts = lazy(() => import("./pages/DailyPosts"));
 const DailyPostsAdmin = lazy(() => import("./pages/DailyPostsAdmin"));
@@ -75,6 +76,7 @@ function Router() {
         <Route path={"/fatawa/:slug"} component={FatwaDetail} />
         <Route path={"/daily-posts"} component={DailyPosts} />
         <Route path={"/daily-posts/:slug"} component={DailyPostDetail} />
+        <Route path={"/admin"} component={AdminHub} />
         <Route path={"/admin/daily-posts"} component={DailyPostsAdmin} />
         <Route path={"/scholars"} component={Scholars} />
         <Route path={"/scholars/admin"} component={ScholarAdmin} />

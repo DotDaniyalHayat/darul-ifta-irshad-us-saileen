@@ -281,9 +281,12 @@ export default function SiteShell({ children }: { children: ReactNode }) {
     };
   }, [location]);
 
+  const [isExpanded, setIsExpanded] = useState(false);
+
   useEffect(() => {
     setOpen(false);
     setFatawaMenuOpen(false);
+    setIsExpanded(false);
     setActiveHash(typeof window !== "undefined" && location === "/" ? window.location.hash : "");
   }, [location]);
 
@@ -356,21 +359,19 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {/* Header with Letterhead and Detached Floating Apple iOS Liquid Glass 2.0 Blue Navbar */}
+        {/* Header with Letterhead and Full Navigation at Top */}
         <header className="site-header relative z-40">
           <div className="royal-masthead"><InstitutionalLetterhead /></div>
-          <div className={`royal-nav transition-all duration-300 ${isDocked ? "sticky top-0 z-50 py-2 sm:py-2.5 bg-[#0A192F]/88 backdrop-blur-2xl border-b border-[#BFDBFE]/35 shadow-[0_22px_55px_rgba(2,12,28,0.56)]" : "relative z-40"}`}>
-            <motion.div
-              ref={dockRef}
-              {...dockSpecularHandlers}
-              layout
-              transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_GENTLE}
-              className={`nav-glass-dock liquid-specular-track overflow-visible transition-all duration-300 ${
-                isDocked
-                  ? "max-w-[1400px] rounded-none sm:rounded-2xl sm:mx-4 border-[#BFDBFE]/45"
-                  : "max-w-[1360px]"
-              }`}
-            >
+          {!isDocked && (
+            <div className="royal-nav relative z-40">
+              <motion.div
+                ref={dockRef}
+                {...dockSpecularHandlers}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -10, scale: 0.99 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_GENTLE}
+                className="nav-glass-dock liquid-specular-track overflow-visible max-w-[1360px]"
+              >
               <div className="relative z-10 flex min-h-[54px] items-center justify-between gap-2 px-3 sm:px-4">
                 {/* Compact Mobile Brand Anchor */}
                 <Link href="/" className="flex min-w-0 items-center gap-2 transition active:scale-[0.97] lg:hidden" aria-label="Darul Ifta Irshad-us-Saileen home">
@@ -635,91 +636,220 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                 </div>
               </div>
             </motion.div>
+          </div>
+        )}
+      </header>
 
-            {/* Mobile Navigation Panel — Spring Apple Sheet Presentation */}
-            <AnimatePresence>
-              {open && (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
-                  className="mobile-nav-overlay lg:hidden"
-                  role="presentation"
+      {/* Mobile Navigation Panel — Spring Apple Sheet Presentation */}
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+            className="mobile-nav-overlay lg:hidden"
+            role="presentation"
+          >
+            <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />
+            <motion.div
+              id="mobile-primary-navigation"
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 28, scale: 0.98 }}
+              animate={{ opacity: 1, x: 0, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.98 }}
+              transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_SHEET}
+              className="mobile-nav-panel"
+            >
+              <div className="mb-4 flex items-center justify-between border-b border-[#BFDBFE]/15 pb-3.5">
+                <p className="font-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#93C5FD]">
+                  {language === "ur" ? "رہنمائی کے راستے" : "Explore guidance"}
+                </p>
+                <motion.button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_ICON.whileTap}
+                  className="apple-press-btn grid h-9 w-9 place-items-center rounded-xl border border-[#BFDBFE]/25 bg-white/[0.08] text-white transition hover:border-[#93C5FD]/50 hover:bg-white/[0.16]"
+                  aria-label="Close navigation"
                 >
-                  <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />
-                  <motion.div
-                    id="mobile-primary-navigation"
-                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 28, scale: 0.98 }}
-                    animate={{ opacity: 1, x: 0, scale: 1 }}
-                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.98 }}
-                    transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_SHEET}
-                    className="mobile-nav-panel"
-                  >
-                    <div className="mb-4 flex items-center justify-between border-b border-[#BFDBFE]/15 pb-3.5">
-                      <p className="font-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#93C5FD]">
-                        {language === "ur" ? "رہنمائی کے راستے" : "Explore guidance"}
-                      </p>
-                      <motion.button
+                  <X className="h-4 w-4" />
+                </motion.button>
+              </div>
+              <nav className="flex flex-col gap-0.5">
+                {[
+                  { href: "/", label: t.home },
+                  ...links,
+                  { href: "/ask-fatwa", label: language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa" },
+                ].map((item, index) => {
+                  const itemHash = getItemHash(item.href);
+                  const mobileActive = isNavItemActive(item.href);
+                  const mobileClasses = `mobile-nav-link ${mobileActive ? "mobile-nav-link-active" : ""}`;
+                  return item.href.includes("#") ? (
+                    <a
+                      onClick={() => {
+                        setActiveHash(itemHash);
+                        setOpen(false);
+                      }}
+                      key={item.label}
+                      href={item.href}
+                      className={mobileClasses}
+                      style={{ "--mobile-nav-index": index } as CSSProperties}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight className={`h-4 w-4 text-[#93C5FD] ${urdu ? "rotate-180" : ""}`} />
+                    </a>
+                  ) : (
+                    <Link
+                      onClick={() => {
+                        setActiveHash("");
+                        setOpen(false);
+                      }}
+                      key={item.label}
+                      href={item.href}
+                      className={mobileClasses}
+                      style={{ "--mobile-nav-index": index } as CSSProperties}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronRight className={`h-4 w-4 text-[#93C5FD] ${urdu ? "rotate-180" : ""}`} />
+                    </Link>
+                  );
+                })}
+                <a href={onlineBayanUrl} target="_blank" rel="noreferrer" className="mobile-nav-bayan">
+                  <span>{language === "ur" ? "آن لائن بیان سنیں" : "Listen to Online Bayan"}</span>
+                  <ExternalLink className="h-4 w-4 text-[#93C5FD]" />
+                </a>
+              </nav>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+        {/* Apple Dynamic Island Floating Navigation (When Scrolled Down) */}
+        <AnimatePresence>
+          {isDocked && (
+            <motion.div
+              initial={prefersReducedMotion ? { opacity: 0, y: -20, scale: 0.9 } : { opacity: 0, y: -26, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -18, scale: 0.95 }}
+              transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_GENTLE}
+              className="fixed top-3.5 left-1/2 -translate-x-1/2 z-50 px-3 w-full max-w-xl"
+            >
+              <motion.div
+                layout
+                transition={APPLE_SPRING_GENTLE}
+                className={`nav-glass-dock liquid-specular-track overflow-hidden transition-all duration-300 ${
+                  isExpanded ? "rounded-3xl p-5 shadow-[0_32px_75px_rgba(2,12,28,0.78)]" : "rounded-full px-4 py-2.5 shadow-[0_22px_55px_rgba(2,12,28,0.62)]"
+                } border border-[#BFDBFE]/50 bg-[#071D38]/94 backdrop-blur-2xl`}
+              >
+                {!isExpanded ? (
+                  <div className="flex items-center justify-between gap-3">
+                    <Link href="/" className="flex items-center gap-2.5 transition active:scale-95" onClick={() => setIsExpanded(false)}>
+                      <img src={officialLogo} alt="" className="h-6 w-6 object-contain drop-shadow" />
+                      <span className="font-sans text-xs font-bold text-white tracking-wide truncate max-w-[180px] sm:max-w-xs">
+                        {language === "ur" ? "دارالافتاء ارشاد السائلین" : "Darul Ifta Irshad-us-Saileen"}
+                      </span>
+                    </Link>
+
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
                         type="button"
-                        onClick={() => setOpen(false)}
-                        whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_ICON.whileTap}
-                        className="apple-press-btn grid h-9 w-9 place-items-center rounded-xl border border-[#BFDBFE]/25 bg-white/[0.08] text-white transition hover:border-[#93C5FD]/50 hover:bg-white/[0.16]"
-                        aria-label="Close navigation"
+                        onClick={() => setSearchOpen(true)}
+                        className="grid h-8 w-8 place-items-center rounded-full bg-white/[0.12] text-white transition hover:bg-white/[0.22]"
+                        title={language === "ur" ? "تلاش" : "Search"}
+                        aria-label="Search"
+                      >
+                        <Search className="h-3.5 w-3.5 text-[#93C5FD]" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setIsExpanded(true)}
+                        className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2878D0] to-[#123B66] px-4 py-1.5 font-sans text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_14px_rgba(40,120,208,0.34)] transition hover:from-[#3B82F6] hover:to-[#1D4ED8]"
+                        aria-expanded={isExpanded}
+                      >
+                        <Menu className="h-3.5 w-3.5" />
+                        <span>{language === "ur" ? "مینو" : "Menu"}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    className="flex flex-col gap-3.5"
+                  >
+                    <div className="flex items-center justify-between border-b border-white/15 pb-3">
+                      <Link href="/" onClick={() => setIsExpanded(false)} className="flex items-center gap-2">
+                        <img src={officialLogo} alt="" className="h-7 w-7 object-contain" />
+                        <span className="font-sans text-xs font-bold text-white">
+                          {language === "ur" ? "دارالافتاء ارشاد السائلین" : "Darul Ifta Irshad-us-Saileen"}
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setIsExpanded(false)}
+                        className="grid h-7 w-7 place-items-center rounded-full bg-white/[0.12] text-white hover:bg-white/[0.22]"
+                        aria-label="Close menu"
                       >
                         <X className="h-4 w-4" />
-                      </motion.button>
+                      </button>
                     </div>
-                    <nav className="flex flex-col gap-0.5">
-                      {[
-                        { href: "/", label: t.home },
-                        ...links,
-                        { href: "/ask-fatwa", label: language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa" },
-                      ].map((item, index) => {
-                        const itemHash = getItemHash(item.href);
-                        const mobileActive = isNavItemActive(item.href);
-                        const mobileClasses = `mobile-nav-link ${mobileActive ? "mobile-nav-link-active" : ""}`;
-                        return item.href.includes("#") ? (
-                          <a
-                            onClick={() => {
-                              setActiveHash(itemHash);
-                              setOpen(false);
-                            }}
-                            key={item.label}
-                            href={item.href}
-                            className={mobileClasses}
-                            style={{ "--mobile-nav-index": index } as CSSProperties}
-                          >
-                            <span>{item.label}</span>
-                            <ChevronRight className={`h-4 w-4 text-[#93C5FD] ${urdu ? "rotate-180" : ""}`} />
-                          </a>
-                        ) : (
-                          <Link
-                            onClick={() => {
-                              setActiveHash("");
-                              setOpen(false);
-                            }}
-                            key={item.label}
-                            href={item.href}
-                            className={mobileClasses}
-                            style={{ "--mobile-nav-index": index } as CSSProperties}
-                          >
-                            <span>{item.label}</span>
-                            <ChevronRight className={`h-4 w-4 text-[#93C5FD] ${urdu ? "rotate-180" : ""}`} />
-                          </Link>
-                        );
-                      })}
-                      <a href={onlineBayanUrl} target="_blank" rel="noreferrer" className="mobile-nav-bayan">
-                        <span>{language === "ur" ? "آن لائن بیان سنیں" : "Listen to Online Bayan"}</span>
-                        <ExternalLink className="h-4 w-4 text-[#93C5FD]" />
-                      </a>
-                    </nav>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <Link
+                        href="/"
+                        onClick={() => setIsExpanded(false)}
+                        className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/[0.16]"
+                      >
+                        <span>{t.home}</span>
+                      </Link>
+                      {links.map((item) => (
+                        <Link
+                          key={item.label}
+                          href={item.href}
+                          onClick={() => setIsExpanded(false)}
+                          className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/[0.16]"
+                        >
+                          <span>{item.label}</span>
+                        </Link>
+                      ))}
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-white/15 pt-3">
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsExpanded(false);
+                            setSearchOpen(true);
+                          }}
+                          className="flex items-center gap-1.5 rounded-xl bg-white/[0.1] px-3 py-2 text-xs text-white hover:bg-white/[0.18]"
+                        >
+                          <Search className="h-3.5 w-3.5 text-[#93C5FD]" />
+                          <span>{language === "ur" ? "تلاش" : "Search"}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setLanguage(language === "ur" ? "en" : "ur")}
+                          className="rounded-xl bg-white/[0.1] px-3 py-2 text-xs font-bold text-white hover:bg-white/[0.18]"
+                        >
+                          {t.lang}
+                        </button>
+                      </div>
+                      <Link
+                        href="/ask-fatwa"
+                        onClick={() => setIsExpanded(false)}
+                        className="rounded-xl bg-[#2878D0] px-3.5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#1D4ED8]"
+                      >
+                        {language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa"}
+                      </Link>
+                    </div>
                   </motion.div>
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </div>
-        </header>
+                )}
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Page Content — Apple-style Non-blocking Spring Transition */}
         <motion.div

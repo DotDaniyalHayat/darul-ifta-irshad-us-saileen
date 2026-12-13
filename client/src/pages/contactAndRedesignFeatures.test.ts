@@ -20,6 +20,11 @@ describe("redesign features, Google Maps Platform wiring, and Fatwa reader", () 
     expect(map).toContain("Place.searchByText");
     expect(map).toContain("AdvancedMarker");
     expect(map).toContain("InfoWindow");
+    expect(map).toContain("24.909531");
+    expect(map).toContain("67.197787");
+    expect(map).toContain("W55X+R47 Surti Housing Society, Karachi, Pakistan");
+    expect(map).toContain("https://www.google.com/maps/dir/?api=1&destination=24.909531,67.197787");
+    expect(map).toContain('loading="lazy"');
     expect(map).not.toContain("gmp_git_agentskills_v1");
 
     expect(main).toContain(".gm_authFailure =");

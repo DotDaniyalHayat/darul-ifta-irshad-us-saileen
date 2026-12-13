@@ -3,7 +3,6 @@ import Lenis from "lenis";
 
 export function SmoothScroll({ children }: { children: React.ReactNode }) {
   useEffect(() => {
-    // Respect user's reduced-motion preference
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) return;
 
@@ -17,6 +16,19 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
       touchMultiplier: 1.5,
     });
 
+    const handleHashClick = (event: MouseEvent) => {
+      const target = (event.target as HTMLElement | null)?.closest('a[href^="#"]');
+      if (!target) return;
+      const hash = target.getAttribute("href");
+      if (!hash || hash === "#") return;
+      const section = document.querySelector<HTMLElement>(hash);
+      if (!section) return;
+      event.preventDefault();
+      lenis.scrollTo(section, { offset: -20 });
+    };
+
+    document.addEventListener("click", handleHashClick);
+
     let animationFrameId: number;
     function raf(time: number) {
       lenis.raf(time);
@@ -26,6 +38,7 @@ export function SmoothScroll({ children }: { children: React.ReactNode }) {
     animationFrameId = requestAnimationFrame(raf);
 
     return () => {
+      document.removeEventListener("click", handleHashClick);
       cancelAnimationFrame(animationFrameId);
       lenis.destroy();
     };

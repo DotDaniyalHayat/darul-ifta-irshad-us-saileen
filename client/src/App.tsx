@@ -56,11 +56,11 @@ function GmpQuotaBanner() {
 
 function RouteLoadingFallback() {
   return (
-    <main className="flex min-h-[42vh] items-center justify-center bg-[#FBF9F3] px-5 text-center dark:bg-[#041226]" role="status" aria-live="polite">
+    <main className="flex min-h-[42vh] items-center justify-center bg-[#F4F8FC] px-5 text-center dark:bg-[#081B33]" role="status" aria-live="polite">
       <div>
-        <LoaderCircle className="mx-auto h-7 w-7 animate-spin text-[#075A9B] dark:text-[#7FB9EE]" aria-hidden="true" />
-        <p className="mt-3 font-urdu text-xl text-[#10223A] dark:text-white">صفحہ لوڈ ہو رہا ہے</p>
-        <p className="mt-1 font-sans text-sm text-[#647188] dark:text-[#9CB0CA]">Loading the page…</p>
+        <LoaderCircle className="mx-auto h-7 w-7 animate-spin text-[#123B66] dark:text-[#60A5FA]" aria-hidden="true" />
+        <p className="mt-3 font-urdu text-xl text-[#172B45] dark:text-white">صفحہ لوڈ ہو رہا ہے</p>
+        <p className="mt-1 font-sans text-sm text-[#4A6282] dark:text-[#B9D5F2]">Loading the page…</p>
       </div>
     </main>
   );

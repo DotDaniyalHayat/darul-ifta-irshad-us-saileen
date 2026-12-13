@@ -16,23 +16,23 @@ export default function NotFound() {
   return (
     <SiteShell>
       <main
-        className="grid min-h-[55vh] w-full place-items-center bg-[#FBF9F3] px-4 py-12 dark:bg-[#041226]"
+        className="grid min-h-[55vh] w-full place-items-center bg-[#F4F8FC] px-4 py-12 dark:bg-[#081B33]"
         lang={language}
         dir={urdu ? "rtl" : "ltr"}
       >
-        <Card className="mx-4 w-full max-w-lg rounded-none border border-[#D8D0C3] bg-white shadow-[0_14px_34px_rgba(16,34,58,.08)] dark:border-white/15 dark:bg-[#071F3D]">
+        <Card className="liquid-glass mx-4 w-full max-w-lg rounded-3xl border border-[#2878D0]/24 dark:border-white/15">
           <CardContent className="pb-8 pt-8 text-center">
             <div className="mb-6 flex justify-center">
-              <AlertCircle className="h-14 w-14 text-[#C89C46]" />
+              <AlertCircle className="h-14 w-14 text-[#2878D0] dark:text-[#93C5FD]" />
             </div>
 
-            <h1 className="mb-2 font-display text-4xl font-bold text-[#10223A] dark:text-white">404</h1>
+            <h1 className="mb-2 font-display text-4xl font-bold text-[#172B45] dark:text-white">404</h1>
 
-            <h2 className={urdu ? "mb-4 font-urdu text-2xl font-semibold text-[#10223A] dark:text-[#E5EEF9]" : "mb-4 text-xl font-semibold text-[#10223A] dark:text-[#E5EEF9]"}>
+            <h2 className={urdu ? "mb-4 font-urdu text-2xl font-semibold text-[#172B45] dark:text-[#DCEBFA]" : "mb-4 text-xl font-semibold text-[#172B45] dark:text-[#DCEBFA]"}>
               {urdu ? "صفحہ موجود نہیں" : "Page Not Found"}
             </h2>
 
-            <p className={urdu ? "mb-8 font-urdu text-lg leading-loose text-[#52627A] dark:text-[#B8CAE2]" : "mb-8 leading-relaxed text-[#52627A] dark:text-[#B8CAE2]"}>
+            <p className={urdu ? "mb-8 font-urdu text-lg leading-loose text-[#4A6282] dark:text-[#DCEBFA]/85" : "mb-8 leading-relaxed text-[#4A6282] dark:text-[#DCEBFA]/85"}>
               {urdu
                 ? "آپ جس صفحے کو تلاش کر رہے ہیں وہ موجود نہیں ہے۔"
                 : "Sorry, the page you are looking for doesn't exist."}
@@ -45,7 +45,7 @@ export default function NotFound() {
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button
                 onClick={handleGoHome}
-                className="rounded-none bg-[#075A9B] px-6 py-2.5 text-white shadow-md transition-all duration-200 hover:bg-[#064A80] hover:shadow-lg dark:bg-[#0B6BB8] dark:hover:bg-[#075A9B]"
+                className="rounded-xl bg-[#123B66] px-6 py-2.5 text-white shadow-md transition-all duration-200 hover:bg-[#2878D0] hover:shadow-lg dark:bg-[#2878D0] dark:text-white dark:hover:bg-[#1E66B8]"
               >
                 <Home className="w-4 h-4" />
                 {urdu ? "سرورق پر جائیں" : "Go Home"}

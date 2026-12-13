@@ -92,9 +92,9 @@ export function LibraryBookShowcase() {
   };
 
   return (
-    <section className="relative overflow-hidden bg-[#071D3A] text-white px-5 py-20 sm:px-8 lg:py-28" id="library">
+    <section className="relative overflow-hidden bg-gradient-to-br from-[#081B33] via-[#123B66] to-[#0A192F] text-white px-5 py-20 sm:px-8 lg:py-28" id="library">
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
           backgroundImage: "url('/manus-storage/darul-ifta-geometric-pattern_a1249f4a.jpg')",
           backgroundSize: "360px",
@@ -104,16 +104,16 @@ export function LibraryBookShowcase() {
       <div className="relative mx-auto max-w-[1360px]">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#D1AC5B]">
-              <span className="h-px w-8 bg-[#D1AC5B]" />
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#93C5FD]">
+              <span className="h-px w-8 bg-[#60A5FA]" />
               <span>{urdu ? "دارالکتب و علمی ذخیرہ" : "Digital Fatwa Compendium"}</span>
             </div>
             <h2 className={`mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold ${
-              urdu ? "font-urdu leading-tight text-[#FFF8DE]" : "font-display text-white"
+              urdu ? "font-urdu leading-tight text-white" : "font-display text-white"
             }`}>
               {urdu ? "مرتب مجموعہ فتاویٰ ارشاد السائلین" : "The Categorized Fatwa Registry"}
             </h2>
-            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm leading-relaxed text-white/70">
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm leading-relaxed text-white/80">
               <p className="max-w-xl">
                 {urdu
                   ? `دارالافتاء ارشاد السائلین کراچی کے ${FATAWA.length} تصدیق شدہ پی ڈی ایف فتاویٰ دو موضوعاتی حصوں (${divisionTotals[0]} + ${divisionTotals[1]} = ${FATAWA.length}) میں مرتب ہیں۔`
@@ -124,14 +124,14 @@ export function LibraryBookShowcase() {
                 onClick={() => setShowCountInfo((prev) => !prev)}
                 aria-expanded={showCountInfo}
                 aria-label={urdu ? "تقسیمِ فتاویٰ کی وضاحت" : "Explain fatwa count breakdown"}
-                className="inline-flex items-center gap-1 rounded border border-white/20 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-[#F3D794] transition hover:border-[#D1AC5B]"
+                className="inline-flex items-center gap-1 rounded-lg border border-white/24 bg-white/[0.12] px-2.5 py-0.5 text-[11px] font-semibold text-[#DCEBFA] backdrop-blur-md transition hover:border-[#93C5FD]"
               >
                 <Info className="h-3.5 w-3.5" />
                 <span>{urdu ? "گنتی کی وضاحت" : "How counts add up"}</span>
               </button>
             </div>
             {showCountInfo && (
-              <p className="mt-2 max-w-xl rounded-lg border border-[#D1AC5B]/35 bg-white/5 px-3.5 py-2 font-sans text-xs text-[#F3D794]">
+              <p className="mt-2 max-w-xl rounded-xl border border-white/24 bg-white/[0.12] px-3.5 py-2 font-sans text-xs text-[#DCEBFA] backdrop-blur-md">
                 {urdu
                   ? `حصہ اول (عبادات، نکاح و طلاق، عقائد): ${divisionTotals[0]} فتاویٰ · حصہ دوم (معاملات و وراثت): ${divisionTotals[1]} فتاویٰ · کل تصدیق شدہ فہرست: ${FATAWA.length}`
                   : `Division 1 (Worship, Marriage & Divorce, Beliefs): ${divisionTotals[0]} · Division 2 (Transactions, Inheritance): ${divisionTotals[1]} · Complete Archive: ${FATAWA.length}`}
@@ -145,10 +145,10 @@ export function LibraryBookShowcase() {
                 key={vol.volume}
                 type="button"
                 onClick={() => setActiveVolumeIdx(idx)}
-                className={`rounded-lg px-4 py-2 font-sans text-xs font-bold uppercase tracking-wider transition ${
+                className={`rounded-xl px-4 py-2.5 font-sans text-xs font-bold uppercase tracking-wider transition ${
                   activeVolumeIdx === idx
-                    ? "bg-[#D1AC5B] text-[#06152E] shadow-md"
-                    : "border border-white/20 bg-white/5 text-white hover:bg-white/10"
+                    ? "bg-[#2878D0] text-white shadow-md border border-[#93C5FD]/40"
+                    : "border border-white/24 bg-white/[0.12] text-white backdrop-blur-md hover:bg-white/[0.2]"
                 }`}
               >
                 {urdu ? `حصہ ${vol.volume} (${divisionTotals[idx]})` : `Division ${vol.volume} (${divisionTotals[idx]})`}
@@ -172,36 +172,36 @@ export function LibraryBookShowcase() {
                   transformStyle: "preserve-3d",
                   transition: "transform 0.15s ease-out",
                 }}
-                className="relative h-[420px] w-[280px] sm:h-[460px] sm:w-[310px] rounded-r-xl rounded-l-sm bg-gradient-to-r from-[#031124] via-[#082245] to-[#0D3160] p-6 shadow-[0_25px_60px_rgba(0,0,0,0.6)] border-r-2 border-y-2 border-[#D1AC5B]/50"
+                className="relative h-[420px] w-[280px] sm:h-[460px] sm:w-[310px] rounded-r-2xl rounded-l-md bg-gradient-to-r from-[#061326] via-[#0E2F56] to-[#123B66] p-6 shadow-[0_28px_64px_rgba(2,12,28,0.58)] border-r-2 border-y-2 border-[#93C5FD]/45"
               >
-                <div className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#020A17] to-transparent border-r border-[#D1AC5B]/30" />
+                <div className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#040D1A] to-transparent border-r border-[#93C5FD]/25" />
 
-                <div className="h-full w-full rounded-md border border-[#D1AC5B]/40 p-4 flex flex-col justify-between text-center">
+                <div className="h-full w-full rounded-lg border border-[#93C5FD]/35 p-4 flex flex-col justify-between text-center">
                   <div className="space-y-1">
-                    <p className="font-urdu text-xs text-[#E8D098]">
+                    <p className="font-urdu text-xs text-[#DCEBFA]">
                       دارالافتاء ارشاد السائلین کراچی
                     </p>
-                    <p className="font-arabic-display text-sm tracking-widest text-[#D1AC5B]">
+                    <p className="font-arabic-display text-sm tracking-widest text-[#93C5FD]">
                       مجموعہ فتاویٰ
                     </p>
                   </div>
 
                   <div>
-                    <h3 className="font-urdu text-3xl font-bold leading-relaxed text-[#FFF6D4] drop-shadow-md">
+                    <h3 className="font-urdu text-3xl font-bold leading-relaxed text-white drop-shadow-md">
                       ارشاد السائلین
                     </h3>
-                    <p className="mt-1 font-sans text-xs uppercase tracking-widest text-[#D1AC5B]">
+                    <p className="mt-1 font-sans text-xs uppercase tracking-widest text-[#93C5FD]">
                       {urdu ? `حصہ ${activeVol.volume}` : `Division ${activeVol.volume}`}
                     </p>
-                    <div className="mx-auto my-3 h-px w-20 bg-gradient-to-r from-transparent via-[#D1AC5B] to-transparent" />
-                    <p className="font-sans text-xs text-white/80">
+                    <div className="mx-auto my-3 h-px w-20 bg-gradient-to-r from-transparent via-[#60A5FA] to-transparent" />
+                    <p className="font-sans text-xs text-white/84">
                       {urdu ? activeVol.subtitleUr : activeVol.subtitleEn}
                     </p>
                   </div>
 
-                  <div className="space-y-1 text-[11px] text-[#A5B7CC]">
+                  <div className="space-y-1 text-[11px] text-white/75">
                     <p><AnimatedNumber value={activeVolumeTotal} /> {urdu ? "پی ڈی ایف فتاویٰ" : "PDF Rulings"}</p>
-                    <p className="font-mono text-[10px] text-[#D1AC5B]/70">Karachi Digital Registry</p>
+                    <p className="font-mono text-[10px] text-[#93C5FD]">Karachi Digital Registry</p>
                   </div>
                 </div>
               </div>
@@ -210,7 +210,7 @@ export function LibraryBookShowcase() {
 
           <div className="space-y-6" dir={urdu ? "rtl" : "ltr"}>
             <div>
-              <span className="font-mono text-xs font-bold text-[#D1AC5B]">
+              <span className="font-mono text-xs font-bold text-[#93C5FD]">
                 {urdu ? `حصہ ${activeVol.volume} کے ابواب` : `Division ${activeVol.volume} Subject Chapters`}
               </span>
               <h3 className={`mt-2 text-2xl sm:text-3xl font-bold text-white ${
@@ -227,15 +227,15 @@ export function LibraryBookShowcase() {
                   <Link
                     key={cat.key}
                     href={`/fatawa?category=${encodeURIComponent(cat.key)}`}
-                    className="flex items-center justify-between gap-2.5 rounded-lg border border-white/15 bg-white/[0.04] p-3.5 text-xs text-white/90 transition hover:border-[#D1AC5B] hover:bg-white/[0.08]"
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-white/24 bg-white/[0.12] p-3.5 text-xs text-white/95 backdrop-blur-md transition hover:border-[#93C5FD] hover:bg-white/[0.18]"
                   >
                     <span className="flex items-center gap-2.5">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-[#D1AC5B]/20 font-mono text-[10px] font-bold text-[#F3D794]">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#2878D0]/35 font-mono text-[10px] font-bold text-[#DCEBFA]">
                         {idx + 1}
                       </span>
                       <span className={urdu ? "font-urdu text-sm" : "font-semibold"}>{urdu ? cat.ur : cat.en}</span>
                     </span>
-                    <span className="font-mono text-[11px] text-[#D1AC5B]">{count}</span>
+                    <span className="font-mono text-[11px] text-[#93C5FD]">{count}</span>
                   </Link>
                 );
               })}
@@ -245,7 +245,7 @@ export function LibraryBookShowcase() {
               <button
                 type="button"
                 onClick={() => setIsPreviewModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-lg bg-[#D1AC5B] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-[#06152E] shadow-lg transition hover:bg-[#E4C77F]"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#93C5FD]/40 bg-[#2878D0] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-[#1E66B8]"
               >
                 <Eye className="h-4 w-4" />
                 <span>{urdu ? "ابواب کی تفصیل دیکھیں" : "View Registry Breakdown"}</span>
@@ -253,7 +253,7 @@ export function LibraryBookShowcase() {
 
               <Link
                 href={activeVol.primaryHref}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/5 px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/10"
+                className="inline-flex items-center gap-2 rounded-xl border border-white/24 bg-white/[0.12] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md transition hover:bg-white/[0.2]"
               >
                 <span>{urdu ? "متعلقہ فتاویٰ کھولیں" : "Open Division Fatawa"}</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -271,50 +271,50 @@ export function LibraryBookShowcase() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsPreviewModalOpen(false)}
-              className="fixed inset-0 bg-[#040C1A]/80 backdrop-blur-md"
+              className="fixed inset-0 bg-[#061224]/78 backdrop-blur-md"
             />
             <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
+              initial={{ opacity: 0, scale: 0.96 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.95 }}
-              className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#D1AC5B]/40 bg-[#08203E] p-6 sm:p-8 text-white shadow-2xl"
+              exit={{ opacity: 0, scale: 0.96 }}
+              className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/24 bg-[#0A192F]/94 p-6 sm:p-8 text-white shadow-2xl backdrop-blur-2xl"
               dir={urdu ? "rtl" : "ltr"}
             >
-              <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center justify-between border-b border-white/15 pb-4">
                 <div>
-                  <h3 className={urdu ? "font-urdu text-2xl font-bold text-[#FFE29A]" : "font-display text-2xl font-bold text-[#FFE29A]"}>
+                  <h3 className={urdu ? "font-urdu text-2xl font-bold text-[#DCEBFA]" : "font-display text-2xl font-bold text-[#DCEBFA]"}>
                     {urdu ? activeVol.titleUr : activeVol.titleEn}
                   </h3>
-                  <p className="text-xs text-white/60">
+                  <p className="text-xs text-white/70">
                     {activeVolumeTotal} {urdu ? "مستند پی ڈی ایف فتاویٰ" : "Authenticated PDF Rulings"}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setIsPreviewModalOpen(false)}
-                  className="rounded-lg border border-white/10 p-2 text-white/70 hover:bg-white/10"
+                  className="rounded-xl border border-white/20 p-2 text-white/80 hover:bg-white/12"
                   aria-label="Close modal"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <div className="mt-6 space-y-4 text-sm text-white/85">
-                <p className={urdu ? "font-urdu text-base leading-relaxed text-[#FFF8DE]" : "leading-relaxed text-white/85"}>
+              <div className="mt-6 space-y-4 text-sm text-white/88">
+                <p className={urdu ? "font-urdu text-base leading-relaxed text-white" : "leading-relaxed text-white/88"}>
                   {urdu ? activeVol.subtitleUr : activeVol.subtitleEn}
                 </p>
 
-                <div className="rounded-lg bg-black/25 p-4 space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#D1AC5B]">
+                <div className="rounded-xl border border-white/15 bg-white/[0.06] p-4 space-y-2.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
                     {urdu ? "موجودہ ابواب" : "Included Categories"}
                   </p>
                   {activeVol.categories.map((cat) => (
-                    <div key={cat.key} className="flex items-center justify-between border-b border-white/10 pb-2 last:border-b-0 last:pb-0 text-xs">
+                    <div key={cat.key} className="flex items-center justify-between border-b border-white/12 pb-2 last:border-b-0 last:pb-0 text-xs">
                       <span>{urdu ? cat.ur : cat.en}</span>
                       <Link
                         href={`/fatawa?category=${encodeURIComponent(cat.key)}`}
                         onClick={() => setIsPreviewModalOpen(false)}
-                        className="font-mono font-bold text-[#F3D794] hover:underline"
+                        className="font-mono font-bold text-[#93C5FD] hover:underline"
                       >
                         {countsByCategory.get(cat.key) ?? 0} {urdu ? "فتاویٰ" : "fatawa"} →
                       </Link>
@@ -323,11 +323,11 @@ export function LibraryBookShowcase() {
                 </div>
               </div>
 
-              <div className="mt-6 flex justify-end border-t border-white/10 pt-4">
+              <div className="mt-6 flex justify-end border-t border-white/15 pt-4">
                 <Link
                   href="/fatawa"
                   onClick={() => setIsPreviewModalOpen(false)}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#D1AC5B] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-[#06152E]"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#2878D0] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#1E66B8]"
                 >
                   <span>{urdu ? "مکمل فہرستِ فتاویٰ کھولیں" : "Open Full Fatwa Library"}</span>
                   <ArrowUpRight className="h-4 w-4" />

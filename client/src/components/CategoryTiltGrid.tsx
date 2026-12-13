@@ -27,7 +27,7 @@ const CATEGORIES: CategoryCardProps[] = [
     descEn: "Rulings on purification, daily prayers, fasting, Zakat, Hajj, Umrah, and personal worship.",
     count: FATAWA.filter((f) => f.category === "Worship").length,
     icon: Sparkles,
-    accent: "#075A9B",
+    accent: "#123B66",
   },
   {
     id: "transactions",
@@ -38,7 +38,7 @@ const CATEGORIES: CategoryCardProps[] = [
     descEn: "Islamic contracts, trade, employment, banking questions, and lawful financial dealings.",
     count: FATAWA.filter((f) => f.category === "Transactions").length,
     icon: Landmark,
-    accent: "#064E3B",
+    accent: "#2878D0",
   },
   {
     id: "family",
@@ -49,7 +49,7 @@ const CATEGORIES: CategoryCardProps[] = [
     descEn: "Comprehensive guidance on marriage, dowry, divorce, khula, iddah, and family matters.",
     count: FATAWA.filter((f) => f.category === "Marriage & Divorce").length,
     icon: Heart,
-    accent: "#8B1E3F",
+    accent: "#1B528C",
   },
   {
     id: "inheritance",
@@ -60,7 +60,7 @@ const CATEGORIES: CategoryCardProps[] = [
     descEn: "Shariah estate distribution, shares of heirs, wills, gifting, and property rulings.",
     count: FATAWA.filter((f) => f.category === "Inheritance & Wills").length,
     icon: Scale,
-    accent: "#C89C46",
+    accent: "#2563EB",
   },
   {
     id: "conduct",
@@ -71,7 +71,7 @@ const CATEGORIES: CategoryCardProps[] = [
     descEn: "Creed, Islamic ethics, social responsibilities, lawful conduct, and everyday rulings.",
     count: FATAWA.filter((f) => f.category === "Belief & Conduct").length,
     icon: ShieldCheck,
-    accent: "#1A365D",
+    accent: "#1E40AF",
   },
   {
     id: "all",
@@ -82,7 +82,7 @@ const CATEGORIES: CategoryCardProps[] = [
     descEn: "Browse the entire indexed archive of verified rulings with direct links to original sanitized PDFs.",
     count: FATAWA.length,
     icon: BookOpen,
-    accent: "#0A5C36",
+    accent: "#0A192F",
   },
 ];
 
@@ -102,8 +102,8 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rX = ((y - centerY) / centerY) * -8;
-    const rY = ((x - centerX) / centerX) * 8;
+    const rX = ((y - centerY) / centerY) * -6;
+    const rY = ((x - centerX) / centerX) * 6;
 
     setRotateX(rX);
     setRotateY(rY);
@@ -123,8 +123,8 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 24 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } },
+        hidden: { opacity: 0, y: 20 },
+        visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
       }}
       ref={cardRef}
       onMouseMove={handleMouseMove}
@@ -132,47 +132,46 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
       onMouseLeave={handleMouseLeave}
       style={{
         transformStyle: "preserve-3d",
-        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(${isHovered ? 1.02 : 1}, ${isHovered ? 1.02 : 1}, 1)`,
-        transition: isHovered ? "transform 0.1s ease-out" : "transform 0.4s ease-out",
+        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(${isHovered ? 1.015 : 1}, ${isHovered ? 1.015 : 1}, 1)`,
+        transition: isHovered ? "transform 0.1s ease-out" : "transform 0.35s ease-out",
       }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-xl border border-[#DCD3C5] dark:border-white/10 bg-white dark:bg-[#071E3A] p-6 shadow-[0_8px_24px_rgba(4,18,38,0.06)] hover:shadow-[0_20px_45px_rgba(4,18,38,0.14)] dark:hover:border-[#D1AC5B]/40"
+      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#2878D0]/20 dark:border-white/18 bg-white/82 dark:bg-[#0D2340]/80 p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.82),0_16px_40px_-14px_rgba(10,25,47,0.1)] hover:border-[#2878D0]/55 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_24px_52px_-14px_rgba(18,59,102,0.18)]"
     >
-      {/* Subtle Corner Glow Accent */}
       <div
-        className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-20 blur-2xl transition duration-500 group-hover:opacity-40"
+        className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-15 blur-2xl transition duration-500 group-hover:opacity-30"
         style={{ backgroundColor: category.accent }}
       />
 
       <div>
         <div className="flex items-center justify-between">
           <div
-            className="flex h-12 w-12 items-center justify-center rounded-lg transition-transform duration-300 group-hover:scale-110"
+            className="flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 dark:bg-[#2878D0]/20 dark:text-[#93C5FD]"
             style={{ backgroundColor: `${category.accent}15`, color: category.accent }}
           >
             <Icon className="h-6 w-6" />
           </div>
-          <span className="font-mono text-xs font-semibold text-[#738394] dark:text-white/60">
+          <span className="font-mono text-xs font-semibold text-[#4A6282] dark:text-[#B9D5F2]">
             {category.count.toLocaleString()} {urdu ? "فتاویٰ" : "Fatwas"}
           </span>
         </div>
 
-        <h3 className={`mt-5 text-xl font-bold transition-colors group-hover:text-[#075A9B] dark:group-hover:text-[#F3D794] ${
-          urdu ? "font-urdu text-2xl leading-[1.6] text-[#10223A] dark:text-white" : "font-display text-xl text-[#10223A] dark:text-white"
+        <h3 className={`mt-5 text-xl font-bold transition-colors group-hover:text-[#2878D0] dark:group-hover:text-[#93C5FD] ${
+          urdu ? "font-urdu text-2xl leading-[1.6] text-[#172B45] dark:text-white" : "font-display text-xl text-[#172B45] dark:text-white"
         }`}>
           {urdu ? category.titleUr : category.titleEn}
         </h3>
 
-        <p className={`mt-2 text-sm leading-relaxed text-[#596B7E] dark:text-white/70 ${
+        <p className={`mt-2 text-sm leading-relaxed text-[#4A6282] dark:text-white/75 ${
           urdu ? "font-urdu text-base leading-8" : "font-sans"
         }`}>
           {urdu ? category.descUr : category.descEn}
         </p>
       </div>
 
-      <div className="mt-6 pt-4 border-t border-[#EDE7DC] dark:border-white/10 flex items-center justify-between">
+      <div className="mt-6 pt-4 border-t border-[#2878D0]/15 dark:border-white/12 flex items-center justify-between">
         <Link
           href={href}
-          className="inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#075A9B] dark:text-[#F3D794] transition group-hover:text-[#B48332]"
+          className="inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#123B66] dark:text-[#93C5FD] transition group-hover:text-[#2878D0] dark:group-hover:text-white"
         >
           <span>{urdu ? "فتاویٰ ملاحظہ کریں" : "Explore rulings"}</span>
           <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -187,16 +186,15 @@ export function CategoryTiltGrid() {
   const urdu = language === "ur";
 
   return (
-    <section className="relative overflow-hidden bg-[#FAF7F0] dark:bg-[#041226] px-5 py-20 sm:px-8 lg:py-28" id="categories">
+    <section className="relative overflow-hidden bg-[#F4F8FC] dark:bg-[#081B33] px-5 py-20 sm:px-8 lg:py-28" id="categories">
       <div className="mx-auto max-w-[1360px]">
-        {/* Section Header */}
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#C89C46]">
-              <span className="h-px w-8 bg-[#C89C46]" />
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#2878D0] dark:text-[#93C5FD]">
+              <span className="h-px w-8 bg-[#2878D0]" />
               <span>{urdu ? "فقہی ابواب و موضوعات" : "Core Jurisprudence"}</span>
             </div>
-            <h2 className={`mt-3 font-display text-3xl sm:text-4xl lg:text-5xl text-[#10223A] dark:text-white ${
+            <h2 className={`mt-3 font-display text-3xl sm:text-4xl lg:text-5xl text-[#123B66] dark:text-white ${
               urdu ? "font-urdu text-4xl sm:text-5xl leading-tight" : ""
             }`}>
               {urdu ? "جامع فقہی ابواب کی فہرست" : "Browse by Islamic Subject"}
@@ -204,21 +202,20 @@ export function CategoryTiltGrid() {
           </div>
           <Link
             href="/fatawa"
-            className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.15em] text-[#075A9B] dark:text-[#F3D794] hover:text-[#C89C46]"
+            className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.15em] text-[#123B66] dark:text-[#93C5FD] hover:text-[#2878D0] dark:hover:text-white"
           >
             {urdu ? "تمام ابواب و فتاویٰ دیکھیں" : "View all indexed topics"}
             <ArrowUpRight className="h-4 w-4" />
           </Link>
         </div>
 
-        {/* 3D Tilt Grid */}
         <motion.div
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-80px" }}
           variants={{
             hidden: {},
-            visible: { transition: { staggerChildren: 0.1 } },
+            visible: { transition: { staggerChildren: 0.08 } },
           }}
           className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >

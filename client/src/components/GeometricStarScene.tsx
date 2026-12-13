@@ -6,7 +6,7 @@ function FallbackGeometricSvg() {
   return (
     <svg
       viewBox="0 0 360 360"
-      className="h-full w-full opacity-25 text-[#D1AC5B]"
+      className="h-full w-full opacity-25 text-[#93C5FD]"
       fill="none"
       aria-hidden="true"
     >
@@ -129,10 +129,10 @@ export default function GeometricStarScene() {
     scene.environment = envTarget.texture;
     roomEnv.dispose();
 
-    const ambientLight = new THREE.AmbientLight(0xfff4d4, 0.45);
-    const keyLight = new THREE.DirectionalLight(0xffe6a6, 1.4);
+    const ambientLight = new THREE.AmbientLight(0xe0f0ff, 0.55);
+    const keyLight = new THREE.DirectionalLight(0xdcebfa, 1.45);
     keyLight.position.set(4, 5, 6);
-    const rimLight = new THREE.DirectionalLight(0x4b83c9, 0.9);
+    const rimLight = new THREE.DirectionalLight(0x2878d0, 1.15);
     rimLight.position.set(-5, -3, 3);
     scene.add(ambientLight, keyLight, rimLight);
 
@@ -140,23 +140,23 @@ export default function GeometricStarScene() {
     scene.add(khatamGroup);
 
     const goldMaterial = new THREE.MeshStandardMaterial({
-      color: 0xd1ac5b,
+      color: 0x93c5fd,
       metalness: 0.85,
-      roughness: 0.24,
-      envMapIntensity: 1.15,
+      roughness: 0.22,
+      envMapIntensity: 1.2,
     });
 
     const navyMaterial = new THREE.MeshStandardMaterial({
-      color: 0x0b345b,
-      metalness: 0.45,
-      roughness: 0.42,
-      envMapIntensity: 0.85,
+      color: 0x123b66,
+      metalness: 0.52,
+      roughness: 0.36,
+      envMapIntensity: 0.92,
     });
 
     const lineMaterial = new THREE.LineBasicMaterial({
-      color: 0xf3d794,
+      color: 0xdcebfa,
       transparent: true,
-      opacity: 0.42,
+      opacity: 0.48,
     });
 
     const extrudeFrameSettings: THREE.ExtrudeGeometryOptions = {

@@ -21,11 +21,11 @@ export default function Methodology() {
 
   return (
     <SiteShell>
-      <main className="methodology-page bg-[#FBF9F3] dark:bg-[#041226]">
+      <main className="methodology-page bg-[#F4F8FC] dark:bg-[#081B33]">
         <section className="page-hero methodology-hero">
           <div className="page-hero-pattern" />
           <div className="relative mx-auto max-w-[1360px] px-5 py-18 sm:px-8 sm:py-24">
-            <p className="font-urdu text-xl text-[#E9D4A2]">منہجِ رہنمائی</p>
+            <p className="font-urdu text-xl text-[#DCEBFA]">منہجِ رہنمائی</p>
             <h1 className="mt-5 max-w-4xl font-display text-5xl text-white sm:text-7xl">{urdu ? "اعتماد، احتیاط اور علمی ذمہ داری" : "Guidance with care and responsibility"}</h1>
             <p className="mt-5 max-w-3xl font-sans text-sm leading-7 text-white/75 sm:text-base">{urdu ? "دارالافتاء کی عمومی رہنمائی کے اصول اور سوالات کے جائزے کا ذمہ دارانہ طریقہ۔" : "The Darul Ifta’s public principles for considered guidance and the responsible review of questions."}</p>
             <div className="methodology-hero-meta"><span>{urdu ? "مطالعہ کا وقت" : "Reading time"}</span><span>·</span><span>{urdu ? "علمی رہنمائی" : "Scholarly guidance"}</span></div>
@@ -53,8 +53,8 @@ export default function Methodology() {
             </article>
 
             <aside className="methodology-reference-column">
-              <div id="important-note" className="methodology-reference-card scroll-mt-36"><Scale className="h-7 w-7 text-[#B88A43]" /><p className="methodology-reference-label">{urdu ? "وضاحت" : "Clarification"}</p><h2 className={urdu ? "font-urdu" : "font-display"}>{urdu ? "اہم وضاحت" : "Important clarification"}</h2><p>{urdu ? "ویب سائٹ پر موجود مواد عمومی شرعی رہنمائی کے لیے ہے۔ پیچیدہ، قانونی، طبی یا فوری حفاظتی معاملات میں متعلقہ ماہر اور اہلِ علم سے براہِ راست رجوع کریں۔" : "Website material is offered as general Islamic guidance. For complex legal, medical, or urgent safety matters, consult the appropriate qualified professional and scholar directly."}</p></div>
-              <div className="methodology-contact-card"><ShieldCheck className="h-6 w-6 text-[#E9D4A2]" /><p className="methodology-reference-label text-[#E9D4A2]">{urdu ? "رازداری" : "Confidentiality"}</p><h2 className={urdu ? "font-urdu" : "font-display"}>{urdu ? "رازداری کے ساتھ سوال بھیجیں" : "Send a question in confidence"}</h2><p>{urdu ? "جواب کی درخواست یا ادارہ جاتی رابطے کے لیے سرکاری ای میل استعمال کریں۔" : "Use the official email for a guidance request or institutional correspondence."}</p><a href={`mailto:${officialEmail}`} className="methodology-email"><Mail className="h-4 w-4" />{officialEmail}</a><Link href="/ask-fatwa" className="methodology-question-link"><BookOpenCheck className="h-4 w-4" />{urdu ? "سوال کا خاکہ تیار کریں" : "Prepare a question"}</Link></div>
+              <div id="important-note" className="methodology-reference-card scroll-mt-36"><Scale className="h-7 w-7 text-[#2878D0] dark:text-[#93C5FD]" /><p className="methodology-reference-label">{urdu ? "وضاحت" : "Clarification"}</p><h2 className={urdu ? "font-urdu" : "font-display"}>{urdu ? "اہم وضاحت" : "Important clarification"}</h2><p>{urdu ? "ویب سائٹ پر موجود مواد عمومی شرعی رہنمائی کے لیے ہے۔ پیچیدہ، قانونی، طبی یا فوری حفاظتی معاملات میں متعلقہ ماہر اور اہلِ علم سے براہِ راست رجوع کریں۔" : "Website material is offered as general Islamic guidance. For complex legal, medical, or urgent safety matters, consult the appropriate qualified professional and scholar directly."}</p></div>
+              <div className="methodology-contact-card"><ShieldCheck className="h-6 w-6 text-[#93C5FD]" /><p className="methodology-reference-label text-[#93C5FD]">{urdu ? "رازداری" : "Confidentiality"}</p><h2 className={urdu ? "font-urdu" : "font-display"}>{urdu ? "رازداری کے ساتھ سوال بھیجیں" : "Send a question in confidence"}</h2><p>{urdu ? "جواب کی درخواست یا ادارہ جاتی رابطے کے لیے سرکاری ای میل استعمال کریں۔" : "Use the official email for a guidance request or institutional correspondence."}</p><a href={`mailto:${officialEmail}`} className="methodology-email"><Mail className="h-4 w-4" />{officialEmail}</a><Link href="/ask-fatwa" className="methodology-question-link"><BookOpenCheck className="h-4 w-4" />{urdu ? "سوال کا خاکہ تیار کریں" : "Prepare a question"}</Link></div>
             </aside>
           </div>
         </section>

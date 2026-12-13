@@ -27,7 +27,7 @@ class ErrorBoundary extends Component<Props, State> {
         <main className="platform-error-screen" lang={urdu ? "ur" : "en"} dir={urdu ? "rtl" : "ltr"}>
           <div className="platform-error-card" role="alert">
             <span className="platform-error-seal">۞</span>
-            <AlertTriangle size={30} className="text-[#B88A43]" aria-hidden="true" />
+            <AlertTriangle size={30} className="text-[#2878D0]" aria-hidden="true" />
             <p className="platform-error-kicker">{urdu ? "عارضی مسئلہ" : "Temporary interruption"}</p>
             <h1 className={urdu ? "font-urdu" : "font-display"}>{urdu ? "یہ صفحہ فی الحال دستیاب نہیں ہے" : "This page is temporarily unavailable"}</h1>
             <p>{urdu ? "براہِ کرم صفحہ دوبارہ کھولیں۔ اگر مسئلہ برقرار رہے تو کچھ دیر بعد کوشش کریں۔" : "Please reload the page. If the issue continues, try again in a moment."}</p>

@@ -8,6 +8,7 @@ import {
   useMap,
   useMapsLibrary,
 } from "@vis.gl/react-google-maps";
+import { motion, useReducedMotion } from "framer-motion";
 import { ExternalLink, MapPin, Navigation } from "lucide-react";
 import { useLanguage } from "./SiteShell";
 
@@ -15,14 +16,22 @@ interface ResolvedCampusPlace {
   id: string;
   displayName: string;
   formattedAddress: string;
-  location: google.maps.LatLngLiteral;
 }
 
-const FALLBACK_CENTER: google.maps.LatLngLiteral = { lat: 24.8607, lng: 67.0011 };
-const CAMPUS_TEXT_QUERIES = [
-  "Al Mujeeb Garden Model Colony Karachi Pakistan",
-  "Model Colony Karachi Pakistan",
-];
+export const VERIFIED_COORDINATES: google.maps.LatLngLiteral = {
+  lat: 24.909531,
+  lng: 67.197787,
+};
+export const VERIFIED_DMS = '24°54\'34.3"N 67°11\'52.0"E';
+export const VERIFIED_PLUS_CODE = "W55X+R47 Surti Housing Society, Karachi, Pakistan";
+export const VERIFIED_ADDRESS = "Al-Mujeeb Garden A-31, Model Colony, Karachi, Pakistan";
+export const DIRECTIONS_URL =
+  "https://www.google.com/maps/dir/?api=1&destination=24.909531,67.197787";
+export const GOOGLE_MAPS_SHARE_URL = "https://maps.app.goo.gl/XimsFVa4743Ho5sC9";
+export const EMBED_MAP_URL =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3619.5!2d67.197787!3d24.909531!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjTCsDU0JzM0LjMiTiA2N8KwMTEnNTIuMCJF!5e0!3m2!1sen!2s!4v1700000000000";
+
+const CAMPUS_TEXT_QUERY = "Al Mujeeb Garden A-31 Model Colony Karachi Pakistan";
 
 function isQuotaError(err: unknown): boolean {
   const msg = err instanceof Error ? err.message : String(err);
@@ -43,6 +52,7 @@ function CampusPlaceMarker({
   const placesLib = useMapsLibrary("places");
   const { language } = useLanguage();
   const urdu = language === "ur";
+  const prefersReducedMotion = useReducedMotion();
 
   const [place, setPlace] = useState<ResolvedCampusPlace | null>(null);
   const [infoOpen, setInfoOpen] = useState(true);
@@ -64,57 +74,35 @@ function CampusPlaceMarker({
   useEffect(() => {
     if (!placesLib || !map) return;
 
-    const requestKey = CAMPUS_TEXT_QUERIES[0];
+    const requestKey = CAMPUS_TEXT_QUERY;
     if (lastFetchedKeyRef.current === requestKey) return;
-
-    if (inFlightRef.current && inFlightRef.current.key === requestKey) {
-      return;
-    }
+    if (inFlightRef.current && inFlightRef.current.key === requestKey) return;
 
     let cancelled = false;
 
     const runLookup = async () => {
       try {
-        for (const query of CAMPUS_TEXT_QUERIES) {
-          const response = await placesLib.Place.searchByText({
-            textQuery: query,
-            fields: ["id", "displayName", "formattedAddress", "location"],
-            region: "PK",
-            maxResultCount: 1,
-          });
-          const match = response.places?.[0];
-          if (match?.location) {
-            const loc = {
-              lat:
-                typeof match.location.lat === "function"
-                  ? match.location.lat()
-                  : Number(match.location.lat),
-              lng:
-                typeof match.location.lng === "function"
-                  ? match.location.lng()
-                  : Number(match.location.lng),
-            };
+        const response = await placesLib.Place.searchByText({
+          textQuery: CAMPUS_TEXT_QUERY,
+          fields: ["id", "displayName", "formattedAddress"],
+          locationBias: VERIFIED_COORDINATES,
+          region: "PK",
+          maxResultCount: 1,
+        });
+        const match = response.places?.[0];
+        if (!cancelled) {
+          lastFetchedKeyRef.current = requestKey;
+          if (match) {
             const resolved: ResolvedCampusPlace = {
               id: match.id,
               displayName: match.displayName || "Darul Ifta Irshad-us-Saileen Karachi",
-              formattedAddress:
-                match.formattedAddress || "Al-Mujeeb Garden A-31, Model Colony, Karachi",
-              location: loc,
+              formattedAddress: match.formattedAddress || VERIFIED_ADDRESS,
             };
-            if (!cancelled) {
-              lastFetchedKeyRef.current = requestKey;
-              setPlace(resolved);
-              onResolvedRef.current(resolved);
-              map.panTo(loc);
-              map.setZoom(15);
-            }
-            return;
+            setPlace(resolved);
+            onResolvedRef.current(resolved);
+          } else {
+            onResolvedRef.current(null);
           }
-        }
-
-        if (!cancelled) {
-          lastFetchedKeyRef.current = requestKey;
-          onResolvedRef.current(null);
         }
       } catch (err) {
         if (!cancelled) {
@@ -139,21 +127,27 @@ function CampusPlaceMarker({
     };
   }, [map, placesLib]);
 
-  if (!place) return null;
-
-  const directionsHref = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
-    place.formattedAddress,
-  )}&destination_place_id=${encodeURIComponent(place.id)}`;
+  const directionsHref = place?.id
+    ? `${DIRECTIONS_URL}&destination_place_id=${encodeURIComponent(place.id)}`
+    : DIRECTIONS_URL;
 
   return (
     <>
       <AdvancedMarker
         ref={markerRefCallback}
-        position={place.location}
+        position={VERIFIED_COORDINATES}
         title="Darul Ifta Irshad-us-Saileen Karachi"
         onClick={() => setInfoOpen((prev) => !prev)}
       >
-        <div className="flex flex-col items-center drop-shadow-md transition-transform hover:scale-105">
+        <motion.div
+          animate={prefersReducedMotion ? undefined : { y: [0, -4, 0] }}
+          transition={
+            prefersReducedMotion
+              ? undefined
+              : { duration: 2.2, repeat: Infinity, ease: "easeInOut" }
+          }
+          className="flex flex-col items-center drop-shadow-md transition-transform hover:scale-105"
+        >
           <svg
             width="36"
             height="44"
@@ -164,38 +158,38 @@ function CampusPlaceMarker({
           >
             <path
               d="M18 1.5C8.887 1.5 1.5 8.887 1.5 18C1.5 29.74 15.86 41.22 17.36 42.39C17.74 42.68 18.26 42.68 18.64 42.39C20.14 41.22 34.5 29.74 34.5 18C34.5 8.887 27.113 1.5 18 1.5Z"
-              fill="#075A9B"
-              stroke="#D1AC5B"
+              fill="#123B66"
+              stroke="#93C5FD"
               strokeWidth="2.5"
             />
-            <circle cx="18" cy="17.5" r="6" fill="#FFF7DB" />
+            <circle cx="18" cy="17.5" r="6" fill="#FFFFFF" />
           </svg>
-        </div>
+        </motion.div>
       </AdvancedMarker>
 
       {infoOpen && markerInstance && (
         <InfoWindow
           anchor={markerInstance}
-          maxWidth={270}
+          maxWidth={280}
           onCloseClick={() => setInfoOpen(false)}
         >
-          <div className="p-1 text-[#10223A]" dir={urdu ? "rtl" : "ltr"}>
-            <p className="font-display text-sm font-bold text-[#075A9B]">
+          <div className="p-1 text-[#172B45]" dir={urdu ? "rtl" : "ltr"}>
+            <p className="font-display text-sm font-bold text-[#123B66]">
               {urdu
                 ? "دارالافتاء ارشاد السائلین کراچی"
-                : "Darul Ifta Irshad-us-Saileen"}
+                : "Darul Ifta Irshad-us-Saileen Karachi"}
             </p>
-            <p className="mt-1 font-sans text-xs leading-5 text-[#475569]">
-              Al-Mujeeb Garden A-31, Model Colony, Karachi
+            <p className="mt-1 font-sans text-xs leading-5 text-[#4A6282]">
+              {VERIFIED_ADDRESS}
             </p>
-            <p className="mt-0.5 font-sans text-[11px] text-[#64748B]">
-              {place.formattedAddress}
+            <p className="mt-0.5 font-mono text-[11px] text-[#64748B]">
+              Plus Code: W55X+R47 · 24.909531, 67.197787
             </p>
             <a
               href={directionsHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-1 font-sans text-xs font-bold text-[#075A9B] underline"
+              className="mt-2 inline-flex items-center gap-1 font-sans text-xs font-bold text-[#2878D0] underline hover:text-[#123B66]"
             >
               <span>{urdu ? "سمت معلوم کریں" : "Get Directions"}</span>
               <ExternalLink className="h-3 w-3" />
@@ -207,7 +201,11 @@ function CampusPlaceMarker({
   );
 }
 
-export function CampusLocationMap({ heightClass = "h-[340px]" }: { heightClass?: string }) {
+export function CampusLocationMap({
+  heightClass = "h-[300px] sm:h-[400px]",
+}: {
+  heightClass?: string;
+}) {
   const { language } = useLanguage();
   const urdu = language === "ur";
   const status = useApiLoadingStatus();
@@ -220,94 +218,81 @@ export function CampusLocationMap({ heightClass = "h-[340px]" }: { heightClass?:
     }
   }, [status]);
 
-  const externalMapsUrl = resolvedPlace
-    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        resolvedPlace.formattedAddress,
-      )}&query_place_id=${encodeURIComponent(resolvedPlace.id)}`
-    : "https://www.google.com/maps/search/?api=1&query=Al+Mujeeb+Garden+A31+Model+Colony+Karachi+Pakistan";
-
   const mapUnavailable =
     !apiKey ||
     status === APILoadingStatus.FAILED ||
     status === APILoadingStatus.AUTH_FAILURE;
 
-  if (mapUnavailable) {
-    return (
-      <div
-        className={`flex ${heightClass} w-full flex-col justify-between border border-[#D7CEC0] dark:border-white/15 bg-[#FCFAF5] dark:bg-[#071F3D] p-6`}
-        dir={urdu ? "rtl" : "ltr"}
-      >
-        <div className="flex items-start gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center border border-[#D1AC5B]/50 bg-[#075A9B]/10 text-[#075A9B] dark:text-[#D1AC5B]">
-            <MapPin className="h-5 w-5" />
-          </div>
-          <div>
-            <p className="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[#C89C46]">
-              {urdu ? "مرکزی پتہ" : "CAMPUS ADDRESS"}
-            </p>
-            <h4 className="mt-1 font-display text-xl text-[#10223A] dark:text-white">
-              Al-Mujeeb Garden A-31, Model Colony, Karachi
-            </h4>
-            <p className="mt-1 font-urdu text-base leading-8 text-[#52627A] dark:text-white/75">
-              المجیب گارڈن اے-31 ماڈل کالونی کراچی، پاکستان
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DDD0] dark:border-white/10 pt-4">
-          <span className="font-sans text-xs text-[#64748B] dark:text-white/60">
-            {urdu
-              ? "تفصیلی راستے کے لیے گوگل میپس پر کھولیں۔"
-              : "Open directions directly in Google Maps."}
-          </span>
-          <a
-            href={externalMapsUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-[#075A9B] px-4 py-2 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#0B345B]"
-          >
-            <Navigation className="h-3.5 w-3.5" />
-            <span>{urdu ? "گوگل میپس میں کھولیں" : "Open in Google Maps"}</span>
-          </a>
-        </div>
-      </div>
-    );
-  }
+  const directionsHref = resolvedPlace?.id
+    ? `${DIRECTIONS_URL}&destination_place_id=${encodeURIComponent(resolvedPlace.id)}`
+    : DIRECTIONS_URL;
 
   return (
-    <div className="overflow-hidden border border-[#D7CEC0] dark:border-white/15 bg-white dark:bg-[#071F3D]">
-      <div className={`${heightClass} w-full relative`}>
-        <GoogleMap
-          mapId="DEMO_MAP_ID"
-          defaultCenter={FALLBACK_CENTER}
-          defaultZoom={11}
-          gestureHandling="cooperative"
-          internalUsageAttributionIds={["gmp_mcp_codeassist_v1_aistudio"]}
-          style={{ width: "100%", height: "100%" }}
-        >
-          <CampusPlaceMarker onResolved={setResolvedPlace} />
-        </GoogleMap>
+    <div className="map-container overflow-hidden rounded-2xl border border-[#2878D0]/24 dark:border-white/18 bg-white/88 dark:bg-[#0D2340]/85 backdrop-blur-xl shadow-[0_20px_52px_-14px_rgba(10,25,47,0.16)]">
+      <div className={`${heightClass} relative w-full`}>
+        {mapUnavailable ? (
+          <iframe
+            src={EMBED_MAP_URL}
+            width="100%"
+            height="100%"
+            style={{ border: 0 }}
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            title="Darul Ifta Irshad-us-Saileen Karachi Location"
+            className="h-full w-full"
+          />
+        ) : (
+          <GoogleMap
+            mapId="DEMO_MAP_ID"
+            defaultCenter={VERIFIED_COORDINATES}
+            defaultZoom={16}
+            gestureHandling="cooperative"
+            internalUsageAttributionIds={["gmp_mcp_codeassist_v1_aistudio"]}
+            style={{ width: "100%", height: "100%" }}
+          >
+            <CampusPlaceMarker onResolved={setResolvedPlace} />
+          </GoogleMap>
+        )}
       </div>
+
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DDD0] dark:border-white/10 bg-[#FCFAF5] dark:bg-[#05162C] px-4 py-3 text-xs"
+        className="flex flex-col justify-between gap-4 border-t border-[#2878D0]/18 dark:border-white/12 bg-white/92 dark:bg-[#0A192F]/92 px-4 py-4 text-xs sm:flex-row sm:items-center sm:px-5"
         dir={urdu ? "rtl" : "ltr"}
       >
-        <div className="flex items-center gap-2 text-[#475569] dark:text-white/80">
-          <MapPin className="h-4 w-4 shrink-0 text-[#075A9B] dark:text-[#D1AC5B]" />
-          <span>
-            {resolvedPlace?.formattedAddress ||
-              "Al-Mujeeb Garden A-31, Model Colony, Karachi, Pakistan"}
-          </span>
+        <div className="space-y-1 text-[#334E6E] dark:text-white/85">
+          <div className="flex items-start gap-2 font-sans font-semibold text-[#172B45] dark:text-white">
+            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2878D0] dark:text-[#93C5FD]" />
+            <span>{VERIFIED_ADDRESS}</span>
+          </div>
+          <p className="font-sans text-[11px] text-[#4A6282] dark:text-white/70">
+            Plus Code: <span className="font-mono font-semibold">{VERIFIED_PLUS_CODE}</span>
+          </p>
+          <p className="font-mono text-[11px] text-[#4A6282] dark:text-white/60">
+            Coordinates: 24.909531, 67.197787 ({VERIFIED_DMS})
+          </p>
         </div>
-        <a
-          href={externalMapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 font-sans font-bold uppercase tracking-wider text-[#075A9B] dark:text-[#F3D794] hover:underline"
-        >
-          <span>{urdu ? "سمت معلوم کریں" : "Directions"}</span>
-          <ExternalLink className="h-3.5 w-3.5" />
-        </a>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          <a
+            href={directionsHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-4 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2"
+          >
+            <Navigation className="h-3.5 w-3.5" />
+            <span>{urdu ? "سمت معلوم کریں (Get Directions)" : "Get Directions"}</span>
+          </a>
+          <a
+            href={GOOGLE_MAPS_SHARE_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#2878D0]/30 dark:border-white/24 bg-white/88 dark:bg-[#123B66] px-3.5 py-2 font-sans text-xs font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2"
+          >
+            <span>{urdu ? "گوگل میپس" : "Google Maps"}</span>
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        </div>
       </div>
     </div>
   );

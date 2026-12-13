@@ -86,7 +86,7 @@ export default function Contact() {
                       </p>
                       <Link
                         href="/ask-fatwa"
-                        className="mt-3 inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0] hover:underline"
+                        className="apple-press-btn mt-3 inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0] hover:underline"
                       >
                         <BookOpenCheck className="h-4 w-4" />
                         <span>{urdu ? "شرعی سوال جمع کروائیں" : "Submit a Fatwa Question"}</span>

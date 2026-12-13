@@ -35,7 +35,7 @@ export default function ScholarProfile() {
         <section className="detail-hero px-5 py-12 sm:px-8 lg:py-18">
           <div className="detail-hero-pattern" />
           <div className="relative mx-auto max-w-5xl">
-            <Link href="/scholars" className="inline-flex items-center gap-2 font-sans text-xs font-semibold text-[#DCEBFA] transition hover:text-white"><ArrowLeft className="h-4 w-4" />{urdu ? "علماء کی فہرست" : "Scholars directory"}</Link>
+            <Link href="/scholars" className="apple-press-btn inline-flex items-center gap-2 font-sans text-xs font-semibold text-[#DCEBFA] transition hover:text-white"><ArrowLeft className="h-4 w-4" />{urdu ? "علماء کی فہرست" : "Scholars directory"}</Link>
             <div className="detail-hero-rule"><span>۞</span></div>
             <p className="detail-record-code">{scholar.designation[language]} · {scholar.organisation[language]}</p>
             <h1 className={urdu ? "detail-urdu-title" : "font-display text-5xl text-white sm:text-6xl"}>{scholar.name[language]}</h1>
@@ -63,8 +63,8 @@ export default function ScholarProfile() {
             <aside className="fatwa-actions-panel h-fit">
               <p className="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A6282] dark:text-[#93C5FD]">{urdu ? "پروفائل" : "Profile"}</p>
               <div className="mt-3 grid gap-2">
-                <Link href="/scholars" className="utility-button utility-button-primary"><BookOpenCheck className="h-4 w-4" />{urdu ? "تمام علماء" : "All scholars"}<ArrowUpRight className="ml-auto h-3.5 w-3.5" /></Link>
-                <Link href="/ask-fatwa" className="utility-button"><BriefcaseBusiness className="h-4 w-4" />{urdu ? "فتویٰ دریافت کریں" : "Ask a Fatwa"}</Link>
+                <Link href="/scholars" className="utility-button utility-button-primary apple-press-btn"><BookOpenCheck className="h-4 w-4" />{urdu ? "تمام علماء" : "All scholars"}<ArrowUpRight className="ml-auto h-3.5 w-3.5" /></Link>
+                <Link href="/ask-fatwa" className="utility-button apple-press-btn"><BriefcaseBusiness className="h-4 w-4" />{urdu ? "فتویٰ دریافت کریں" : "Ask a Fatwa"}</Link>
               </div>
               <div className="mt-6 space-y-4 border-t border-[#2878D0]/18 pt-5 text-[#4A6282] dark:border-white/15 dark:text-[#93C5FD]">
                 <div><Landmark className="h-5 w-5 text-[#2878D0] dark:text-[#93C5FD]" /><p className="mt-2 font-sans text-[11px] leading-5">{scholar.organisation[language]}</p></div>

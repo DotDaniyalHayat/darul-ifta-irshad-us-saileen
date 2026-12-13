@@ -1,8 +1,13 @@
-import { useMemo, useState, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { useEffect, useMemo, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowUpRight, Eye, Info, X } from "lucide-react";
 import { Link } from "wouter";
 import { FATAWA, type FatwaCategory } from "@/data/fatawa";
+import {
+  APPLE_SPRING_TACTILE,
+  AppleSheetModal,
+  useSpecularPointer,
+} from "@/lib/appleMotion";
 import { AnimatedNumber } from "./AnimatedNumber";
 import { useLanguage } from "./SiteShell";
 
@@ -47,9 +52,23 @@ const COLLECTION_VOLUMES: CollectionVolume[] = [
 export function LibraryBookShowcase() {
   const { language } = useLanguage();
   const urdu = language === "ur";
+  const prefersReducedMotion = useReducedMotion();
   const [activeVolumeIdx, setActiveVolumeIdx] = useState(0);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
   const [showCountInfo, setShowCountInfo] = useState(false);
+  const [canTilt, setCanTilt] = useState(false);
+
+  const { ref: bookRef, handlers: bookSpecular } = useSpecularPointer<HTMLDivElement>();
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const rotateX = useSpring(rawRotateX, { stiffness: 250, damping: 24, mass: 0.8 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 250, damping: 24, mass: 0.8 });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    setCanTilt(finePointer && !prefersReducedMotion);
+  }, [prefersReducedMotion]);
 
   const countsByCategory = useMemo(() => {
     const map = new Map<FatwaCategory, number>();
@@ -70,29 +89,31 @@ export function LibraryBookShowcase() {
   const activeVol = COLLECTION_VOLUMES[activeVolumeIdx];
   const activeVolumeTotal = divisionTotals[activeVolumeIdx] ?? 0;
 
-  const bookRef = useRef<HTMLDivElement>(null);
-  const [rotateX, setRotateX] = useState(0);
-  const [rotateY, setRotateY] = useState(0);
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!bookRef.current) return;
+  const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    bookSpecular.onMouseMove?.(e);
+    if (!canTilt || !bookRef.current) return;
     const rect = bookRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    setRotateX(((y - centerY) / centerY) * -12);
-    setRotateY(((x - centerX) / centerX) * 12);
+    rawRotateX.set(((y - centerY) / centerY) * -9);
+    rawRotateY.set(((x - centerX) / centerX) * 9);
   };
 
   const handleMouseLeave = () => {
-    setRotateX(0);
-    setRotateY(0);
+    bookSpecular.onMouseLeave?.();
+    rawRotateX.set(0);
+    rawRotateY.set(0);
   };
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-[#081B33] via-[#123B66] to-[#0A192F] text-white px-5 py-20 sm:px-8 lg:py-28" id="library">
+    <section
+      className="relative overflow-hidden bg-gradient-to-br from-[#081B33] via-[#123B66] to-[#0A192F] text-white px-5 py-20 sm:px-8 lg:py-28"
+      id="library"
+    >
       <div
         className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{
@@ -108,9 +129,11 @@ export function LibraryBookShowcase() {
               <span className="h-px w-8 bg-[#60A5FA]" />
               <span>{urdu ? "دارالکتب و علمی ذخیرہ" : "Digital Fatwa Compendium"}</span>
             </div>
-            <h2 className={`mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold ${
-              urdu ? "font-urdu leading-tight text-white" : "font-display text-white"
-            }`}>
+            <h2
+              className={`mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold ${
+                urdu ? "font-urdu leading-tight text-white" : "font-display text-white"
+              }`}
+            >
               {urdu ? "مرتب مجموعہ فتاویٰ ارشاد السائلین" : "The Categorized Fatwa Registry"}
             </h2>
             <div className="mt-2 flex flex-wrap items-center gap-2 text-sm leading-relaxed text-white/80">
@@ -124,7 +147,7 @@ export function LibraryBookShowcase() {
                 onClick={() => setShowCountInfo((prev) => !prev)}
                 aria-expanded={showCountInfo}
                 aria-label={urdu ? "تقسیمِ فتاویٰ کی وضاحت" : "Explain fatwa count breakdown"}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/24 bg-white/[0.12] px-2.5 py-0.5 text-[11px] font-semibold text-[#DCEBFA] backdrop-blur-md transition hover:border-[#93C5FD]"
+                className="apple-press-btn inline-flex items-center gap-1 rounded-lg border border-white/24 bg-white/[0.12] px-2.5 py-0.5 text-[11px] font-semibold text-[#DCEBFA] backdrop-blur-md transition hover:border-[#93C5FD]"
               >
                 <Info className="h-3.5 w-3.5" />
                 <span>{urdu ? "گنتی کی وضاحت" : "How counts add up"}</span>
@@ -139,21 +162,31 @@ export function LibraryBookShowcase() {
             )}
           </div>
 
-          <div className="flex gap-2">
-            {COLLECTION_VOLUMES.map((vol, idx) => (
-              <button
-                key={vol.volume}
-                type="button"
-                onClick={() => setActiveVolumeIdx(idx)}
-                className={`rounded-xl px-4 py-2.5 font-sans text-xs font-bold uppercase tracking-wider transition ${
-                  activeVolumeIdx === idx
-                    ? "bg-[#2878D0] text-white shadow-md border border-[#93C5FD]/40"
-                    : "border border-white/24 bg-white/[0.12] text-white backdrop-blur-md hover:bg-white/[0.2]"
-                }`}
-              >
-                {urdu ? `حصہ ${vol.volume} (${divisionTotals[idx]})` : `Division ${vol.volume} (${divisionTotals[idx]})`}
-              </button>
-            ))}
+          <div className="liquid-glass-dark relative inline-flex gap-1 rounded-xl border border-white/22 p-1">
+            {COLLECTION_VOLUMES.map((vol, idx) => {
+              const isActive = activeVolumeIdx === idx;
+              return (
+                <button
+                  key={vol.volume}
+                  type="button"
+                  onClick={() => setActiveVolumeIdx(idx)}
+                  className={`apple-press-btn relative rounded-lg px-4 py-2 font-sans text-xs font-bold uppercase tracking-wider transition-colors ${
+                    isActive ? "text-white" : "text-white/75 hover:text-white"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="library-division-pill"
+                      transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_TACTILE}
+                      className="absolute inset-0 rounded-lg border border-[#93C5FD]/40 bg-[#2878D0] shadow-md"
+                    />
+                  )}
+                  <span className="relative z-10">
+                    {urdu ? `حصہ ${vol.volume} (${divisionTotals[idx]})` : `Division ${vol.volume} (${divisionTotals[idx]})`}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -166,17 +199,23 @@ export function LibraryBookShowcase() {
               style={{ perspective: "1200px" }}
               className="group cursor-pointer"
             >
-              <div
-                style={{
-                  transform: `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`,
-                  transformStyle: "preserve-3d",
-                  transition: "transform 0.15s ease-out",
-                }}
-                className="relative h-[420px] w-[280px] sm:h-[460px] sm:w-[310px] rounded-r-2xl rounded-l-md bg-gradient-to-r from-[#061326] via-[#0E2F56] to-[#123B66] p-6 shadow-[0_28px_64px_rgba(2,12,28,0.58)] border-r-2 border-y-2 border-[#93C5FD]/45"
+              <motion.div
+                style={
+                  canTilt
+                    ? {
+                        rotateX,
+                        rotateY,
+                        transformStyle: "preserve-3d",
+                      }
+                    : undefined
+                }
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                transition={APPLE_SPRING_TACTILE}
+                className="liquid-specular-track relative h-[420px] w-[280px] sm:h-[460px] sm:w-[310px] rounded-r-2xl rounded-l-md bg-gradient-to-r from-[#061326] via-[#0E2F56] to-[#123B66] p-6 shadow-[0_28px_64px_rgba(2,12,28,0.58)] border-r-2 border-y-2 border-[#93C5FD]/45"
               >
                 <div className="absolute left-0 top-0 bottom-0 w-6 bg-gradient-to-r from-[#040D1A] to-transparent border-r border-[#93C5FD]/25" />
 
-                <div className="h-full w-full rounded-lg border border-[#93C5FD]/35 p-4 flex flex-col justify-between text-center">
+                <div className="relative z-10 h-full w-full rounded-lg border border-[#93C5FD]/35 p-4 flex flex-col justify-between text-center">
                   <div className="space-y-1">
                     <p className="font-urdu text-xs text-[#DCEBFA]">
                       دارالافتاء ارشاد السائلین کراچی
@@ -200,11 +239,13 @@ export function LibraryBookShowcase() {
                   </div>
 
                   <div className="space-y-1 text-[11px] text-white/75">
-                    <p><AnimatedNumber value={activeVolumeTotal} /> {urdu ? "پی ڈی ایف فتاویٰ" : "PDF Rulings"}</p>
+                    <p>
+                      <AnimatedNumber value={activeVolumeTotal} /> {urdu ? "پی ڈی ایف فتاویٰ" : "PDF Rulings"}
+                    </p>
                     <p className="font-mono text-[10px] text-[#93C5FD]">Karachi Digital Registry</p>
                   </div>
                 </div>
-              </div>
+              </motion.div>
             </div>
           </div>
 
@@ -213,9 +254,11 @@ export function LibraryBookShowcase() {
               <span className="font-mono text-xs font-bold text-[#93C5FD]">
                 {urdu ? `حصہ ${activeVol.volume} کے ابواب` : `Division ${activeVol.volume} Subject Chapters`}
               </span>
-              <h3 className={`mt-2 text-2xl sm:text-3xl font-bold text-white ${
-                urdu ? "font-urdu" : "font-display"
-              }`}>
+              <h3
+                className={`mt-2 text-2xl sm:text-3xl font-bold text-white ${
+                  urdu ? "font-urdu" : "font-display"
+                }`}
+              >
                 {urdu ? activeVol.titleUr : activeVol.titleEn}
               </h3>
             </div>
@@ -227,7 +270,7 @@ export function LibraryBookShowcase() {
                   <Link
                     key={cat.key}
                     href={`/fatawa?category=${encodeURIComponent(cat.key)}`}
-                    className="flex items-center justify-between gap-2.5 rounded-xl border border-white/24 bg-white/[0.12] p-3.5 text-xs text-white/95 backdrop-blur-md transition hover:border-[#93C5FD] hover:bg-white/[0.18]"
+                    className="liquid-glass-dark apple-press-btn flex items-center justify-between gap-2.5 rounded-xl border border-white/24 p-3.5 text-xs text-white/95 transition hover:border-[#93C5FD] hover:bg-white/[0.18]"
                   >
                     <span className="flex items-center gap-2.5">
                       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#2878D0]/35 font-mono text-[10px] font-bold text-[#DCEBFA]">
@@ -242,18 +285,21 @@ export function LibraryBookShowcase() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-4">
-              <button
+              <motion.button
                 type="button"
+                whileHover={prefersReducedMotion ? undefined : { y: -1.5 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                transition={APPLE_SPRING_TACTILE}
                 onClick={() => setIsPreviewModalOpen(true)}
-                className="inline-flex items-center gap-2 rounded-xl border border-[#93C5FD]/40 bg-[#2878D0] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-[#1E66B8]"
+                className="apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#93C5FD]/40 bg-[#2878D0] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-[#1E66B8]"
               >
                 <Eye className="h-4 w-4" />
                 <span>{urdu ? "ابواب کی تفصیل دیکھیں" : "View Registry Breakdown"}</span>
-              </button>
+              </motion.button>
 
               <Link
                 href={activeVol.primaryHref}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/24 bg-white/[0.12] px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-white backdrop-blur-md transition hover:bg-white/[0.2]"
+                className="liquid-glass-dark apple-press-btn inline-flex items-center gap-2 rounded-xl border border-white/24 px-6 py-3 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-white/[0.2]"
               >
                 <span>{urdu ? "متعلقہ فتاویٰ کھولیں" : "Open Division Fatawa"}</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -263,80 +309,71 @@ export function LibraryBookShowcase() {
         </div>
       </div>
 
-      <AnimatePresence>
-        {isPreviewModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 md:p-12">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+      <AppleSheetModal
+        isOpen={isPreviewModalOpen}
+        onClose={() => setIsPreviewModalOpen(false)}
+        maxWidthClass="max-w-2xl"
+        dir={urdu ? "rtl" : "ltr"}
+        ariaLabel={urdu ? activeVol.titleUr : activeVol.titleEn}
+      >
+        <div className="liquid-glass-dark relative max-h-[85vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl border border-white/24 bg-[#0A192F]/94 p-6 sm:p-8 text-white">
+          <div className="flex items-center justify-between border-b border-white/15 pb-4">
+            <div>
+              <h3 className={urdu ? "font-urdu text-2xl font-bold text-[#DCEBFA]" : "font-display text-2xl font-bold text-[#DCEBFA]"}>
+                {urdu ? activeVol.titleUr : activeVol.titleEn}
+              </h3>
+              <p className="text-xs text-white/70">
+                {activeVolumeTotal} {urdu ? "مستند پی ڈی ایف فتاویٰ" : "Authenticated PDF Rulings"}
+              </p>
+            </div>
+            <motion.button
+              type="button"
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.9 }}
+              transition={APPLE_SPRING_TACTILE}
               onClick={() => setIsPreviewModalOpen(false)}
-              className="fixed inset-0 bg-[#061224]/78 backdrop-blur-md"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.96 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.96 }}
-              className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-white/24 bg-[#0A192F]/94 p-6 sm:p-8 text-white shadow-2xl backdrop-blur-2xl"
-              dir={urdu ? "rtl" : "ltr"}
+              className="apple-press-btn rounded-xl border border-white/20 p-2 text-white/80 hover:bg-white/12"
+              aria-label="Close modal"
             >
-              <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                <div>
-                  <h3 className={urdu ? "font-urdu text-2xl font-bold text-[#DCEBFA]" : "font-display text-2xl font-bold text-[#DCEBFA]"}>
-                    {urdu ? activeVol.titleUr : activeVol.titleEn}
-                  </h3>
-                  <p className="text-xs text-white/70">
-                    {activeVolumeTotal} {urdu ? "مستند پی ڈی ایف فتاویٰ" : "Authenticated PDF Rulings"}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setIsPreviewModalOpen(false)}
-                  className="rounded-xl border border-white/20 p-2 text-white/80 hover:bg-white/12"
-                  aria-label="Close modal"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              <div className="mt-6 space-y-4 text-sm text-white/88">
-                <p className={urdu ? "font-urdu text-base leading-relaxed text-white" : "leading-relaxed text-white/88"}>
-                  {urdu ? activeVol.subtitleUr : activeVol.subtitleEn}
-                </p>
-
-                <div className="rounded-xl border border-white/15 bg-white/[0.06] p-4 space-y-2.5">
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
-                    {urdu ? "موجودہ ابواب" : "Included Categories"}
-                  </p>
-                  {activeVol.categories.map((cat) => (
-                    <div key={cat.key} className="flex items-center justify-between border-b border-white/12 pb-2 last:border-b-0 last:pb-0 text-xs">
-                      <span>{urdu ? cat.ur : cat.en}</span>
-                      <Link
-                        href={`/fatawa?category=${encodeURIComponent(cat.key)}`}
-                        onClick={() => setIsPreviewModalOpen(false)}
-                        className="font-mono font-bold text-[#93C5FD] hover:underline"
-                      >
-                        {countsByCategory.get(cat.key) ?? 0} {urdu ? "فتاویٰ" : "fatawa"} →
-                      </Link>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-6 flex justify-end border-t border-white/15 pt-4">
-                <Link
-                  href="/fatawa"
-                  onClick={() => setIsPreviewModalOpen(false)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#2878D0] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#1E66B8]"
-                >
-                  <span>{urdu ? "مکمل فہرستِ فتاویٰ کھولیں" : "Open Full Fatwa Library"}</span>
-                  <ArrowUpRight className="h-4 w-4" />
-                </Link>
-              </div>
-            </motion.div>
+              <X className="h-4 w-4" />
+            </motion.button>
           </div>
-        )}
-      </AnimatePresence>
+
+          <div className="mt-6 space-y-4 text-sm text-white/88">
+            <p className={urdu ? "font-urdu text-base leading-relaxed text-white" : "leading-relaxed text-white/88"}>
+              {urdu ? activeVol.subtitleUr : activeVol.subtitleEn}
+            </p>
+
+            <div className="rounded-xl border border-white/15 bg-white/[0.06] p-4 space-y-2.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#93C5FD]">
+                {urdu ? "موجودہ ابواب" : "Included Categories"}
+              </p>
+              {activeVol.categories.map((cat) => (
+                <div key={cat.key} className="flex items-center justify-between border-b border-white/12 pb-2 last:border-b-0 last:pb-0 text-xs">
+                  <span>{urdu ? cat.ur : cat.en}</span>
+                  <Link
+                    href={`/fatawa?category=${encodeURIComponent(cat.key)}`}
+                    onClick={() => setIsPreviewModalOpen(false)}
+                    className="font-mono font-bold text-[#93C5FD] hover:underline"
+                  >
+                    {countsByCategory.get(cat.key) ?? 0} {urdu ? "فتاویٰ" : "fatawa"} →
+                  </Link>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 flex justify-end border-t border-white/15 pt-4">
+            <Link
+              href="/fatawa"
+              onClick={() => setIsPreviewModalOpen(false)}
+              className="apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#2878D0] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#1E66B8]"
+            >
+              <span>{urdu ? "مکمل فہرستِ فتاویٰ کھولیں" : "Open Full Fatwa Library"}</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </AppleSheetModal>
     </section>
   );
 }

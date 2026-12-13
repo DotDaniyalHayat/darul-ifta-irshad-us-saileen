@@ -21,9 +21,22 @@ import {
   Youtube,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import { motion, useReducedMotion } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useReducedMotion,
+} from "framer-motion";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useInstitutionalDate } from "@/data/institutionalDateApi";
+import {
+  APPLE_EASE,
+  APPLE_PRESS_BUTTON,
+  APPLE_PRESS_ICON,
+  APPLE_SPRING_GENTLE,
+  APPLE_SPRING_SHEET,
+  APPLE_SPRING_TACTILE,
+  useSpecularPointer,
+} from "@/lib/appleMotion";
 import { QuickSearchModal } from "./QuickSearchModal";
 import { SmoothScroll } from "./SmoothScroll";
 
@@ -46,6 +59,15 @@ const copy = {
     rights: "تمام حقوق محفوظ ہیں۔", location: "المجیب گارڈن اے 31، کراچی، پاکستان", contactUs: "رابطہ", serviceLinks: "ہماری خدمات",
   },
 };
+
+const FATAWA_QUICK_DIVISIONS = [
+  { key: "All", ur: "مکمل مصدقہ فہرستِ فتاویٰ", en: "Complete Fatwa Library", href: "/fatawa" },
+  { key: "Worship", ur: "عبادات، نماز، روزہ و زکوٰۃ", en: "Worship, Salah & Zakat", href: "/fatawa?category=Worship" },
+  { key: "Transactions", ur: "تجارت، مالیات و معاملات", en: "Transactions & Finance", href: "/fatawa?category=Transactions" },
+  { key: "Marriage & Divorce", ur: "نکاح، طلاق و عائلی امور", en: "Marriage & Family", href: "/fatawa?category=Marriage%20%26%20Divorce" },
+  { key: "Inheritance & Wills", ur: "وراثت، ترکہ اور وصیت", en: "Inheritance & Wills", href: "/fatawa?category=Inheritance%20%26%20Wills" },
+  { key: "Belief & Conduct", ur: "عقائد، اخلاق اور آدابِ زندگی", en: "Belief & Conduct", href: "/fatawa?category=Belief%20%26%20Conduct" },
+];
 
 function getStoredLanguage(): Language {
   if (typeof window === "undefined") return "ur";
@@ -139,8 +161,11 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [activeHash, setActiveHash] = useState<string>(() => (typeof window !== "undefined" ? window.location.hash : ""));
+  const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+  const [fatawaMenuOpen, setFatawaMenuOpen] = useState(false);
   const [location] = useLocation();
   const prefersReducedMotion = useReducedMotion();
+  const { ref: dockRef, handlers: dockSpecularHandlers } = useSpecularPointer<HTMLDivElement>();
   const { status: institutionalDate } = useInstitutionalDate();
   const t = copy[language];
   const homePrefix = location === "/" ? "" : "/";
@@ -248,6 +273,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     setOpen(false);
+    setFatawaMenuOpen(false);
     setActiveHash(typeof window !== "undefined" && location === "/" ? window.location.hash : "");
   }, [location]);
 
@@ -279,6 +305,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   }, []);
 
   const returnToTop = () => window.scrollTo({ top: 0, behavior: "smooth" });
+  const urdu = language === "ur";
 
   return (
     <SmoothScroll>
@@ -319,45 +346,66 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {/* Header with Letterhead and Detached Floating Apple iOS Liquid Glass Blue Navbar */}
+        {/* Header with Letterhead and Detached Floating Apple iOS Liquid Glass 2.0 Blue Navbar */}
         <header className={`site-header sticky top-0 z-40 ${scrollProgress > 0.025 ? "site-header-condensed" : ""}`}>
           <div className="royal-masthead"><InstitutionalLetterhead /></div>
           <div className="royal-nav">
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
-              className="nav-glass-dock"
+              ref={dockRef}
+              {...dockSpecularHandlers}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: -10, scale: 0.99 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_GENTLE}
+              className="nav-glass-dock liquid-specular-track overflow-visible"
             >
-              <div className="relative flex min-h-[54px] items-center justify-between gap-2 px-3 sm:px-4">
+              <div className="relative z-10 flex min-h-[54px] items-center justify-between gap-2 px-3 sm:px-4">
                 {/* Compact Mobile Brand Anchor */}
-                <Link href="/" className="flex min-w-0 items-center gap-2 lg:hidden" aria-label="Darul Ifta Irshad-us-Saileen home">
+                <Link href="/" className="flex min-w-0 items-center gap-2 transition active:scale-[0.97] lg:hidden" aria-label="Darul Ifta Irshad-us-Saileen home">
                   <img src={officialLogo} alt="" aria-hidden="true" className="h-8 w-8 shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]" />
                   <span className="truncate font-sans text-xs font-bold tracking-wide text-white">
                     {language === "ur" ? "دارالافتاء ارشاد السائلین" : "Darul Ifta"}
                   </span>
                 </Link>
 
-                {/* Primary Nav Links (Exact Order Preserved) */}
-                <nav className="hidden min-w-0 items-center gap-0.5 xl:gap-1 lg:flex" aria-label="Primary navigation">
+                {/* Primary Nav Links (Exact Order Preserved + Gliding Hover & Active Pills) */}
+                <nav
+                  className="hidden min-w-0 items-center gap-0.5 xl:gap-1 lg:flex"
+                  aria-label="Primary navigation"
+                  onMouseLeave={() => {
+                    setHoveredNav(null);
+                    setFatawaMenuOpen(false);
+                  }}
+                >
                   {(() => {
                     const homeActive = isNavItemActive("/");
+                    const homeHovered = hoveredNav === "home";
                     return (
                       <Link
                         href="/"
                         onClick={() => setActiveHash("")}
+                        onMouseEnter={() => {
+                          setHoveredNav("home");
+                          setFatawaMenuOpen(false);
+                        }}
                         className={`nav-link ${homeActive ? (prefersReducedMotion ? "nav-link-active nav-link-active-static" : "nav-link-active") : ""}`}
                       >
+                        {homeHovered && !homeActive && !prefersReducedMotion && (
+                          <motion.span
+                            layoutId="nav-glass-hover-pill"
+                            transition={APPLE_SPRING_GENTLE}
+                            className="pointer-events-none absolute inset-0 rounded-xl bg-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+                          />
+                        )}
                         {homeActive && !prefersReducedMotion && (
                           <>
                             <motion.span
                               layoutId="nav-glass-active-pill"
-                              transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                              className="pointer-events-none absolute inset-0 rounded-xl border border-[#93C5FD]/40 bg-[#60A5FA]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_12px_rgba(37,99,235,0.22)]"
+                              transition={APPLE_SPRING_GENTLE}
+                              className="pointer-events-none absolute inset-0 rounded-xl border border-[#93C5FD]/45 bg-[#60A5FA]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.36),0_4px_14px_rgba(37,99,235,0.26)]"
                             />
                             <motion.span
                               layoutId="nav-glass-active-line"
-                              transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                              transition={APPLE_SPRING_GENTLE}
                               className="pointer-events-none absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#93C5FD]"
                             />
                           </>
@@ -369,175 +417,305 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                   {links.map((item) => {
                     const itemHash = getItemHash(item.href);
                     const active = isNavItemActive(item.href);
+                    const hovered = hoveredNav === item.href;
+                    const isFatawa = item.href === "/fatawa";
                     const linkClasses = `nav-link ${active ? (prefersReducedMotion ? "nav-link-active nav-link-active-static" : "nav-link-active") : ""}`;
-                    const activePill = active && !prefersReducedMotion && (
+                    const glassLayers = (
                       <>
-                        <motion.span
-                          layoutId="nav-glass-active-pill"
-                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          className="pointer-events-none absolute inset-0 rounded-xl border border-[#93C5FD]/40 bg-[#60A5FA]/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_4px_12px_rgba(37,99,235,0.22)]"
-                        />
-                        <motion.span
-                          layoutId="nav-glass-active-line"
-                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                          className="pointer-events-none absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#93C5FD]"
-                        />
+                        {hovered && !active && !prefersReducedMotion && (
+                          <motion.span
+                            layoutId="nav-glass-hover-pill"
+                            transition={APPLE_SPRING_GENTLE}
+                            className="pointer-events-none absolute inset-0 rounded-xl bg-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]"
+                          />
+                        )}
+                        {active && !prefersReducedMotion && (
+                          <>
+                            <motion.span
+                              layoutId="nav-glass-active-pill"
+                              transition={APPLE_SPRING_GENTLE}
+                              className="pointer-events-none absolute inset-0 rounded-xl border border-[#93C5FD]/45 bg-[#60A5FA]/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.36),0_4px_14px_rgba(37,99,235,0.26)]"
+                            />
+                            <motion.span
+                              layoutId="nav-glass-active-line"
+                              transition={APPLE_SPRING_GENTLE}
+                              className="pointer-events-none absolute inset-x-3 bottom-1 h-[2px] rounded-full bg-[#93C5FD]"
+                            />
+                          </>
+                        )}
                       </>
                     );
+
+                    if (isFatawa) {
+                      return (
+                        <div
+                          key={item.label}
+                          className="relative"
+                          onMouseEnter={() => {
+                            setHoveredNav(item.href);
+                            setFatawaMenuOpen(true);
+                          }}
+                          onMouseLeave={() => setFatawaMenuOpen(false)}
+                        >
+                          <Link
+                            href={item.href}
+                            className={linkClasses}
+                            aria-expanded={fatawaMenuOpen}
+                          >
+                            {glassLayers}
+                            <span className="relative z-10">{item.label}</span>
+                          </Link>
+
+                          <AnimatePresence>
+                            {fatawaMenuOpen && (
+                              <motion.div
+                                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.96 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
+                                transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_TACTILE}
+                                dir={urdu ? "rtl" : "ltr"}
+                                className="absolute top-full left-0 z-50 mt-2.5 w-64 overflow-hidden rounded-2xl border border-[#BFDBFE]/32 bg-[#071D38]/92 p-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_22px_50px_-10px_rgba(2,12,28,0.62)] backdrop-blur-2xl"
+                              >
+                                <p className="px-2.5 pt-1 pb-1.5 font-sans text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#93C5FD]">
+                                  {urdu ? "فقہی ابواب" : "Fatwa Divisions"}
+                                </p>
+                                <div className="flex flex-col gap-0.5">
+                                  {FATAWA_QUICK_DIVISIONS.map((div) => (
+                                    <Link
+                                      key={div.key}
+                                      href={div.href}
+                                      onClick={() => setFatawaMenuOpen(false)}
+                                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs text-white/90 transition hover:bg-white/[0.12] hover:text-white active:scale-[0.98]"
+                                    >
+                                      <span className={urdu ? "font-urdu text-sm leading-6" : "font-sans font-medium"}>
+                                        {urdu ? div.ur : div.en}
+                                      </span>
+                                      <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-[#93C5FD] ${urdu ? "rotate-180" : ""}`} />
+                                    </Link>
+                                  ))}
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+                      );
+                    }
 
                     return item.href.includes("#") ? (
                       <a
                         key={item.label}
                         href={item.href}
                         onClick={() => setActiveHash(itemHash)}
+                        onMouseEnter={() => {
+                          setHoveredNav(item.href);
+                          setFatawaMenuOpen(false);
+                        }}
                         className={linkClasses}
                       >
-                        {activePill}
+                        {glassLayers}
                         <span className="relative z-10">{item.label}</span>
                       </a>
                     ) : (
-                      <Link key={item.label} href={item.href} className={linkClasses}>
-                        {activePill}
+                      <Link
+                        key={item.label}
+                        href={item.href}
+                        onMouseEnter={() => {
+                          setHoveredNav(item.href);
+                          setFatawaMenuOpen(false);
+                        }}
+                        className={linkClasses}
+                      >
+                        {glassLayers}
                         <span className="relative z-10">{item.label}</span>
                       </Link>
                     );
                   })}
-                  <a href={onlineBayanUrl} target="_blank" rel="noreferrer" className="nav-link nav-link-bayan">
+                  <a
+                    href={onlineBayanUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    onMouseEnter={() => {
+                      setHoveredNav("bayan");
+                      setFatawaMenuOpen(false);
+                    }}
+                    className="nav-link nav-link-bayan"
+                  >
                     <span>{language === "ur" ? "آن لائن بیان" : "Online Bayan"}</span>
                     <ExternalLink className="h-3 w-3 shrink-0 text-[#93C5FD]" />
                   </a>
                 </nav>
 
-                {/* Utility Actions: Search Trigger, Theme Toggle, Lang Switcher, Blue Glass CTA */}
+                {/* Utility Actions: Tactile Apple Glass Buttons */}
                 <div className="relative z-10 flex shrink-0 items-center gap-1.5 sm:gap-2">
-                  <button
+                  <motion.button
                     type="button"
                     onClick={() => setSearchOpen(true)}
-                    className="flex h-9 items-center gap-1.5 rounded-xl border border-[#BFDBFE]/25 bg-white/[0.08] px-2.5 text-xs text-white/90 backdrop-blur-md transition hover:border-[#93C5FD]/55 hover:bg-white/[0.16] hover:text-white"
+                    whileHover={prefersReducedMotion ? undefined : APPLE_PRESS_BUTTON.whileHover}
+                    whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_BUTTON.whileTap}
+                    transition={APPLE_SPRING_TACTILE}
+                    className="apple-press-btn flex h-9 items-center gap-1.5 rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] px-2.5 text-xs text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-white"
                     title={language === "ur" ? "فوری تلاش (Ctrl+K)" : "Search Fatwas (Ctrl+K)"}
                     aria-label="Search Fatwas"
                   >
                     <Search className="h-3.5 w-3.5 text-[#93C5FD]" />
                     <span className="hidden xl:inline font-sans text-[11px]">{language === "ur" ? "تلاش..." : "Search..."}</span>
-                    <kbd className="hidden xl:inline rounded border border-[#BFDBFE]/25 bg-white/[0.06] px-1 font-mono text-[9px] text-[#BFDBFE]">⌘K</kbd>
-                  </button>
+                    <kbd className="hidden xl:inline rounded border border-[#BFDBFE]/25 bg-white/[0.08] px-1 font-mono text-[9px] text-[#BFDBFE]">⌘K</kbd>
+                  </motion.button>
 
                   {toggleTheme && (
-                    <button
+                    <motion.button
                       type="button"
                       onClick={toggleTheme}
-                      className="grid h-9 w-9 place-items-center rounded-xl border border-[#BFDBFE]/25 bg-white/[0.08] text-white/90 backdrop-blur-md transition hover:border-[#93C5FD]/55 hover:bg-white/[0.16] hover:text-[#BAE6FD]"
+                      whileHover={prefersReducedMotion ? undefined : APPLE_PRESS_ICON.whileHover}
+                      whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_ICON.whileTap}
+                      transition={APPLE_SPRING_TACTILE}
+                      className="apple-press-btn grid h-9 w-9 place-items-center rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-[#BAE6FD]"
                       aria-label="Toggle dark mode"
                     >
-                      {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-                    </button>
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span
+                          key={theme}
+                          initial={prefersReducedMotion ? false : { rotate: -35, scale: 0.7, opacity: 0 }}
+                          animate={{ rotate: 0, scale: 1, opacity: 1 }}
+                          exit={prefersReducedMotion ? undefined : { rotate: 35, scale: 0.7, opacity: 0 }}
+                          transition={{ duration: 0.16, ease: APPLE_EASE }}
+                          className="inline-flex"
+                        >
+                          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                        </motion.span>
+                      </AnimatePresence>
+                    </motion.button>
                   )}
 
-                  <button
+                  <motion.button
+                    type="button"
                     onClick={() => setLanguage(language === "ur" ? "en" : "ur")}
-                    className="h-9 rounded-xl border border-[#BFDBFE]/25 bg-white/[0.08] px-2.5 font-sans text-[11px] font-bold tracking-wide text-white backdrop-blur-md transition hover:border-[#93C5FD]/55 hover:bg-white/[0.16] hover:text-[#BAE6FD]"
+                    whileHover={prefersReducedMotion ? undefined : APPLE_PRESS_BUTTON.whileHover}
+                    whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_BUTTON.whileTap}
+                    transition={APPLE_SPRING_TACTILE}
+                    className="apple-press-btn h-9 rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] px-2.5 font-sans text-[11px] font-bold tracking-wide text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-[#BAE6FD]"
                     aria-label="Switch language"
                   >
                     {t.lang}
-                  </button>
+                  </motion.button>
 
                   <Link
                     href="/ask-fatwa"
-                    className="relative hidden sm:inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#93C5FD]/45 bg-gradient-to-b from-[#3B82F6]/85 to-[#1D4ED8]/90 px-3.5 font-sans text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_6px_18px_rgba(29,78,216,0.34)] transition duration-200 hover:-translate-y-0.5 hover:from-[#60A5FA]/90 hover:to-[#2563EB]/95 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_8px_22px_rgba(37,99,235,0.42)] active:scale-95"
+                    className="apple-press-btn relative hidden sm:inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#93C5FD]/50 bg-gradient-to-b from-[#3B82F6]/90 to-[#1D4ED8]/95 px-3.5 font-sans text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_6px_18px_rgba(29,78,216,0.36)] hover:-translate-y-0.5 hover:from-[#60A5FA]/95 hover:to-[#2563EB] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_rgba(37,99,235,0.44)]"
                   >
                     <BookOpenCheck className="h-3.5 w-3.5 text-[#E0F2FE]" />
                     <span>{language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa"}</span>
                   </Link>
 
-                  <button
+                  <motion.button
+                    type="button"
                     onClick={() => setOpen(!open)}
-                    className="grid h-9 w-9 place-items-center rounded-xl border border-[#BFDBFE]/25 bg-white/[0.08] text-white backdrop-blur-md transition hover:border-[#93C5FD]/55 hover:bg-white/[0.16] lg:hidden"
+                    whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_ICON.whileTap}
+                    transition={APPLE_SPRING_TACTILE}
+                    className="apple-press-btn grid h-9 w-9 place-items-center rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] lg:hidden"
                     aria-label="Toggle navigation"
                     aria-expanded={open}
                     aria-controls="mobile-primary-navigation"
                   >
                     {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </motion.div>
 
-            {/* Mobile Navigation Panel */}
-            {open && (
-              <div className="mobile-nav-overlay lg:hidden" role="presentation">
-                <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />
-                <div id="mobile-primary-navigation" className="mobile-nav-panel">
-                  <div className="mb-4 flex items-center justify-between border-b border-[#BFDBFE]/15 pb-3.5">
-                    <p className="font-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#93C5FD]">
-                      {language === "ur" ? "رہنمائی کے راستے" : "Explore guidance"}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setOpen(false)}
-                      className="grid h-9 w-9 place-items-center rounded-xl border border-[#BFDBFE]/25 bg-white/[0.08] text-white transition hover:border-[#93C5FD]/50 hover:bg-white/[0.16]"
-                      aria-label="Close navigation"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
-                  <nav className="flex flex-col gap-0.5">
-                    {[
-                      { href: "/", label: t.home },
-                      ...links,
-                      { href: "/ask-fatwa", label: language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa" },
-                    ].map((item, index) => {
-                      const itemHash = getItemHash(item.href);
-                      const mobileActive = isNavItemActive(item.href);
-                      const mobileClasses = `mobile-nav-link ${mobileActive ? "mobile-nav-link-active" : ""}`;
-                      return item.href.includes("#") ? (
-                        <a
-                          onClick={() => {
-                            setActiveHash(itemHash);
-                            setOpen(false);
-                          }}
-                          key={item.label}
-                          href={item.href}
-                          className={mobileClasses}
-                          style={{ "--mobile-nav-index": index } as CSSProperties}
-                        >
-                          <span>{item.label}</span>
-                          <ChevronRight className="h-4 w-4 text-[#93C5FD]" />
-                        </a>
-                      ) : (
-                        <Link
-                          onClick={() => {
-                            setActiveHash("");
-                            setOpen(false);
-                          }}
-                          key={item.label}
-                          href={item.href}
-                          className={mobileClasses}
-                          style={{ "--mobile-nav-index": index } as CSSProperties}
-                        >
-                          <span>{item.label}</span>
-                          <ChevronRight className="h-4 w-4 text-[#93C5FD]" />
-                        </Link>
-                      );
-                    })}
-                    <a href={onlineBayanUrl} target="_blank" rel="noreferrer" className="mobile-nav-bayan">
-                      <span>{language === "ur" ? "آن لائن بیان سنیں" : "Listen to Online Bayan"}</span>
-                      <ExternalLink className="h-4 w-4 text-[#93C5FD]" />
-                    </a>
-                  </nav>
-                </div>
-              </div>
-            )}
+            {/* Mobile Navigation Panel — Spring Apple Sheet Presentation */}
+            <AnimatePresence>
+              {open && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
+                  className="mobile-nav-overlay lg:hidden"
+                  role="presentation"
+                >
+                  <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />
+                  <motion.div
+                    id="mobile-primary-navigation"
+                    initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 28, scale: 0.98 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.98 }}
+                    transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_SHEET}
+                    className="mobile-nav-panel"
+                  >
+                    <div className="mb-4 flex items-center justify-between border-b border-[#BFDBFE]/15 pb-3.5">
+                      <p className="font-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#93C5FD]">
+                        {language === "ur" ? "رہنمائی کے راستے" : "Explore guidance"}
+                      </p>
+                      <motion.button
+                        type="button"
+                        onClick={() => setOpen(false)}
+                        whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_ICON.whileTap}
+                        className="apple-press-btn grid h-9 w-9 place-items-center rounded-xl border border-[#BFDBFE]/25 bg-white/[0.08] text-white transition hover:border-[#93C5FD]/50 hover:bg-white/[0.16]"
+                        aria-label="Close navigation"
+                      >
+                        <X className="h-4 w-4" />
+                      </motion.button>
+                    </div>
+                    <nav className="flex flex-col gap-0.5">
+                      {[
+                        { href: "/", label: t.home },
+                        ...links,
+                        { href: "/ask-fatwa", label: language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa" },
+                      ].map((item, index) => {
+                        const itemHash = getItemHash(item.href);
+                        const mobileActive = isNavItemActive(item.href);
+                        const mobileClasses = `mobile-nav-link ${mobileActive ? "mobile-nav-link-active" : ""}`;
+                        return item.href.includes("#") ? (
+                          <a
+                            onClick={() => {
+                              setActiveHash(itemHash);
+                              setOpen(false);
+                            }}
+                            key={item.label}
+                            href={item.href}
+                            className={mobileClasses}
+                            style={{ "--mobile-nav-index": index } as CSSProperties}
+                          >
+                            <span>{item.label}</span>
+                            <ChevronRight className={`h-4 w-4 text-[#93C5FD] ${urdu ? "rotate-180" : ""}`} />
+                          </a>
+                        ) : (
+                          <Link
+                            onClick={() => {
+                              setActiveHash("");
+                              setOpen(false);
+                            }}
+                            key={item.label}
+                            href={item.href}
+                            className={mobileClasses}
+                            style={{ "--mobile-nav-index": index } as CSSProperties}
+                          >
+                            <span>{item.label}</span>
+                            <ChevronRight className={`h-4 w-4 text-[#93C5FD] ${urdu ? "rotate-180" : ""}`} />
+                          </Link>
+                        );
+                      })}
+                      <a href={onlineBayanUrl} target="_blank" rel="noreferrer" className="mobile-nav-bayan">
+                        <span>{language === "ur" ? "آن لائن بیان سنیں" : "Listen to Online Bayan"}</span>
+                        <ExternalLink className="h-4 w-4 text-[#93C5FD]" />
+                      </a>
+                    </nav>
+                  </motion.div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
         </header>
 
-        {/* Page Content */}
+        {/* Page Content — Apple-style Non-blocking Spring Transition */}
         <motion.div
           id="main-content"
           tabIndex={-1}
           key={location}
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.2, ease: "easeOut" }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 8, scale: 0.995 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={prefersReducedMotion ? { duration: 0.01 } : { duration: 0.28, ease: APPLE_EASE }}
           className="page-canvas page-canvas-enter outline-none"
         >
           {children}
@@ -553,19 +731,19 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                 <BrandMark />
                 <p className="mt-6 max-w-sm font-sans text-sm leading-7 text-white/70">{t.aboutText}</p>
                 <div className="mt-6 flex flex-wrap gap-2.5">
-                  <a href="https://wa.me/923332617671" target="_blank" rel="noreferrer" className="footer-icon" aria-label="WhatsApp">
+                  <a href="https://wa.me/923332617671" target="_blank" rel="noreferrer" className="footer-icon apple-press-btn" aria-label="WhatsApp">
                     <MessageCircle className="h-4 w-4" />
                   </a>
-                  <a href={whatsappChannelUrl} target="_blank" rel="noreferrer" className="footer-icon" aria-label={language === "ur" ? "واٹس ایپ چینل" : "WhatsApp Channel"}>
+                  <a href={whatsappChannelUrl} target="_blank" rel="noreferrer" className="footer-icon apple-press-btn" aria-label={language === "ur" ? "واٹس ایپ چینل" : "WhatsApp Channel"}>
                     <Radio className="h-4 w-4" />
                   </a>
-                  <a href={youtubeChannelUrl} target="_blank" rel="noreferrer" className="footer-icon" aria-label="YouTube Mufti Faisal Hayat">
+                  <a href={youtubeChannelUrl} target="_blank" rel="noreferrer" className="footer-icon apple-press-btn" aria-label="YouTube Mufti Faisal Hayat">
                     <Youtube className="h-4 w-4" />
                   </a>
-                  <a href="tel:+923332617671" className="footer-icon" aria-label="Call Darul Ifta">
+                  <a href="tel:+923332617671" className="footer-icon apple-press-btn" aria-label="Call Darul Ifta">
                     <Phone className="h-4 w-4" />
                   </a>
-                  <a href="mailto:ask.darulifa.irshadussaaileen@gmail.com" className="footer-icon" aria-label="Email Darul Ifta">
+                  <a href="mailto:ask.darulifa.irshadussaaileen@gmail.com" className="footer-icon apple-press-btn" aria-label="Email Darul Ifta">
                     <Mail className="h-4 w-4" />
                   </a>
                 </div>
@@ -611,14 +789,14 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                     href={whatsappChannelUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-[#2878D0] px-3.5 py-2 text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition hover:bg-[#1E66B8]"
+                    className="apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-[#2878D0] px-3.5 py-2 text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:bg-[#1E66B8]"
                   >
                     <Radio className="h-3.5 w-3.5" />
                     <span>{language === "ur" ? "واٹس ایپ چینل" : "WhatsApp Channel"}</span>
                   </a>
                   <Link
                     href="/daily-posts"
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/[0.10] px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md transition hover:border-[#93C5FD] hover:bg-white/[0.16] hover:text-[#DCEBFA]"
+                    className="apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/[0.10] px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:border-[#93C5FD] hover:bg-white/[0.16] hover:text-[#DCEBFA]"
                   >
                     <span>{t.dailyPosts}</span>
                   </Link>
@@ -661,30 +839,41 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         </footer>
 
         {/* Unobtrusive Floating Liquid Glass Official WhatsApp Channel Access */}
-        <a
+        <motion.a
           href={whatsappChannelUrl}
           target="_blank"
           rel="noreferrer"
+          whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.02 }}
+          whileTap={prefersReducedMotion ? undefined : { scale: 0.96, y: 1 }}
+          transition={APPLE_SPRING_TACTILE}
           className="floating-channel-pill"
           aria-label={language === "ur" ? "مفتی فیصل حیات آفیشل واٹس ایپ چینل" : "Mufti Faisal Hayat Official WhatsApp Channel"}
           title={language === "ur" ? "مفتی فیصل حیات آفیشل" : "Mufti Faisal Hayat Official"}
         >
           <Radio className="h-4 w-4 text-[#93C5FD]" />
           <span>{language === "ur" ? "مفتی فیصل حیات آفیشل" : "Mufti Faisal Hayat Official"}</span>
-        </a>
+        </motion.a>
 
         {/* Back to top floating Liquid Glass button */}
-        {showBackToTop && (
-          <button
-            type="button"
-            onClick={returnToTop}
-            className="back-to-top"
-            aria-label={language === "ur" ? "اوپر جائیں" : "Back to top"}
-          >
-            <ArrowUp className="h-4 w-4" />
-            <span>{language === "ur" ? "اوپر" : "Top"}</span>
-          </button>
-        )}
+        <AnimatePresence>
+          {showBackToTop && (
+            <motion.button
+              type="button"
+              onClick={returnToTop}
+              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.92 }}
+              whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.03 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.95, y: 1 }}
+              transition={APPLE_SPRING_TACTILE}
+              className="back-to-top"
+              aria-label={language === "ur" ? "اوپر جائیں" : "Back to top"}
+            >
+              <ArrowUp className="h-4 w-4" />
+              <span>{language === "ur" ? "اوپر" : "Top"}</span>
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
     </SmoothScroll>
   );

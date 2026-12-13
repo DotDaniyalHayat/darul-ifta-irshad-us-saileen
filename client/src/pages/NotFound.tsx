@@ -45,7 +45,7 @@ export default function NotFound() {
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button
                 onClick={handleGoHome}
-                className="rounded-xl bg-[#123B66] px-6 py-2.5 text-white shadow-md transition-all duration-200 hover:bg-[#2878D0] hover:shadow-lg dark:bg-[#2878D0] dark:text-white dark:hover:bg-[#1E66B8]"
+                className="apple-press-btn rounded-xl bg-[#123B66] px-6 py-2.5 text-white shadow-md transition-all duration-200 hover:bg-[#2878D0] hover:shadow-lg dark:bg-[#2878D0] dark:text-white dark:hover:bg-[#1E66B8]"
               >
                 <Home className="w-4 h-4" />
                 {urdu ? "سرورق پر جائیں" : "Go Home"}

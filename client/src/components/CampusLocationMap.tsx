@@ -10,6 +10,7 @@ import {
 } from "@vis.gl/react-google-maps";
 import { motion, useReducedMotion } from "framer-motion";
 import { ExternalLink, MapPin, Navigation } from "lucide-react";
+import { useSpecularPointer } from "@/lib/appleMotion";
 import { useLanguage } from "./SiteShell";
 
 interface ResolvedCampusPlace {
@@ -210,6 +211,7 @@ export function CampusLocationMap({
   const urdu = language === "ur";
   const status = useApiLoadingStatus();
   const [resolvedPlace, setResolvedPlace] = useState<ResolvedCampusPlace | null>(null);
+  const { ref: mapCardRef, handlers: mapSpecular } = useSpecularPointer<HTMLDivElement>();
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY || "";
 
   useEffect(() => {
@@ -228,8 +230,12 @@ export function CampusLocationMap({
     : DIRECTIONS_URL;
 
   return (
-    <div className="map-container overflow-hidden rounded-2xl border border-[#2878D0]/24 dark:border-white/18 bg-white/88 dark:bg-[#0D2340]/85 backdrop-blur-xl shadow-[0_20px_52px_-14px_rgba(10,25,47,0.16)]">
-      <div className={`${heightClass} relative w-full`}>
+    <div
+      ref={mapCardRef}
+      {...mapSpecular}
+      className="map-container liquid-glass-strong liquid-specular-track relative overflow-hidden rounded-2xl border border-[#2878D0]/24 dark:border-white/18"
+    >
+      <div className={`${heightClass} relative z-10 w-full`}>
         {mapUnavailable ? (
           <iframe
             src={EMBED_MAP_URL}
@@ -257,7 +263,7 @@ export function CampusLocationMap({
       </div>
 
       <div
-        className="flex flex-col justify-between gap-4 border-t border-[#2878D0]/18 dark:border-white/12 bg-white/92 dark:bg-[#0A192F]/92 px-4 py-4 text-xs sm:flex-row sm:items-center sm:px-5"
+        className="relative z-10 flex flex-col justify-between gap-4 border-t border-[#2878D0]/18 dark:border-white/12 bg-white/92 dark:bg-[#0A192F]/92 px-4 py-4 text-xs sm:flex-row sm:items-center sm:px-5"
         dir={urdu ? "rtl" : "ltr"}
       >
         <div className="space-y-1 text-[#334E6E] dark:text-white/85">
@@ -278,7 +284,7 @@ export function CampusLocationMap({
             href={directionsHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-4 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2"
+            className="apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-4 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2"
           >
             <Navigation className="h-3.5 w-3.5" />
             <span>{urdu ? "سمت معلوم کریں (Get Directions)" : "Get Directions"}</span>
@@ -287,7 +293,7 @@ export function CampusLocationMap({
             href={GOOGLE_MAPS_SHARE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#2878D0]/30 dark:border-white/24 bg-white/88 dark:bg-[#123B66] px-3.5 py-2 font-sans text-xs font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2"
+            className="apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-[#2878D0]/30 dark:border-white/24 bg-white/88 dark:bg-[#123B66] px-3.5 py-2 font-sans text-xs font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2"
           >
             <span>{urdu ? "گوگل میپس" : "Google Maps"}</span>
             <ExternalLink className="h-3 w-3" />

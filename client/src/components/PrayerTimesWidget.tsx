@@ -1,6 +1,11 @@
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Clock, Moon, Sun, Sunrise, Sunset, BookOpen, ChevronDown, ChevronUp, MapPin } from "lucide-react";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { Clock, Moon, Sun, Sunrise, Sunset, BookOpen, ChevronDown, MapPin } from "lucide-react";
+import {
+  APPLE_SPRING_GENTLE,
+  APPLE_SPRING_TACTILE,
+  useSpecularPointer,
+} from "@/lib/appleMotion";
 import { useLanguage } from "./SiteShell";
 import { useInstitutionalDate } from "@/data/institutionalDateApi";
 
@@ -27,6 +32,8 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
   const urdu = language === "ur";
   const { status } = useInstitutionalDate();
   const [expanded, setExpanded] = useState(!compact);
+  const prefersReducedMotion = useReducedMotion();
+  const { ref: widgetRef, handlers: specularHandlers } = useSpecularPointer<HTMLDivElement>();
 
   // Dynamic Karachi prayer times from institutional API when available
   const prayerList = useMemo(() => {
@@ -44,13 +51,15 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
 
   return (
     <div
-      className="relative overflow-hidden rounded-2xl border border-white/24 bg-gradient-to-br from-[#123B66]/90 via-[#0A192F]/94 to-[#081B33]/96 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_20px_50px_rgba(2,12,28,0.46)] backdrop-blur-xl"
+      ref={widgetRef}
+      {...specularHandlers}
+      className="liquid-glass-dark liquid-specular-track relative overflow-hidden rounded-2xl border border-white/24 bg-gradient-to-br from-[#123B66]/90 via-[#0A192F]/94 to-[#081B33]/96 text-white"
       dir={urdu ? "rtl" : "ltr"}
     >
       {/* Decorative Blue Glass Header Bar */}
-      <div className="flex items-center justify-between border-b border-white/15 px-4 py-3 sm:px-5">
+      <div className="relative z-10 flex items-center justify-between border-b border-white/15 px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#2878D0]/25 text-[#DCEBFA]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#2878D0]/25 text-[#DCEBFA] border border-white/15">
             <Clock className="h-4 w-4" />
           </div>
           <div>
@@ -66,14 +75,22 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
         </div>
 
         {compact && (
-          <button
+          <motion.button
             type="button"
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.9 }}
+            transition={APPLE_SPRING_TACTILE}
             onClick={() => setExpanded(!expanded)}
-            className="rounded-lg p-1 text-white/65 hover:text-white"
+            className="apple-press-btn rounded-lg p-1.5 text-white/65 hover:bg-white/10 hover:text-white transition"
             aria-label="Toggle prayer details"
           >
-            {expanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-          </button>
+            <motion.span
+              animate={{ rotate: expanded ? 180 : 0 }}
+              transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_TACTILE}
+              className="inline-flex"
+            >
+              <ChevronDown className="h-4 w-4" />
+            </motion.span>
+          </motion.button>
         )}
       </div>
 
@@ -83,8 +100,8 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="overflow-hidden"
+            transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_GENTLE}
+            className="relative z-10 overflow-hidden"
           >
             {/* Prayer Grid */}
             <div className="grid grid-cols-3 sm:grid-cols-6 divide-x divide-white/12 border-b border-white/12 text-center rtl:divide-x-reverse">
@@ -94,8 +111,8 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
                 return (
                   <div
                     key={p.id}
-                    className={`p-2.5 sm:p-3 transition ${
-                      isMaghrib ? "bg-[#2878D0]/28 text-[#DCEBFA]" : "hover:bg-white/[0.06]"
+                    className={`p-2.5 sm:p-3 transition-colors duration-200 ${
+                      isMaghrib ? "bg-[#2878D0]/28 text-[#DCEBFA]" : "hover:bg-white/[0.08]"
                     }`}
                   >
                     <Icon className="mx-auto h-3.5 w-3.5 opacity-85" />

@@ -1,8 +1,15 @@
-import { useRef, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState, type MouseEvent as ReactMouseEvent } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { BookOpen, Heart, Landmark, Scale, ShieldCheck, Sparkles, ArrowUpRight } from "lucide-react";
 import { Link } from "wouter";
 import { FATAWA, type FatwaCategory } from "@/data/fatawa";
+import {
+  APPLE_EASE,
+  APPLE_SPRING_GENTLE,
+  APPLE_SPRING_TACTILE,
+  APPLE_VIEWPORT,
+  useSpecularPointer,
+} from "@/lib/appleMotion";
 import { useLanguage } from "./SiteShell";
 
 interface CategoryCardProps {
@@ -89,92 +96,120 @@ const CATEGORIES: CategoryCardProps[] = [
 function TiltCard({ category }: { category: CategoryCardProps }) {
   const { language } = useLanguage();
   const urdu = language === "ur";
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [rotateX, setRotateX] = useState(0);
-  const [rotateY, setRotateY] = useState(0);
-  const [isHovered, setIsHovered] = useState(false);
+  const prefersReducedMotion = useReducedMotion();
+  const { ref: cardRef, handlers: specularHandlers } = useSpecularPointer<HTMLDivElement>();
+  const [canTilt, setCanTilt] = useState(false);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
+  const rawRotateX = useMotionValue(0);
+  const rawRotateY = useMotionValue(0);
+  const rotateX = useSpring(rawRotateX, { stiffness: 280, damping: 24, mass: 0.7 });
+  const rotateY = useSpring(rawRotateY, { stiffness: 280, damping: 24, mass: 0.7 });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    setCanTilt(finePointer && !prefersReducedMotion);
+  }, [prefersReducedMotion]);
+
+  const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    specularHandlers.onMouseMove?.(e);
+    if (!canTilt || !cardRef.current) return;
     const rect = cardRef.current.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const centerX = rect.width / 2;
     const centerY = rect.height / 2;
 
-    const rX = ((y - centerY) / centerY) * -6;
-    const rY = ((x - centerX) / centerX) * 6;
-
-    setRotateX(rX);
-    setRotateY(rY);
+    rawRotateX.set(((y - centerY) / centerY) * -4.5);
+    rawRotateY.set(((x - centerX) / centerX) * 4.5);
   };
 
   const handleMouseLeave = () => {
-    setRotateX(0);
-    setRotateY(0);
-    setIsHovered(false);
+    specularHandlers.onMouseLeave?.();
+    rawRotateX.set(0);
+    rawRotateY.set(0);
   };
 
   const Icon = category.icon;
-  const href = category.categoryKey === "All"
-    ? "/fatawa"
-    : `/fatawa?category=${encodeURIComponent(category.categoryKey)}`;
+  const href =
+    category.categoryKey === "All"
+      ? "/fatawa"
+      : `/fatawa?category=${encodeURIComponent(category.categoryKey)}`;
 
   return (
     <motion.div
       variants={{
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: "easeOut" } },
+        hidden: { opacity: 0, y: prefersReducedMotion ? 0 : 18 },
+        visible: {
+          opacity: 1,
+          y: 0,
+          transition: { duration: prefersReducedMotion ? 0.01 : 0.44, ease: APPLE_EASE },
+        },
       }}
       ref={cardRef}
       onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={handleMouseLeave}
-      style={{
-        transformStyle: "preserve-3d",
-        transform: `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(${isHovered ? 1.015 : 1}, ${isHovered ? 1.015 : 1}, 1)`,
-        transition: isHovered ? "transform 0.1s ease-out" : "transform 0.35s ease-out",
-      }}
-      className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#2878D0]/20 dark:border-white/18 bg-white/82 dark:bg-[#0D2340]/80 p-6 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.82),0_16px_40px_-14px_rgba(10,25,47,0.1)] hover:border-[#2878D0]/55 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_24px_52px_-14px_rgba(18,59,102,0.18)]"
+      whileHover={canTilt ? { y: -4, scale: 1.01 } : undefined}
+      whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
+      transition={APPLE_SPRING_GENTLE}
+      style={
+        canTilt
+          ? {
+              transformPerspective: 1100,
+              rotateX,
+              rotateY,
+            }
+          : undefined
+      }
+      className="liquid-glass liquid-specular-track group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-[#2878D0]/20 dark:border-white/18 p-6"
     >
       <div
         className="pointer-events-none absolute -right-12 -top-12 h-32 w-32 rounded-full opacity-15 blur-2xl transition duration-500 group-hover:opacity-30"
         style={{ backgroundColor: category.accent }}
       />
 
-      <div>
+      <div className="relative z-10">
         <div className="flex items-center justify-between">
-          <div
-            className="flex h-12 w-12 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-105 dark:bg-[#2878D0]/20 dark:text-[#93C5FD]"
+          <motion.div
+            whileHover={prefersReducedMotion ? undefined : { scale: 1.08, y: -1 }}
+            transition={APPLE_SPRING_TACTILE}
+            className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/40 dark:border-white/15 shadow-sm dark:bg-[#2878D0]/20 dark:text-[#93C5FD]"
             style={{ backgroundColor: `${category.accent}15`, color: category.accent }}
           >
             <Icon className="h-6 w-6" />
-          </div>
-          <span className="font-mono text-xs font-semibold text-[#4A6282] dark:text-[#B9D5F2]">
+          </motion.div>
+          <span className="rounded-full border border-[#2878D0]/15 dark:border-white/15 bg-white/55 dark:bg-white/8 px-2.5 py-1 font-mono text-xs font-semibold text-[#4A6282] dark:text-[#B9D5F2]">
             {category.count.toLocaleString()} {urdu ? "فتاویٰ" : "Fatwas"}
           </span>
         </div>
 
-        <h3 className={`mt-5 text-xl font-bold transition-colors group-hover:text-[#2878D0] dark:group-hover:text-[#93C5FD] ${
-          urdu ? "font-urdu text-2xl leading-[1.6] text-[#172B45] dark:text-white" : "font-display text-xl text-[#172B45] dark:text-white"
-        }`}>
+        <h3
+          className={`mt-5 text-xl font-bold transition-colors group-hover:text-[#2878D0] dark:group-hover:text-[#93C5FD] ${
+            urdu
+              ? "font-urdu text-2xl leading-[1.6] text-[#172B45] dark:text-white"
+              : "font-display text-xl text-[#172B45] dark:text-white"
+          }`}
+        >
           {urdu ? category.titleUr : category.titleEn}
         </h3>
 
-        <p className={`mt-2 text-sm leading-relaxed text-[#4A6282] dark:text-white/75 ${
-          urdu ? "font-urdu text-base leading-8" : "font-sans"
-        }`}>
+        <p
+          className={`mt-2 text-sm leading-relaxed text-[#4A6282] dark:text-white/75 ${
+            urdu ? "font-urdu text-base leading-8" : "font-sans"
+          }`}
+        >
           {urdu ? category.descUr : category.descEn}
         </p>
       </div>
 
-      <div className="mt-6 pt-4 border-t border-[#2878D0]/15 dark:border-white/12 flex items-center justify-between">
+      <div className="relative z-10 mt-6 pt-4 border-t border-[#2878D0]/15 dark:border-white/12 flex items-center justify-between">
         <Link
           href={href}
-          className="inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#123B66] dark:text-[#93C5FD] transition group-hover:text-[#2878D0] dark:group-hover:text-white"
+          className="apple-press-btn inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#123B66] dark:text-[#93C5FD] transition group-hover:text-[#2878D0] dark:group-hover:text-white"
         >
           <span>{urdu ? "فتاویٰ ملاحظہ کریں" : "Explore rulings"}</span>
-          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </div>
     </motion.div>
@@ -184,9 +219,13 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
 export function CategoryTiltGrid() {
   const { language } = useLanguage();
   const urdu = language === "ur";
+  const prefersReducedMotion = useReducedMotion();
 
   return (
-    <section className="relative overflow-hidden bg-[#F4F8FC] dark:bg-[#081B33] px-5 py-20 sm:px-8 lg:py-28" id="categories">
+    <section
+      className="relative overflow-hidden bg-[#F4F8FC] dark:bg-[#081B33] px-5 py-20 sm:px-8 lg:py-28"
+      id="categories"
+    >
       <div className="mx-auto max-w-[1360px]">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
@@ -194,15 +233,17 @@ export function CategoryTiltGrid() {
               <span className="h-px w-8 bg-[#2878D0]" />
               <span>{urdu ? "فقہی ابواب و موضوعات" : "Core Jurisprudence"}</span>
             </div>
-            <h2 className={`mt-3 font-display text-3xl sm:text-4xl lg:text-5xl text-[#123B66] dark:text-white ${
-              urdu ? "font-urdu text-4xl sm:text-5xl leading-tight" : ""
-            }`}>
+            <h2
+              className={`mt-3 font-display text-3xl sm:text-4xl lg:text-5xl text-[#123B66] dark:text-white ${
+                urdu ? "font-urdu text-4xl sm:text-5xl leading-tight" : ""
+              }`}
+            >
               {urdu ? "جامع فقہی ابواب کی فہرست" : "Browse by Islamic Subject"}
             </h2>
           </div>
           <Link
             href="/fatawa"
-            className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.15em] text-[#123B66] dark:text-[#93C5FD] hover:text-[#2878D0] dark:hover:text-white"
+            className="apple-press-btn inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.15em] text-[#123B66] dark:text-[#93C5FD] hover:text-[#2878D0] dark:hover:text-white"
           >
             {urdu ? "تمام ابواب و فتاویٰ دیکھیں" : "View all indexed topics"}
             <ArrowUpRight className="h-4 w-4" />
@@ -210,12 +251,12 @@ export function CategoryTiltGrid() {
         </div>
 
         <motion.div
-          initial="hidden"
+          initial={prefersReducedMotion ? "visible" : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, margin: "-80px" }}
+          viewport={APPLE_VIEWPORT}
           variants={{
             hidden: {},
-            visible: { transition: { staggerChildren: 0.08 } },
+            visible: { transition: { staggerChildren: prefersReducedMotion ? 0 : 0.06 } },
           }}
           className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >

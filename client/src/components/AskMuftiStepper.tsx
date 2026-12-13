@@ -1,8 +1,9 @@
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
+  Check,
   CheckCircle2,
   Copy,
   Lock,
@@ -16,6 +17,12 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  APPLE_EASE,
+  APPLE_SPRING_GENTLE,
+  APPLE_SPRING_TACTILE,
+  useSpecularPointer,
+} from "@/lib/appleMotion";
 import { useLanguage } from "./SiteShell";
 
 const OFFICIAL_EMAIL = "ask.darulifa.irshadussaaileen@gmail.com";
@@ -43,6 +50,9 @@ const STATUS_LABELS: Record<string, { ur: string; en: string }> = {
 export function AskMuftiStepper() {
   const { language } = useLanguage();
   const urdu = language === "ur";
+  const prefersReducedMotion = useReducedMotion();
+  const { ref: cardRef, handlers: cardSpecular } = useSpecularPointer<HTMLDivElement>();
+  const { ref: followRef, handlers: followSpecular } = useSpecularPointer<HTMLDivElement>();
 
   const [activeTab, setActiveTab] = useState<"submit" | "followup">("submit");
   const [step, setStep] = useState(1);
@@ -61,6 +71,7 @@ export function AskMuftiStepper() {
 
   const [submittingQueue, setSubmittingQueue] = useState(false);
   const [receipt, setReceipt] = useState<{ referenceCode: string; status: string; submittedAt: string } | null>(null);
+  const [copiedReceiptCode, setCopiedReceiptCode] = useState(false);
 
   const [lookupCode, setLookupCode] = useState("");
   const [lookupLoading, setLookupLoading] = useState(false);
@@ -192,6 +203,8 @@ export function AskMuftiStepper() {
     if (!navigator.clipboard?.writeText) return;
     try {
       await navigator.clipboard.writeText(code);
+      setCopiedReceiptCode(true);
+      window.setTimeout(() => setCopiedReceiptCode(false), 1800);
       toast.success(urdu ? "حوالہ نمبر کاپی ہو گیا" : "Reference code copied");
     } catch {
       // Ignore clipboard failure
@@ -246,6 +259,7 @@ export function AskMuftiStepper() {
     setAttachmentNames([]);
     setDraftPrepared(null);
     setReceipt(null);
+    setCopiedReceiptCode(false);
   };
 
   return (
@@ -269,36 +283,48 @@ export function AskMuftiStepper() {
           </p>
         </div>
 
+        {/* Gliding iOS Segmented Mode Switcher */}
         <div className="mt-10 flex justify-center">
-          <div className="inline-flex rounded-xl border border-[#2878D0]/22 dark:border-white/18 bg-white/84 dark:bg-[#0D2340]/80 p-1 text-xs backdrop-blur-xl shadow-sm">
-            <button
-              type="button"
-              onClick={() => setActiveTab("submit")}
-              className={`rounded-lg px-5 py-2.5 font-semibold transition ${
-                activeTab === "submit"
-                  ? "bg-[#123B66] text-white shadow-sm dark:bg-[#2878D0] dark:text-white"
-                  : "text-[#4A6282] dark:text-white/75 hover:text-[#123B66] dark:hover:text-white"
-              }`}
-            >
-              {urdu ? "نیا سوال تیار کریں" : "Compose Question"}
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("followup")}
-              className={`rounded-lg px-5 py-2.5 font-semibold transition ${
-                activeTab === "followup"
-                  ? "bg-[#123B66] text-white shadow-sm dark:bg-[#2878D0] dark:text-white"
-                  : "text-[#4A6282] dark:text-white/75 hover:text-[#123B66] dark:hover:text-white"
-              }`}
-            >
-              {urdu ? "حوالہ نمبر / سوال کی پیروی" : "Track & Follow Up"}
-            </button>
+          <div className="liquid-glass relative inline-flex rounded-xl border border-[#2878D0]/22 dark:border-white/18 p-1 text-xs">
+            {(
+              [
+                { id: "submit", ur: "نیا سوال تیار کریں", en: "Compose Question" },
+                { id: "followup", ur: "حوالہ نمبر / سوال کی پیروی", en: "Track & Follow Up" },
+              ] as const
+            ).map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`apple-press-btn relative rounded-lg px-5 py-2.5 font-semibold transition-colors ${
+                    isActive
+                      ? "text-white"
+                      : "text-[#4A6282] dark:text-white/75 hover:text-[#123B66] dark:hover:text-white"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="stepper-mode-pill"
+                      transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_TACTILE}
+                      className="absolute inset-0 rounded-lg bg-[#123B66] dark:bg-[#2878D0] shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{urdu ? tab.ur : tab.en}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
         {activeTab === "submit" && (
-          <div className="mt-8 overflow-hidden rounded-2xl border border-[#2878D0]/22 dark:border-white/18 bg-white/88 dark:bg-[#0D2340]/84 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_22px_54px_-14px_rgba(10,25,47,0.12)]">
-            <div className="border-b border-[#2878D0]/15 dark:border-white/12 bg-[#EDF4FB]/80 dark:bg-white/[0.04] p-4 sm:p-6">
+          <div
+            ref={cardRef}
+            {...cardSpecular}
+            className="liquid-glass-strong liquid-specular-track relative mt-8 overflow-hidden rounded-2xl border border-[#2878D0]/22 dark:border-white/18"
+          >
+            <div className="relative z-10 border-b border-[#2878D0]/15 dark:border-white/12 bg-[#EDF4FB]/80 dark:bg-white/[0.04] p-4 sm:p-6">
               <div className="flex items-center justify-between text-xs font-semibold text-[#4A6282] dark:text-white/75 mb-3">
                 <span>
                   {urdu ? `مرحلہ ${step} از ${totalSteps}` : `Step ${step} of ${totalSteps}`}
@@ -312,21 +338,22 @@ export function AskMuftiStepper() {
               </div>
               <div className="h-2 w-full overflow-hidden rounded-full bg-[#DCEBFA] dark:bg-white/12">
                 <motion.div
-                  className="h-full bg-[#2878D0] dark:bg-[#60A5FA]"
+                  className="h-full rounded-full bg-[#2878D0] dark:bg-[#60A5FA]"
                   animate={{ width: `${(step / totalSteps) * 100}%` }}
-                  transition={{ duration: 0.3 }}
+                  transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_GENTLE}
                 />
               </div>
             </div>
 
-            <form onSubmit={handleOpenEmailDraft} className="p-6 sm:p-8 text-[#172B45] dark:text-white" dir={urdu ? "rtl" : "ltr"}>
+            <form onSubmit={handleOpenEmailDraft} className="relative z-10 p-6 sm:p-8 text-[#172B45] dark:text-white" dir={urdu ? "rtl" : "ltr"}>
               <AnimatePresence mode="wait">
                 {step === 1 && (
                   <motion.div
                     key="step1"
-                    initial={{ opacity: 0, x: urdu ? -18 : 18 }}
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: urdu ? -14 : 14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: urdu ? 18 : -18 }}
+                    exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: urdu ? 14 : -14 }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.24, ease: APPLE_EASE }}
                     className="space-y-6"
                   >
                     <div>
@@ -364,9 +391,10 @@ export function AskMuftiStepper() {
                 {step === 2 && (
                   <motion.div
                     key="step2"
-                    initial={{ opacity: 0, x: urdu ? -18 : 18 }}
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: urdu ? -14 : 14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: urdu ? 18 : -18 }}
+                    exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: urdu ? 14 : -14 }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.24, ease: APPLE_EASE }}
                     className="space-y-6"
                   >
                     <div className="flex items-center justify-between rounded-xl border border-[#2878D0]/24 bg-[#EDF4FB] dark:bg-white/[0.06] p-4">
@@ -450,9 +478,10 @@ export function AskMuftiStepper() {
                 {step === 3 && (
                   <motion.div
                     key="step3"
-                    initial={{ opacity: 0, x: urdu ? -18 : 18 }}
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: urdu ? -14 : 14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: urdu ? 18 : -18 }}
+                    exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: urdu ? 14 : -14 }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.24, ease: APPLE_EASE }}
                     className="space-y-6"
                   >
                     <div>
@@ -484,7 +513,7 @@ export function AskMuftiStepper() {
                               : "Note supporting files below so they appear on your summary, then attach them directly inside your email or WhatsApp chat."}
                           </p>
                         </div>
-                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white dark:bg-[#081B33] px-3 py-1.5 font-sans text-[11px] font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0]">
+                        <label className="apple-press-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white dark:bg-[#081B33] px-3 py-1.5 font-sans text-[11px] font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0]">
                           <Paperclip className="h-3.5 w-3.5" />
                           <span>{urdu ? "فائل نوٹ کریں" : "Note Files"}</span>
                           <input
@@ -527,25 +556,26 @@ export function AskMuftiStepper() {
                 {step === 4 && (
                   <motion.div
                     key="step4"
-                    initial={{ opacity: 0, x: urdu ? -18 : 18 }}
+                    initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: urdu ? -14 : 14 }}
                     animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: urdu ? 18 : -18 }}
+                    exit={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, x: urdu ? 14 : -14 }}
+                    transition={{ duration: prefersReducedMotion ? 0.01 : 0.24, ease: APPLE_EASE }}
                     className="space-y-5"
                   >
                     {receipt && (
                       <motion.div
-                        initial={{ opacity: 0, scale: 0.97 }}
+                        initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.22 }}
+                        transition={APPLE_SPRING_GENTLE}
                         className="rounded-xl border border-[#2878D0]/35 bg-[#DCEBFA]/70 dark:bg-[#2878D0]/20 p-4 text-xs leading-relaxed text-[#123B66] dark:text-[#DCEBFA]"
                         role="status"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div className="flex items-center gap-2">
                             <motion.span
-                              initial={{ scale: 0.6 }}
+                              initial={prefersReducedMotion ? false : { scale: 0.6 }}
                               animate={{ scale: 1 }}
-                              transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                              transition={APPLE_SPRING_TACTILE}
                               className="inline-flex"
                             >
                               <CheckCircle2 className="h-4 w-4 shrink-0" />
@@ -554,14 +584,20 @@ export function AskMuftiStepper() {
                               {urdu ? "سوال ڈیسک میں محفوظ ہو گیا" : "Inquiry Registered in Queue"}
                             </span>
                           </div>
-                          <button
+                          <motion.button
                             type="button"
+                            whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                            transition={APPLE_SPRING_TACTILE}
                             onClick={() => handleCopyCode(receipt.referenceCode)}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white/90 dark:bg-[#081B33] px-2.5 py-1 font-mono font-bold text-[#172B45] dark:text-white"
+                            className="apple-press-btn inline-flex items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white/90 dark:bg-[#081B33] px-2.5 py-1 font-mono font-bold text-[#172B45] dark:text-white"
                           >
                             <span>{receipt.referenceCode}</span>
-                            <Copy className="h-3 w-3" />
-                          </button>
+                            {copiedReceiptCode ? (
+                              <Check className="h-3 w-3 text-[#2878D0]" />
+                            ) : (
+                              <Copy className="h-3 w-3" />
+                            )}
+                          </motion.button>
                         </div>
                         <p className="mt-1.5">
                           {urdu
@@ -626,40 +662,52 @@ export function AskMuftiStepper() {
 
               <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[#2878D0]/15 dark:border-white/12 pt-5">
                 {step > 1 ? (
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                    transition={APPLE_SPRING_TACTILE}
                     onClick={handleBack}
-                    className="inline-flex items-center gap-2 rounded-xl border border-[#2878D0]/28 dark:border-white/20 bg-white dark:bg-white/10 px-4 py-2.5 text-xs font-semibold hover:bg-[#DCEBFA]/45 dark:hover:bg-white/15"
+                    className="apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#2878D0]/28 dark:border-white/20 bg-white dark:bg-white/10 px-4 py-2.5 text-xs font-semibold hover:bg-[#DCEBFA]/45 dark:hover:bg-white/15"
                   >
                     <ArrowLeft className="h-4 w-4" />
                     <span>{urdu ? "واپس" : "Back"}</span>
-                  </button>
-                ) : <span />}
+                  </motion.button>
+                ) : (
+                  <span />
+                )}
 
                 {step < totalSteps ? (
-                  <button
+                  <motion.button
                     type="button"
+                    whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                    transition={APPLE_SPRING_TACTILE}
                     onClick={handleNext}
-                    className="inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2878D0]"
+                    className="apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2878D0]"
                   >
                     <span>{urdu ? "اگلا مرحلہ" : "Continue"}</span>
                     <ArrowRight className="h-4 w-4" />
-                  </button>
+                  </motion.button>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                      transition={APPLE_SPRING_TACTILE}
                       onClick={resetForm}
-                      className="rounded-xl border border-[#2878D0]/28 dark:border-white/20 px-3.5 py-2.5 text-xs font-semibold text-[#4A6282] dark:text-white/80 hover:bg-[#DCEBFA]/45 dark:hover:bg-white/10"
+                      className="apple-press-btn rounded-xl border border-[#2878D0]/28 dark:border-white/20 px-3.5 py-2.5 text-xs font-semibold text-[#4A6282] dark:text-white/80 hover:bg-[#DCEBFA]/45 dark:hover:bg-white/10"
                     >
                       {urdu ? "نیا سوال لکھیں" : "Reset"}
-                    </button>
+                    </motion.button>
                     {!receipt && (
-                      <button
+                      <motion.button
                         type="button"
                         disabled={submittingQueue}
+                        whileHover={!submittingQueue && !prefersReducedMotion ? { y: -1 } : undefined}
+                        whileTap={!submittingQueue && !prefersReducedMotion ? { scale: 0.968 } : undefined}
+                        transition={APPLE_SPRING_TACTILE}
                         onClick={handleRegisterInquiry}
-                        className="inline-flex items-center gap-2 rounded-xl border border-[#123B66] bg-[#123B66] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#0A192F] disabled:opacity-60"
+                        className="apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#123B66] bg-[#123B66] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#0A192F] disabled:opacity-60"
                       >
                         <CheckCircle2 className="h-4 w-4" />
                         <span>
@@ -667,25 +715,31 @@ export function AskMuftiStepper() {
                             ? (urdu ? "محفوظ ہو رہا ہے..." : "Registering...")
                             : (urdu ? "حوالہ نمبر حاصل کریں" : "Register & Get Code")}
                         </span>
-                      </button>
+                      </motion.button>
                     )}
-                    <a
+                    <motion.a
                       href={whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
                       onClick={handleOpenWhatsAppDraft}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#1B528C] bg-[#1B528C] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#123B66]"
+                      whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                      transition={APPLE_SPRING_TACTILE}
+                      className="apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#1B528C] bg-[#1B528C] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#123B66]"
                     >
                       <MessageCircle className="h-4 w-4" />
                       <span>{urdu ? "واٹس ایپ پر بھیجیں" : "Send via WhatsApp"}</span>
-                    </a>
-                    <button
+                    </motion.a>
+                    <motion.button
                       type="submit"
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#2878D0] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-[#1E66B8]"
+                      whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                      transition={APPLE_SPRING_TACTILE}
+                      className="apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#2878D0] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-[#1E66B8]"
                     >
                       <Send className="h-4 w-4" />
                       <span>{urdu ? "ای میل مسودہ کھولیں" : "Open Email Draft"}</span>
-                    </button>
+                    </motion.button>
                   </div>
                 )}
               </div>
@@ -694,17 +748,22 @@ export function AskMuftiStepper() {
         )}
 
         {activeTab === "followup" && (
-          <div className="mt-8 rounded-2xl border border-[#2878D0]/22 dark:border-white/18 bg-white/88 dark:bg-[#0D2340]/84 p-6 sm:p-10 backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_22px_54px_-14px_rgba(10,25,47,0.12)] text-[#172B45] dark:text-white" dir={urdu ? "rtl" : "ltr"}>
-            <h3 className={`text-2xl font-bold text-[#123B66] dark:text-white ${urdu ? "font-urdu" : "font-display"}`}>
+          <div
+            ref={followRef}
+            {...followSpecular}
+            className="liquid-glass-strong liquid-specular-track relative mt-8 rounded-2xl border border-[#2878D0]/22 dark:border-white/18 p-6 sm:p-10 text-[#172B45] dark:text-white"
+            dir={urdu ? "rtl" : "ltr"}
+          >
+            <h3 className={`relative z-10 text-2xl font-bold text-[#123B66] dark:text-white ${urdu ? "font-urdu" : "font-display"}`}>
               {urdu ? "اپنے سوال کی تازہ صورتحال معلوم کریں" : "Track Reference Code or Follow Up"}
             </h3>
-            <p className="mt-2 text-sm leading-relaxed text-[#4A6282] dark:text-white/75">
+            <p className="relative z-10 mt-2 text-sm leading-relaxed text-[#4A6282] dark:text-white/75">
               {urdu
                 ? `اگر آپ کو دارالافتاء کا حوالہ نمبر (مثلاً DI-${new Date().getFullYear()}-...) موصول ہوا ہے تو نیچے اسٹیٹس دیکھیں، یا ای میل اور واٹس ایپ پر رابطہ فرمائیں۔`
                 : `Enter your inquiry reference code (e.g., DI-${new Date().getFullYear()}-...) below to check status, or contact our desk directly.`}
             </p>
 
-            <form onSubmit={handleTrackSubmit} className="mt-5 flex flex-col gap-3 sm:flex-row">
+            <form onSubmit={handleTrackSubmit} className="relative z-10 mt-5 flex flex-col gap-3 sm:flex-row">
               <div className="flex flex-1 items-center gap-2 rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-3.5 py-2.5">
                 <Search className="h-4 w-4 text-[#2878D0] dark:text-[#93C5FD]" />
                 <input
@@ -716,23 +775,25 @@ export function AskMuftiStepper() {
                   className="w-full bg-transparent font-mono text-sm uppercase outline-none"
                 />
               </div>
-              <button
+              <motion.button
                 type="submit"
                 disabled={lookupLoading}
-                className="rounded-xl bg-[#123B66] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#2878D0] disabled:opacity-60"
+                whileTap={!lookupLoading && !prefersReducedMotion ? { scale: 0.968 } : undefined}
+                transition={APPLE_SPRING_TACTILE}
+                className="apple-press-btn rounded-xl bg-[#123B66] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#2878D0] disabled:opacity-60"
               >
                 {lookupLoading ? (urdu ? "تلاش..." : "Checking...") : (urdu ? "اسٹیٹس دیکھیں" : "Check Status")}
-              </button>
+              </motion.button>
             </form>
 
             {lookupError && (
-              <p className="mt-3 font-sans text-xs font-medium text-[#B45309] dark:text-[#FBBF24]" role="status">
+              <p className="relative z-10 mt-3 font-sans text-xs font-medium text-[#B45309] dark:text-[#FBBF24]" role="status">
                 {lookupError}
               </p>
             )}
 
             {lookupResult && (
-              <div className="mt-4 rounded-xl border border-[#2878D0]/30 bg-[#EDF4FB] dark:bg-white/[0.06] p-4 text-xs" role="status">
+              <div className="relative z-10 mt-4 rounded-xl border border-[#2878D0]/30 bg-[#EDF4FB] dark:bg-white/[0.06] p-4 text-xs" role="status">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono font-bold text-[#123B66] dark:text-[#DCEBFA]">
                     {lookupResult.referenceCode}
@@ -745,10 +806,10 @@ export function AskMuftiStepper() {
               </div>
             )}
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            <div className="relative z-10 mt-6 grid gap-4 sm:grid-cols-3">
               <a
                 href={`mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent("Follow-up on Fatwa Inquiry")}`}
-                className="flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
+                className="apple-press-btn flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
               >
                 <Mail className="h-5 w-5 text-[#2878D0] dark:text-[#93C5FD]" />
                 <span className="text-xs font-bold uppercase tracking-wider">{urdu ? "سرکاری ای میل" : "Official Email"}</span>
@@ -759,7 +820,7 @@ export function AskMuftiStepper() {
                 href={`https://wa.me/${WHATSAPP_NUMBER}`}
                 target="_blank"
                 rel="noreferrer"
-                className="flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
+                className="apple-press-btn flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
               >
                 <MessageCircle className="h-5 w-5 text-[#2878D0] dark:text-[#93C5FD]" />
                 <span className="text-xs font-bold uppercase tracking-wider">WhatsApp</span>
@@ -768,7 +829,7 @@ export function AskMuftiStepper() {
 
               <a
                 href={`tel:+${WHATSAPP_NUMBER}`}
-                className="flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
+                className="apple-press-btn flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
               >
                 <Phone className="h-5 w-5 text-[#2878D0] dark:text-[#93C5FD]" />
                 <span className="text-xs font-bold uppercase tracking-wider">{urdu ? "فون رابطہ" : "Telephone"}</span>

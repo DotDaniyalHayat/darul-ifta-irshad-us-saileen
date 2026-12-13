@@ -33,7 +33,7 @@ export default function Scholars() {
             {loading && !scholars.length && <div className="scholar-loading-grid mt-10" aria-live="polite" aria-label={urdu ? "علماء کے پروفائل لوڈ ہو رہے ہیں" : "Loading scholar profiles"}>{Array.from({ length: 3 }, (_, index) => <div key={index} className="scholar-skeleton"><span /><span /><span /><span /></div>)}</div>}
             {!!scholars.length && <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {scholars.map((scholar, index) => (
-                <article key={scholar.slug} className="liquid-card-interactive group flex min-h-[315px] flex-col rounded-2xl border border-[#2878D0]/24 bg-white/85 p-6 backdrop-blur-xl shadow-[0_14px_34px_rgba(10,25,47,0.06)] dark:border-white/15 dark:bg-[#0D2340]/85 sm:p-7">
+                <article key={scholar.slug} className="liquid-glass liquid-card-interactive group flex min-h-[315px] flex-col rounded-2xl border border-[#2878D0]/24 p-6 dark:border-white/15 sm:p-7">
                   <div className="flex items-start justify-between gap-5">
                     <span className="font-display text-5xl leading-none text-[#123B66]/18 dark:text-white/20">0{index + 1}</span>
                     <BadgeCheck className="h-6 w-6 shrink-0 text-[#2878D0] dark:text-[#93C5FD]" aria-hidden="true" />
@@ -41,7 +41,7 @@ export default function Scholars() {
                   <p className="mt-8 font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-[#2878D0] dark:text-[#93C5FD]">{scholar.designation[language]}</p>
                   <h2 className={urdu ? "mt-3 font-urdu text-3xl leading-[1.55] text-[#172B45] dark:text-white" : "mt-3 font-display text-3xl leading-tight text-[#172B45] dark:text-white"}>{scholar.name[language]}</h2>
                   <p className={urdu ? "mt-4 font-urdu text-lg leading-9 text-[#4A6282] dark:text-[#DCEBFA]" : "mt-4 font-sans text-sm leading-7 text-[#4A6282] dark:text-[#DCEBFA]"}>{scholar.shortIntroduction[language]}</p>
-                  <Link href={`/scholars/${scholar.slug}`} className="mt-auto inline-flex items-center gap-2 pt-7 font-sans text-xs font-bold uppercase tracking-[0.13em] text-[#123B66] transition hover:text-[#2878D0] dark:text-[#DCEBFA] dark:hover:text-[#93C5FD]">
+                  <Link href={`/scholars/${scholar.slug}`} className="apple-press-btn mt-auto inline-flex items-center gap-2 pt-7 font-sans text-xs font-bold uppercase tracking-[0.13em] text-[#123B66] transition hover:text-[#2878D0] dark:text-[#DCEBFA] dark:hover:text-[#93C5FD]">
                     {urdu ? "پروفائل دیکھیں" : "View profile"}<ArrowUpRight className="h-4 w-4" />
                   </Link>
                 </article>

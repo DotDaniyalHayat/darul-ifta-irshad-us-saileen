@@ -3,14 +3,15 @@
  * Blends authentic Islamic geometry, Deep Ocean Blue & Midnight Navy with
  * Apple-inspired Liquid Glass translucency, smooth motion, and bilingual scholarly authority.
  */
-import { lazy, Suspense, useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowRight,
   ArrowUpRight,
   BookOpenCheck,
   CalendarDays,
+  Check,
   Copy,
   GraduationCap,
   Mail,
@@ -25,6 +26,12 @@ import {
 import { Link, useLocation } from "wouter";
 import { toast } from "sonner";
 import SiteShell, { SectionHeading, useLanguage } from "@/components/SiteShell";
+import {
+  APPLE_EASE,
+  APPLE_SPRING_TACTILE,
+  AppleScrollReveal,
+  useSpecularPointer,
+} from "@/lib/appleMotion";
 import { FATAWA } from "@/data/fatawa";
 import { useInstitutionalDate } from "@/data/institutionalDateApi";
 import { usePublishedScholars } from "@/data/scholarsApi";
@@ -84,8 +91,10 @@ function IslamicDate() {
         .join(":")
     : undefined;
 
+  const { ref: dateRef, handlers: dateSpecular } = useSpecularPointer<HTMLDivElement>();
+
   return (
-    <div className="date-card" aria-live="polite">
+    <div ref={dateRef} {...dateSpecular} className="date-card liquid-specular-track" aria-live="polite">
       <div className="date-icon">
         <CalendarDays className="h-5 w-5" />
       </div>
@@ -185,46 +194,45 @@ function LatestDailyPosts() {
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-3">
-          {posts.map((post) => (
-            <article
-              key={post.id}
-              className="liquid-card-interactive flex min-h-[280px] flex-col justify-between rounded-2xl border border-[#2878D0]/22 dark:border-white/15 bg-white/85 dark:bg-[#0D2340]/85 backdrop-blur-xl p-6 shadow-[0_14px_34px_rgba(10,25,47,0.08)]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider text-[#2878D0] dark:text-[#93C5FD]">
-                  <span>
-                    {post.category
-                      ? urdu
-                        ? post.category.nameUr || post.category.nameAr || post.category.nameEn
-                        : post.category.nameEn
-                      : urdu
-                      ? "عمومی"
-                      : "General"}
-                  </span>
-                  <span className="font-mono text-xs text-[#4A6282] dark:text-white/60">{date(post.publishedAt)}</span>
+          {posts.map((post, idx) => (
+            <AppleScrollReveal key={post.id} delay={idx * 0.05} y={14}>
+              <article className="liquid-glass liquid-card-interactive liquid-specular-track flex h-full min-h-[280px] flex-col justify-between rounded-2xl border border-[#2878D0]/22 dark:border-white/15 p-6">
+                <div>
+                  <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider text-[#2878D0] dark:text-[#93C5FD]">
+                    <span>
+                      {post.category
+                        ? urdu
+                          ? post.category.nameUr || post.category.nameAr || post.category.nameEn
+                          : post.category.nameEn
+                        : urdu
+                        ? "عمومی"
+                        : "General"}
+                    </span>
+                    <span className="font-mono text-xs text-[#4A6282] dark:text-white/60">{date(post.publishedAt)}</span>
+                  </div>
+
+                  <h3 className={`mt-4 text-2xl font-bold text-[#172B45] dark:text-white ${
+                    urdu ? "font-urdu leading-snug" : "font-display"
+                  }`}>
+                    {local(post, "title")}
+                  </h3>
+
+                  <p className={`mt-3 line-clamp-3 text-sm leading-relaxed text-[#4A6282] dark:text-white/75 ${
+                    urdu ? "font-urdu text-base leading-8" : "font-sans"
+                  }`}>
+                    {local(post, "excerpt")}
+                  </p>
                 </div>
 
-                <h3 className={`mt-4 text-2xl font-bold text-[#172B45] dark:text-white ${
-                  urdu ? "font-urdu leading-snug" : "font-display"
-                }`}>
-                  {local(post, "title")}
-                </h3>
-
-                <p className={`mt-3 line-clamp-3 text-sm leading-relaxed text-[#4A6282] dark:text-white/75 ${
-                  urdu ? "font-urdu text-base leading-8" : "font-sans"
-                }`}>
-                  {local(post, "excerpt")}
-                </p>
-              </div>
-
-              <Link
-                href={`/daily-posts/${post.slug}`}
-                className="mt-6 inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-wider text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0]"
-              >
-                <span>{urdu ? "مکمل مطالعہ فرمائیں" : "Read Full Post"}</span>
-                <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </article>
+                <Link
+                  href={`/daily-posts/${post.slug}`}
+                  className="apple-press-btn mt-6 inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-wider text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0]"
+                >
+                  <span>{urdu ? "مکمل مطالعہ فرمائیں" : "Read Full Post"}</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </article>
+            </AppleScrollReveal>
           ))}
         </div>
       </div>
@@ -237,10 +245,23 @@ export default function Home() {
   const urdu = language === "ur";
   const [, setLocation] = useLocation();
   const { scholars } = usePublishedScholars();
+  const prefersReducedMotion = useReducedMotion();
+  const heroSectionRef = useRef<HTMLElement>(null);
+  const { ref: heroSearchRef, handlers: heroSearchSpecular } = useSpecularPointer<HTMLDivElement>();
+  const { ref: archiveBoxRef, handlers: archiveBoxSpecular } = useSpecularPointer<HTMLDivElement>();
+  const { ref: donateBoxRef, handlers: donateBoxSpecular } = useSpecularPointer<HTMLDivElement>();
+
+  const { scrollYProgress: heroScrollProgress } = useScroll({
+    target: heroSectionRef,
+    offset: ["start start", "end start"],
+  });
+  const heroBgY = useTransform(heroScrollProgress, [0, 1], [0, 72]);
+  const heroWatermarkY = useTransform(heroScrollProgress, [0, 1], [0, 44]);
 
   const [heroSearch, setHeroSearch] = useState("");
   const [archiveSearch, setArchiveSearch] = useState("");
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -316,13 +337,19 @@ export default function Home() {
     },
   ];
 
-  const copyValue = async (value: string, label: string) => {
+  const copyValue = async (value: string, label: string, keyId?: string) => {
     if (!navigator.clipboard?.writeText) {
       toast.error(urdu ? `${label} نقل نہیں ہو سکا` : `Unable to copy ${label}`);
       return;
     }
     try {
       await navigator.clipboard.writeText(value);
+      if (keyId) {
+        setCopiedKey(keyId);
+        window.setTimeout(() => {
+          setCopiedKey((prev) => (prev === keyId ? null : prev));
+        }, 1800);
+      }
       toast.success(urdu ? `${label} نقل کر لیا گیا ہے` : `${label} copied`);
     } catch {
       toast.error(urdu ? `${label} نقل نہیں ہو سکا` : `Unable to copy ${label}`);
@@ -347,11 +374,12 @@ export default function Home() {
         {/* ================================================================= */}
         {/* HERO SECTION: Deep Ocean Blue Sanctuary + Liquid Glass Search     */}
         {/* ================================================================= */}
-        <section className="relative isolate min-h-[750px] overflow-hidden bg-[#081B33]" id="home">
-          <img
+        <section ref={heroSectionRef} className="relative isolate min-h-[750px] overflow-hidden bg-[#081B33]" id="home">
+          <motion.img
+            style={prefersReducedMotion ? undefined : { y: heroBgY }}
             src={heroImg}
             alt="A quiet Islamic courtyard architectural scene"
-            className="absolute inset-0 h-full w-full object-cover object-[68%_center] opacity-35 mix-blend-luminosity"
+            className="absolute inset-0 h-[112%] w-full object-cover object-[68%_center] opacity-35 mix-blend-luminosity will-change-transform"
           />
           <div className="absolute inset-0 hero-overlay" />
           <div
@@ -366,15 +394,18 @@ export default function Home() {
               <GeometricStarScene />
             </Suspense>
           </div>
-          <div className="hero-watermark">
+          <motion.div
+            style={prefersReducedMotion ? undefined : { y: heroWatermarkY }}
+            className="hero-watermark will-change-transform"
+          >
             <img src={logoImg} alt="" />
-          </div>
+          </motion.div>
 
           <div className="relative mx-auto grid min-h-[750px] max-w-[1360px] items-center px-5 pb-24 pt-20 sm:px-8 lg:grid-cols-[1.1fr_.9fr]">
             <motion.div
-              initial={{ opacity: 0, y: 26 }}
+              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.65, ease: "easeOut" }}
+              transition={{ duration: prefersReducedMotion ? 0.01 : 0.58, ease: APPLE_EASE }}
               className="hero-copy max-w-3xl"
             >
               <div className="hero-kicker">
@@ -402,36 +433,45 @@ export default function Home() {
 
               {/* Liquid Glass Hero Search Bar */}
               <form onSubmit={submitHeroSearch} className="relative mt-8 max-w-xl">
-                <div className="flex items-center rounded-2xl border border-[#93C5FD]/35 bg-[#0A192F]/80 p-1.5 backdrop-blur-2xl shadow-[0_20px_50px_rgba(4,12,26,0.48)] transition focus-within:border-[#60A5FA] focus-within:bg-[#0D2340]/90">
-                  <Search className="mx-3 h-5 w-5 shrink-0 text-[#93C5FD]" />
+                <div
+                  ref={heroSearchRef}
+                  {...heroSearchSpecular}
+                  className="liquid-glass-dark liquid-specular-track relative flex items-center rounded-2xl border border-[#93C5FD]/35 bg-[#0A192F]/80 p-1.5 transition focus-within:border-[#60A5FA] focus-within:bg-[#0D2340]/90"
+                >
+                  <Search className="relative z-10 mx-3 h-5 w-5 shrink-0 text-[#93C5FD]" />
                   <input
                     type="text"
                     value={heroSearch}
                     onChange={(e) => setHeroSearch(e.target.value)}
                     placeholder={TYPING_QUERIES[placeholderIndex]}
-                    className="w-full bg-transparent font-sans text-sm text-white outline-none placeholder:text-white/55"
+                    className="relative z-10 w-full bg-transparent font-sans text-sm text-white outline-none placeholder:text-white/55"
                   />
-                  <button
+                  <motion.button
                     type="submit"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#2878D0] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#1E66B8]"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                    transition={APPLE_SPRING_TACTILE}
+                    className="apple-press-btn relative z-10 inline-flex items-center gap-1.5 rounded-xl bg-[#2878D0] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#1E66B8]"
                   >
                     <span>{urdu ? "تلاش" : "Search"}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
+                  </motion.button>
                 </div>
 
                 {/* Popular Shortcut Chips */}
                 <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-white/75">
                   <span className="font-semibold text-[#93C5FD]">{urdu ? "مقبول:" : "Popular:"}</span>
                   {POPULAR_TAGS.map((tag, idx) => (
-                    <button
+                    <motion.button
                       key={idx}
                       type="button"
+                      whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                      transition={APPLE_SPRING_TACTILE}
                       onClick={() => setLocation(`/fatawa?q=${encodeURIComponent(tag.q)}`)}
-                      className="rounded-lg border border-white/20 bg-[#0A192F]/75 backdrop-blur-md px-2.5 py-1 text-xs text-white/88 transition hover:border-[#60A5FA] hover:text-[#DCEBFA]"
+                      className="apple-press-btn rounded-lg border border-white/20 bg-[#0A192F]/75 backdrop-blur-md px-2.5 py-1 text-xs text-white/88 transition hover:border-[#60A5FA] hover:text-[#DCEBFA]"
                     >
                       {urdu ? tag.ur : tag.en}
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </form>
@@ -635,16 +675,20 @@ export default function Home() {
               </Link>
             </div>
 
-            <div className="liquid-glass-dark relative rounded-3xl p-6 sm:p-9">
-              <p className="font-urdu text-2xl leading-10 text-[#DCEBFA]">
+            <div
+              ref={archiveBoxRef}
+              {...archiveBoxSpecular}
+              className="liquid-glass-dark liquid-specular-track relative rounded-3xl p-6 sm:p-9"
+            >
+              <p className="relative z-10 font-urdu text-2xl leading-10 text-[#DCEBFA]">
                 {urdu ? "فتاویٰ میں تلاش کریں" : "Search the archive"}
               </p>
-              <p className="mt-2 max-w-lg font-sans text-sm leading-7 text-white/75">
+              <p className="relative z-10 mt-2 max-w-lg font-sans text-sm leading-7 text-white/75">
                 {urdu
                   ? "اپنا موضوع، عنوان یا فتویٰ نمبر درج کریں۔"
                   : "Search by subject, title, or fatwa number."}
               </p>
-              <form onSubmit={submitArchiveSearch} className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <form onSubmit={submitArchiveSearch} className="relative z-10 mt-7 flex flex-col gap-3 sm:flex-row">
                 <label className="flex h-14 flex-1 items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 text-[#172B45] shadow-sm">
                   <Search className="h-5 w-5 text-[#123B66]" />
                   <input
@@ -661,15 +705,17 @@ export default function Home() {
                     }
                   />
                 </label>
-                <button
+                <motion.button
                   type="submit"
-                  className="inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#2878D0] px-6 font-sans text-xs font-bold uppercase tracking-[.14em] text-white transition hover:bg-[#1E66B8]"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                  transition={APPLE_SPRING_TACTILE}
+                  className="apple-press-btn inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#2878D0] px-6 font-sans text-xs font-bold uppercase tracking-[.14em] text-white transition hover:bg-[#1E66B8]"
                 >
                   {urdu ? "تلاش کریں" : "Search"}
                   <ArrowUpRight className="h-4 w-4" />
-                </button>
+                </motion.button>
               </form>
-              <p className="mt-5 font-sans text-xs leading-6 text-white/60">
+              <p className="relative z-10 mt-5 font-sans text-xs leading-6 text-white/60">
                 {urdu
                   ? "آپ کو مکمل محفوظ شدہ فہرست میں لے جایا جائے گا۔"
                   : "You will be taken to the complete searchable archive."}
@@ -701,37 +747,36 @@ export default function Home() {
 
             <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
               {scholars.slice(0, 3).map((scholar, index) => (
-                <article
-                  className="liquid-card-interactive flex min-h-[290px] flex-col justify-between rounded-2xl border border-[#2878D0]/22 dark:border-white/14 bg-white/85 dark:bg-[#0D2340]/85 backdrop-blur-xl p-7 shadow-[0_14px_34px_rgba(10,25,47,0.08)]"
-                  key={scholar.slug}
-                >
-                  <div>
-                    <span className="font-display text-4xl leading-none text-[#123B66]/18 dark:text-white/20">
-                      0{index + 1}
-                    </span>
-                    <p className="mt-6 font-sans text-[10px] font-bold uppercase tracking-[.15em] text-[#2878D0] dark:text-[#93C5FD]">
-                      {scholar.designation[language]}
-                    </p>
-                    <h3 className={`mt-3 text-3xl font-bold text-[#172B45] dark:text-white ${
-                      urdu ? "font-urdu leading-[1.6]" : "font-display leading-tight"
-                    }`}>
-                      {scholar.name[language]}
-                    </h3>
-                    <p className={`mt-4 text-[#4A6282] dark:text-white/75 ${
-                      urdu ? "font-urdu text-lg leading-9" : "font-sans text-sm leading-7"
-                    }`}>
-                      {scholar.shortIntroduction[language]}
-                    </p>
-                  </div>
+                <AppleScrollReveal key={scholar.slug} delay={index * 0.05} y={14}>
+                  <article className="liquid-glass liquid-card-interactive liquid-specular-track flex h-full min-h-[290px] flex-col justify-between rounded-2xl border border-[#2878D0]/22 dark:border-white/14 p-7">
+                    <div>
+                      <span className="font-display text-4xl leading-none text-[#123B66]/18 dark:text-white/20">
+                        0{index + 1}
+                      </span>
+                      <p className="mt-6 font-sans text-[10px] font-bold uppercase tracking-[.15em] text-[#2878D0] dark:text-[#93C5FD]">
+                        {scholar.designation[language]}
+                      </p>
+                      <h3 className={`mt-3 text-3xl font-bold text-[#172B45] dark:text-white ${
+                        urdu ? "font-urdu leading-[1.6]" : "font-display leading-tight"
+                      }`}>
+                        {scholar.name[language]}
+                      </h3>
+                      <p className={`mt-4 text-[#4A6282] dark:text-white/75 ${
+                        urdu ? "font-urdu text-lg leading-9" : "font-sans text-sm leading-7"
+                      }`}>
+                        {scholar.shortIntroduction[language]}
+                      </p>
+                    </div>
 
-                  <Link
-                    href={`/scholars/${scholar.slug}`}
-                    className="mt-6 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 font-sans text-xs font-bold uppercase tracking-[.13em] text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0]"
-                  >
-                    <span>{urdu ? "پروفائل دیکھیں" : "View profile"}</span>
-                    <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                </article>
+                    <Link
+                      href={`/scholars/${scholar.slug}`}
+                      className="apple-press-btn mt-6 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 font-sans text-xs font-bold uppercase tracking-[.13em] text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0]"
+                    >
+                      <span>{urdu ? "پروفائل دیکھیں" : "View profile"}</span>
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </article>
+                </AppleScrollReveal>
               ))}
             </div>
           </div>
@@ -767,48 +812,49 @@ export default function Home() {
             </div>
 
             <div className="mt-12 grid gap-6 lg:grid-cols-3">
-              {guidanceChannels.map((channel) => {
+              {guidanceChannels.map((channel, idx) => {
                 const Icon = channel.icon;
                 return (
-                  <a
-                    key={channel.href}
-                    href={channel.href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="liquid-card-interactive group flex flex-col justify-between rounded-2xl border border-[#2878D0]/24 dark:border-white/14 bg-white/85 dark:bg-[#0D2340]/85 backdrop-blur-xl p-7 shadow-[0_14px_34px_rgba(10,25,47,0.08)]"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#2878D0]/28 bg-[#2878D0]/10 text-[#123B66] dark:border-[#93C5FD]/28 dark:bg-[#2878D0]/25 dark:text-[#DCEBFA]">
-                          <Icon className="h-5 w-5" />
+                  <AppleScrollReveal key={channel.href} delay={idx * 0.05} y={14}>
+                    <a
+                      href={channel.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="liquid-glass liquid-card-interactive liquid-specular-track apple-press-btn group flex h-full flex-col justify-between rounded-2xl border border-[#2878D0]/24 dark:border-white/14 p-7"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#2878D0]/28 bg-[#2878D0]/10 text-[#123B66] dark:border-[#93C5FD]/28 dark:bg-[#2878D0]/25 dark:text-[#DCEBFA]">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-[#2878D0] dark:text-[#93C5FD]">
+                            {channel.kicker}
+                          </span>
                         </div>
-                        <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-[#2878D0] dark:text-[#93C5FD]">
-                          {channel.kicker}
-                        </span>
+
+                        <h3 className={`mt-6 text-2xl font-bold text-[#172B45] dark:text-white ${
+                          urdu ? "font-urdu leading-snug" : "font-display"
+                        }`}>
+                          {channel.title}
+                        </h3>
+
+                        <p className="mt-1 font-mono text-xs text-[#123B66] dark:text-[#93C5FD]">
+                          {channel.handle}
+                        </p>
+
+                        <p className={`mt-4 text-[#4A6282] dark:text-white/75 ${
+                          urdu ? "font-urdu text-base leading-8" : "font-sans text-sm leading-6"
+                        }`}>
+                          {channel.description}
+                        </p>
                       </div>
 
-                      <h3 className={`mt-6 text-2xl font-bold text-[#172B45] dark:text-white ${
-                        urdu ? "font-urdu leading-snug" : "font-display"
-                      }`}>
-                        {channel.title}
-                      </h3>
-
-                      <p className="mt-1 font-mono text-xs text-[#123B66] dark:text-[#93C5FD]">
-                        {channel.handle}
-                      </p>
-
-                      <p className={`mt-4 text-[#4A6282] dark:text-white/75 ${
-                        urdu ? "font-urdu text-base leading-8" : "font-sans text-sm leading-6"
-                      }`}>
-                        {channel.description}
-                      </p>
-                    </div>
-
-                    <div className="mt-7 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 font-sans text-xs font-bold uppercase tracking-[0.13em] text-[#123B66] dark:text-[#DCEBFA] transition group-hover:text-[#2878D0]">
-                      <span>{channel.cta}</span>
-                      <ArrowUpRight className="h-4 w-4" />
-                    </div>
-                  </a>
+                      <div className="mt-7 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 font-sans text-xs font-bold uppercase tracking-[0.13em] text-[#123B66] dark:text-[#DCEBFA] transition group-hover:text-[#2878D0]">
+                        <span>{channel.cta}</span>
+                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                      </div>
+                    </a>
+                  </AppleScrollReveal>
                 );
               })}
             </div>
@@ -844,19 +890,21 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="liquid-glass-dark rounded-3xl p-6 sm:p-8">
-              <div className="grid gap-6 sm:grid-cols-2">
+            <div ref={donateBoxRef} {...donateBoxSpecular} className="liquid-glass-dark liquid-specular-track relative rounded-3xl p-6 sm:p-8">
+              <div className="relative z-10 grid gap-6 sm:grid-cols-2">
                 <DonationItem label={urdu ? "اکاؤنٹ ہولڈر" : "Account holder"} value="Faisal Hayat" />
                 <DonationItem
                   label={urdu ? "اکاؤنٹ نمبر" : "Account number"}
                   value="0183-0100450333"
-                  copy={() => copyValue("0183-0100450333", urdu ? "اکاؤنٹ نمبر" : "Account number")}
+                  copied={copiedKey === "account"}
+                  copy={() => copyValue("0183-0100450333", urdu ? "اکاؤنٹ نمبر" : "Account number", "account")}
                 />
                 <DonationItem
                   label="IBAN"
                   value="PK56MEZN0001830100450333"
                   full
-                  copy={() => copyValue("PK56MEZN0001830100450333", "IBAN")}
+                  copied={copiedKey === "iban"}
+                  copy={() => copyValue("PK56MEZN0001830100450333", "IBAN", "iban")}
                 />
                 <div className="sm:col-span-2 flex flex-col gap-4 rounded-2xl border border-white/18 bg-white/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
                   <div className="flex items-center gap-4">
@@ -881,19 +929,26 @@ export default function Home() {
                       </p>
                     </div>
                   </div>
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
+                    transition={APPLE_SPRING_TACTILE}
                     onClick={() =>
                       copyValue(
                         "Meezan Bank | Account Title: Faisal Hayat | Account: 0183-0100450333 | IBAN: PK56MEZN0001830100450333",
                         urdu ? "بینک کی تفصیلات" : "Bank details",
+                        "all",
                       )
                     }
-                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#93C5FD]/45 bg-[#2878D0]/20 px-3.5 py-2 font-sans text-xs font-semibold text-[#DCEBFA] transition hover:bg-[#2878D0] hover:text-white"
+                    className="apple-press-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#93C5FD]/45 bg-[#2878D0]/20 px-3.5 py-2 font-sans text-xs font-semibold text-[#DCEBFA] transition hover:bg-[#2878D0] hover:text-white"
                   >
-                    <Copy className="h-3.5 w-3.5" />
+                    {copiedKey === "all" ? (
+                      <Check className="h-3.5 w-3.5 text-[#93C5FD]" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
                     <span>{urdu ? "تمام تفصیلات کاپی کریں" : "Copy Bank Details"}</span>
-                  </button>
+                  </motion.button>
                 </div>
               </div>
             </div>
@@ -1016,11 +1071,13 @@ function DonationItem({
   label,
   value,
   copy,
+  copied = false,
   full = false,
 }: {
   label: string;
   value: string;
   copy?: () => void;
+  copied?: boolean;
   full?: boolean;
 }) {
   return (
@@ -1032,11 +1089,12 @@ function DonationItem({
         <p className="break-all font-sans text-sm text-white">{value}</p>
         {copy && (
           <button
+            type="button"
             onClick={copy}
-            className="rounded-lg border border-white/20 p-2 text-white/80 transition hover:border-[#93C5FD] hover:text-[#DCEBFA]"
+            className="apple-press-btn rounded-lg border border-white/20 p-2 text-white/80 transition hover:border-[#93C5FD] hover:text-[#DCEBFA]"
             aria-label={`Copy ${label}`}
           >
-            <Copy className="h-3.5 w-3.5" />
+            {copied ? <Check className="h-3.5 w-3.5 text-[#93C5FD]" /> : <Copy className="h-3.5 w-3.5" />}
           </button>
         )}
       </div>

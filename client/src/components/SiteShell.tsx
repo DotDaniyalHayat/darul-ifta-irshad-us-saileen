@@ -159,7 +159,17 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isDocked, setIsDocked] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsDocked(window.scrollY > 85);
+    };
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
   const [activeHash, setActiveHash] = useState<string>(() => (typeof window !== "undefined" ? window.location.hash : ""));
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
   const [fatawaMenuOpen, setFatawaMenuOpen] = useState(false);
@@ -347,16 +357,19 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Header with Letterhead and Detached Floating Apple iOS Liquid Glass 2.0 Blue Navbar */}
-        <header className={`site-header sticky top-0 z-40 ${scrollProgress > 0.025 ? "site-header-condensed" : ""}`}>
+        <header className="site-header relative z-40">
           <div className="royal-masthead"><InstitutionalLetterhead /></div>
-          <div className="royal-nav">
+          <div className={`royal-nav transition-all duration-300 ${isDocked ? "sticky top-0 z-50 py-2 sm:py-2.5 bg-[#0A192F]/88 backdrop-blur-2xl border-b border-[#BFDBFE]/35 shadow-[0_22px_55px_rgba(2,12,28,0.56)]" : "relative z-40"}`}>
             <motion.div
               ref={dockRef}
               {...dockSpecularHandlers}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: -10, scale: 0.99 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
+              layout
               transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_GENTLE}
-              className="nav-glass-dock liquid-specular-track overflow-visible"
+              className={`nav-glass-dock liquid-specular-track overflow-visible transition-all duration-300 ${
+                isDocked
+                  ? "max-w-[1400px] rounded-none sm:rounded-2xl sm:mx-4 border-[#BFDBFE]/45"
+                  : "max-w-[1360px]"
+              }`}
             >
               <div className="relative z-10 flex min-h-[54px] items-center justify-between gap-2 px-3 sm:px-4">
                 {/* Compact Mobile Brand Anchor */}

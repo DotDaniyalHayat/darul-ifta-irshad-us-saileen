@@ -20,7 +20,9 @@ import {
   Moon,
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
+import { motion, useReducedMotion } from "framer-motion";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useInstitutionalDate } from "@/data/institutionalDateApi";
 import { QuickSearchModal } from "./QuickSearchModal";
 import { SmoothScroll } from "./SmoothScroll";
 
@@ -135,12 +137,14 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   const [scrollProgress, setScrollProgress] = useState(0);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [location] = useLocation();
+  const prefersReducedMotion = useReducedMotion();
+  const { status: institutionalDate } = useInstitutionalDate();
   const t = copy[language];
   const homePrefix = location === "/" ? "" : "/";
   const links = [
     { href: `${homePrefix}#about`, label: t.about }, { href: `${homePrefix}#services`, label: t.services },
     { href: "/fatawa", label: t.fatawa }, { href: "/daily-posts", label: t.dailyPosts }, { href: "/methodology", label: t.methodology }, { href: "/scholars", label: t.scholars },
-    { href: `${homePrefix}#contact`, label: t.contact },
+    { href: "/contact", label: t.contact },
   ];
 
   useEffect(() => {
@@ -239,6 +243,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
   return (
     <SmoothScroll>
       <div className={`site-shell min-h-screen overflow-x-hidden bg-white dark:bg-[#030B17] text-[#10223A] dark:text-[#E6EDF5] ${language === "ur" ? "font-urdu" : "font-sans"}`}>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-[#D1AC5B] focus:px-4 focus:py-2 focus:font-sans focus:text-xs focus:font-bold focus:text-[#06152E] focus:shadow-lg"
+        >
+          {language === "ur" ? "اصل متن پر جائیں" : "Skip to main content"}
+        </a>
+
         {/* Scroll Progress Indicator Bar at Top */}
         <div className="site-reading-progress" aria-hidden="true">
           <span style={{ transform: `scaleX(${scrollProgress})` }} />
@@ -250,11 +261,16 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         {/* Bismillah & Contact Bar */}
         <div className="bismillah-bar px-4 py-2 sm:px-8">
           <div className="mx-auto grid max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center gap-4 font-sans text-[10px] tracking-wide sm:text-xs">
-            <a href="tel:+923332617671" className="flex items-center gap-2 text-white/72 transition hover:text-[#E9D4A2]">
-              <Phone className="h-3.5 w-3.5" />+92 333 2617671
-            </a>
+            <div className="flex items-center gap-3 text-white/72">
+              <a href="tel:+923332617671" className="flex items-center gap-2 transition hover:text-[#E9D4A2]">
+                <Phone className="h-3.5 w-3.5" />+92 333 2617671
+              </a>
+            </div>
             <span className="bismillah-script text-center">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</span>
             <div className="flex items-center justify-end gap-3 text-white/72">
+              <span className="hidden md:inline text-[11px] text-[#E9D4A2]/90">
+                {institutionalDate.hijri[language]} · {institutionalDate.gregorian[language]}
+              </span>
               <a href="https://wa.me/923332617671" className="flex items-center gap-1.5 transition hover:text-[#E9D4A2]" target="_blank" rel="noreferrer">
                 <MessageCircle className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">WhatsApp</span>
@@ -397,7 +413,17 @@ export default function SiteShell({ children }: { children: ReactNode }) {
         </header>
 
         {/* Page Content */}
-        <div className="page-canvas page-canvas-enter">{children}</div>
+        <motion.div
+          id="main-content"
+          tabIndex={-1}
+          key={location}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: "easeOut" }}
+          className="page-canvas page-canvas-enter outline-none"
+        >
+          {children}
+        </motion.div>
 
         {/* Modern Footer */}
         <footer className="site-footer relative overflow-hidden bg-[#061A34] text-white">

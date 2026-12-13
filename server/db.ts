@@ -112,10 +112,12 @@ const inMemoryStore = {
     updatedAt: new Date(),
   } as Record<string, unknown>,
   dailyPostImports: [] as Array<Record<string, unknown>>,
+  questionSubmissions: [] as Array<Record<string, unknown>>,
   nextScholarId: 2,
   nextPostId: 1,
   nextCategoryId: 8,
   nextImportId: 1,
+  nextQuestionId: 1,
 };
 
 function getTableName(table: unknown): string {
@@ -307,6 +309,7 @@ function getCollection(targetTable: string): Array<Record<string, unknown>> {
   if (targetTable === "dailyPostCategories") return inMemoryStore.dailyPostCategories;
   if (targetTable === "whatsappChannelImportSettings") return [inMemoryStore.whatsappSettings];
   if (targetTable === "dailyPostImports") return inMemoryStore.dailyPostImports;
+  if (targetTable === "questionSubmissions") return inMemoryStore.questionSubmissions;
   return [];
 }
 
@@ -350,6 +353,9 @@ function findUniqueConflict(
       if (values.source && values.sourcePostId && row.source === values.source && row.sourcePostId === values.sourcePostId) {
         return true;
       }
+    }
+    if (targetTable === "questionSubmissions") {
+      return Boolean(values.referenceCode && row.referenceCode === values.referenceCode);
     }
     return false;
   });
@@ -583,6 +589,25 @@ function createMockDb(): unknown {
         } else if (targetTable === "whatsappChannelImportSettings") {
           Object.assign(inMemoryStore.whatsappSettings, valuesToInsert, { updatedAt: now });
           id = Number(inMemoryStore.whatsappSettings.id || 1);
+        } else if (targetTable === "questionSubmissions") {
+          id = inMemoryStore.nextQuestionId++;
+          inMemoryStore.questionSubmissions.push({
+            submittedById: null,
+            isAnonymous: false,
+            requesterName: null,
+            requesterEmail: null,
+            requesterPhone: null,
+            preferredLanguage: "ur",
+            categoryId: null,
+            methodologyId: null,
+            status: "received",
+            sensitivity: "private",
+            assignedScholarId: null,
+            ...valuesToInsert,
+            id,
+            submittedAt: now,
+            updatedAt: now,
+          });
         }
 
         return Promise.resolve([{ id }]);

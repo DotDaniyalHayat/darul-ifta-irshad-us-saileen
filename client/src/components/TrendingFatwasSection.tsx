@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, BookOpen, CheckCircle2, Copy, Download, FileText, MessageCircle, Send, Share2, X } from "lucide-react";
+import { ArrowUpRight, BookOpen, CheckCircle2, Copy, Download, FileText, MessageCircle, X } from "lucide-react";
+import { Link } from "wouter";
 import { toast } from "sonner";
 import { FATAWA, type Fatwa } from "@/data/fatawa";
 import { useLanguage } from "./SiteShell";
@@ -229,7 +230,8 @@ export function TrendingFatwasSection() {
                 <button
                   type="button"
                   onClick={() => setSelectedFatwa(null)}
-                  className="rounded-full border border-black/10 dark:border-white/10 p-2 text-[#76879A] hover:bg-black/5 dark:hover:bg-white/10"
+                  className="rounded-lg border border-black/10 dark:border-white/10 p-2 text-[#76879A] hover:bg-black/5 dark:hover:bg-white/10"
+                  aria-label="Close modal"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -300,17 +302,27 @@ export function TrendingFatwasSection() {
                   </button>
                 </div>
 
-                {selectedFatwa.pdfUrl && (
-                  <a
-                    href={selectedFatwa.pdfUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-2 rounded-lg bg-[#D1AC5B] px-5 py-2 font-sans text-xs font-bold uppercase tracking-wider text-[#06152E] shadow-md transition hover:bg-[#E4C77F]"
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link
+                    href={`/fatawa/${selectedFatwa.slug}`}
+                    onClick={() => setSelectedFatwa(null)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#075A9B] bg-[#075A9B] px-4 py-2 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#064A80]"
                   >
-                    <Download className="h-4 w-4" />
-                    <span>{urdu ? "اصل پی ڈی ایف فتویٰ" : "Download Official PDF"}</span>
-                  </a>
-                )}
+                    <span>{urdu ? "مکمل صفحہ و پی ڈی ایف" : "Full Record & PDF"}</span>
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                  {selectedFatwa.pdfUrl && (
+                    <a
+                      href={selectedFatwa.pdfUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#D1AC5B] px-5 py-2 font-sans text-xs font-bold uppercase tracking-wider text-[#06152E] shadow-md transition hover:bg-[#E4C77F]"
+                    >
+                      <Download className="h-4 w-4" />
+                      <span>{urdu ? "اصل پی ڈی ایف فتویٰ" : "Download Official PDF"}</span>
+                    </a>
+                  )}
+                </div>
               </div>
             </motion.div>
           </div>

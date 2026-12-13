@@ -2,14 +2,16 @@
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
+import { APIProvider } from "@vis.gl/react-google-maps";
 import { LoaderCircle } from "lucide-react";
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
 
 const AskFatwa = lazy(() => import("./pages/AskFatwa"));
+const Contact = lazy(() => import("./pages/Contact"));
 const DailyPostDetail = lazy(() => import("./pages/DailyPostDetail"));
 const DailyPosts = lazy(() => import("./pages/DailyPosts"));
 const DailyPostsAdmin = lazy(() => import("./pages/DailyPostsAdmin"));
@@ -21,6 +23,36 @@ const ScholarProfile = lazy(() => import("./pages/ScholarProfile"));
 const Scholars = lazy(() => import("./pages/Scholars"));
 const Privacy = lazy(() => import("./pages/Privacy"));
 const Terms = lazy(() => import("./pages/Terms"));
+
+function GmpQuotaBanner() {
+  const [quotaExceeded, setQuotaExceeded] = useState(false);
+
+  useEffect(() => {
+    const handler = () => setQuotaExceeded(true);
+    window.addEventListener("gmp-quota-exceeded", handler);
+    return () => window.removeEventListener("gmp-quota-exceeded", handler);
+  }, []);
+
+  if (!quotaExceeded) return null;
+
+  return (
+    <div
+      role="status"
+      className="sticky top-0 z-50 border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-xs text-amber-900 shadow-sm md:text-sm"
+    >
+      Google Maps demo quota exceeded. To continue with higher usage limits, configure your own API key via the{" "}
+      <a
+        href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="font-semibold underline hover:text-amber-700"
+      >
+        maps developer site
+      </a>
+      .
+    </div>
+  );
+}
 
 function RouteLoadingFallback() {
   return (
@@ -50,6 +82,7 @@ function Router() {
         <Route path={"/admin/scholars"} component={ScholarAdmin} />
         <Route path={"/ask-fatwa"} component={AskFatwa} />
         <Route path={"/methodology"} component={Methodology} />
+        <Route path={"/contact"} component={Contact} />
         <Route path={"/privacy"} component={Privacy} />
         <Route path={"/terms"} component={Terms} />
         <Route path={"/404"} component={NotFound} />
@@ -63,10 +96,18 @@ function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light" switchable={true}>
-        <TooltipProvider>
-          <Toaster />
-          <Router />
-        </TooltipProvider>
+        <APIProvider
+          apiKey={import.meta.env.VITE_GOOGLE_MAPS_API_KEY || ""}
+          libraries={["marker", "places"]}
+          language="en"
+          region="PK"
+        >
+          <TooltipProvider>
+            <GmpQuotaBanner />
+            <Toaster />
+            <Router />
+          </TooltipProvider>
+        </APIProvider>
       </ThemeProvider>
     </ErrorBoundary>
   );

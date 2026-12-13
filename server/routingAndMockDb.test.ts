@@ -169,4 +169,49 @@ describe("API routing and in-memory DB fallback", () => {
       })
     ).rejects.toThrow();
   });
+
+  it("registers inquiries via POST /api/questions and returns non-PII tracking status via GET /api/questions/status", async () => {
+    const invalidRes = await fetch(`${localServer.baseUrl}/api/questions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        subject: "Short",
+        questionBody: "Too short",
+        isAnonymous: true,
+      }),
+    });
+    expect(invalidRes.status).toBe(400);
+
+    const submitRes = await fetch(`${localServer.baseUrl}/api/questions`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        category: "Worship",
+        subject: "Zakat calculation on savings",
+        questionBody: "How is Zakat calculated on savings held across multiple bank accounts over one lunar year?",
+        isAnonymous: false,
+        requesterName: "Tariq Mahmood",
+        requesterEmail: "tariq@example.com",
+        preferredLanguage: "en",
+      }),
+    });
+    expect(submitRes.status).toBe(201);
+    const receipt = (await submitRes.json()) as { referenceCode: string; status: string };
+    expect(receipt.referenceCode).toMatch(/^DI-\d{4}-[A-F0-9]{6}$/);
+    expect(receipt.status).toBe("received");
+
+    const statusRes = await fetch(
+      `${localServer.baseUrl}/api/questions/status?code=${encodeURIComponent(receipt.referenceCode)}`
+    );
+    expect(statusRes.status).toBe(200);
+    const statusJson = (await statusRes.json()) as Record<string, unknown>;
+    expect(statusJson.referenceCode).toBe(receipt.referenceCode);
+    expect(statusJson.status).toBe("received");
+    expect(statusJson).not.toHaveProperty("requesterEmail");
+    expect(statusJson).not.toHaveProperty("requesterName");
+    expect(statusJson).not.toHaveProperty("trackingSecretHash");
+
+    const missingCodeRes = await fetch(`${localServer.baseUrl}/api/questions/status?code=DI-2026-000000`);
+    expect(missingCodeRes.status).toBe(404);
+  });
 });

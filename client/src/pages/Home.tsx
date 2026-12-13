@@ -4,8 +4,9 @@
  * with Framer Motion scroll animations, 3D tilt cards, interactive search,
  * and seamless bilingual support.
  */
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { QRCodeSVG } from "qrcode.react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -36,6 +37,10 @@ import { TrendingFatwasSection } from "@/components/TrendingFatwasSection";
 import { AskMuftiStepper } from "@/components/AskMuftiStepper";
 import { LibraryBookShowcase } from "@/components/LibraryBookShowcase";
 import { PrayerTimesWidget } from "@/components/PrayerTimesWidget";
+import { CampusLocationMap } from "@/components/CampusLocationMap";
+import { AnimatedNumber } from "@/components/AnimatedNumber";
+
+const GeometricStarScene = lazy(() => import("@/components/GeometricStarScene"));
 
 const heroImg = "/manus-storage/darul-ifta-hero-courtyard_6ff59e90.jpg";
 const libraryImg = "/manus-storage/darul-ifta-library_bc806dd9.jpg";
@@ -316,12 +321,17 @@ export default function Home() {
           />
           <div className="absolute inset-0 hero-overlay" />
           <div
-            className="pointer-events-none absolute inset-0 opacity-[0.06] animate-pulse"
+            className="pointer-events-none absolute inset-0 opacity-[0.06]"
             style={{
               backgroundImage: "url('/manus-storage/darul-ifta-geometric-pattern_a1249f4a.jpg')",
               backgroundSize: "320px",
             }}
           />
+          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] opacity-75 lg:block" aria-hidden="true">
+            <Suspense fallback={null}>
+              <GeometricStarScene />
+            </Suspense>
+          </div>
           <div className="hero-watermark">
             <img src={logoImg} alt="" />
           </div>
@@ -360,7 +370,7 @@ export default function Home() {
 
               {/* Interactive Smart Search Bar in Hero */}
               <form onSubmit={submitHeroSearch} className="mt-8 relative max-w-xl">
-                <div className="flex items-center rounded-xl border border-[#D1AC5B]/50 bg-white/10 backdrop-blur-md p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.35)] transition focus-within:border-[#D1AC5B] focus-within:bg-white/15">
+                <div className="flex items-center rounded-xl border border-[#D1AC5B]/55 bg-[#071D3A]/90 p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.35)] transition focus-within:border-[#D1AC5B] focus-within:bg-[#082449]">
                   <Search className="h-5 w-5 mx-3 text-[#D1AC5B] shrink-0" />
                   <input
                     type="text"
@@ -386,7 +396,7 @@ export default function Home() {
                       key={idx}
                       type="button"
                       onClick={() => setLocation(`/fatawa?q=${encodeURIComponent(tag.q)}`)}
-                      className="rounded border border-white/20 bg-white/5 px-2.5 py-0.5 text-xs text-white/80 transition hover:border-[#D1AC5B] hover:text-[#D1AC5B]"
+                      className="rounded border border-white/20 bg-[#071D3A]/75 px-2.5 py-0.5 text-xs text-white/85 transition hover:border-[#D1AC5B] hover:text-[#D1AC5B]"
                     >
                       {urdu ? tag.ur : tag.en}
                     </button>
@@ -394,19 +404,21 @@ export default function Home() {
                 </div>
               </form>
 
-              {/* Institutional Highlights */}
-              <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/15 pt-6 max-w-lg">
+              {/* Institutional Trust Strip */}
+              <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/15 pt-6 max-w-xl">
                 <div>
-                  <p className="font-mono text-2xl font-bold text-[#F3D794]">{FATAWA.length}</p>
-                  <p className="text-xs text-white/75">{urdu ? "محفوظ شدہ پی ڈی ایف فتاویٰ" : "Archived PDF Fatawa"}</p>
+                  <p className="font-mono text-2xl font-bold text-[#F3D794]">
+                    <AnimatedNumber value={FATAWA.length} />
+                  </p>
+                  <p className="text-xs text-white/75">{urdu ? "مصدقہ پی ڈی ایف فتاویٰ" : "Verified PDF Fatawa"}</p>
+                </div>
+                <div>
+                  <p className="font-mono text-2xl font-bold text-[#F3D794]">{Math.max(scholars.length, 1)}</p>
+                  <p className="text-xs text-white/75">{urdu ? "نگراں مفتیانِ کرام" : "Published Mufti Supervision"}</p>
                 </div>
                 <div>
                   <p className="font-mono text-2xl font-bold text-[#F3D794]">{urdu ? "فقہِ حنفی" : "Hanafi Fiqh"}</p>
-                  <p className="text-xs text-white/75">{urdu ? "قرآن و سنت کی روشنی" : "Qur'an & Sunnah Rooted"}</p>
-                </div>
-                <div>
-                  <p className="font-mono text-2xl font-bold text-[#F3D794]">{urdu ? "کراچی" : "Karachi"}</p>
-                  <p className="text-xs text-white/75">{urdu ? "معتبر مفتیانِ کرام" : "Qualified Mufti Oversight"}</p>
+                  <p className="text-xs text-white/75">{urdu ? "قرآن و سنت · کراچی" : "Qur'an & Sunnah · Karachi"}</p>
                 </div>
               </div>
 
@@ -487,10 +499,9 @@ export default function Home() {
                   className="h-[410px] w-full object-cover"
                 />
               </div>
-              <div className="absolute -bottom-6 -right-3 max-w-[220px] border-l-4 border-[#C89C46] bg-[#08284C] p-5 text-white shadow-xl sm:-right-7">
-                <p className="font-urdu text-xl leading-9">شرعی رہنمائی، اعتماد کے ساتھ</p>
-                <p className="mt-2 font-sans text-[10px] leading-5 text-white/65">
-                  Guidance rooted in scholarly care.
+              <div className="absolute -bottom-6 -right-3 max-w-[220px] border border-[#C89C46]/55 bg-[#08284C] p-5 text-white shadow-xl sm:-right-7">
+                <p className={urdu ? "font-urdu text-xl leading-9" : "font-display text-lg leading-7 text-[#FFF8DE]"}>
+                  {urdu ? "شرعی رہنمائی، اعتماد کے ساتھ" : "Guidance rooted in scholarly care."}
                 </p>
               </div>
             </div>
@@ -555,12 +566,9 @@ export default function Home() {
                     <div className="mt-8 flex h-11 w-11 items-center justify-center border border-[#B6C6D5] dark:border-white/20 text-[#075A9B] dark:text-[#D1AC5B]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className="mt-5 font-urdu text-2xl leading-9 text-[#10223A] dark:text-white">
-                      {service.ur}
+                    <h3 className={urdu ? "mt-5 font-urdu text-2xl leading-9 text-[#10223A] dark:text-white" : "mt-5 font-display text-2xl leading-8 text-[#10223A] dark:text-white"}>
+                      {urdu ? service.ur : service.en}
                     </h3>
-                    <p className="mt-1 font-display text-xl text-[#334661] dark:text-white/80">
-                      {service.en}
-                    </p>
                     <p className="mt-4 font-sans text-sm leading-6 text-[#647188] dark:text-white/60">
                       {urdu ? service.descUr : service.descEn}
                     </p>
@@ -729,7 +737,7 @@ export default function Home() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-white/20 bg-white/7 p-6 backdrop-blur sm:p-8 shadow-2xl">
+            <div className="rounded-2xl border border-white/20 bg-[#0A2F5A]/80 p-6 sm:p-8 shadow-2xl">
               <div className="grid gap-6 sm:grid-cols-2">
                 <DonationItem label={urdu ? "اکاؤنٹ ہولڈر" : "Account holder"} value="Faisal Hayat" />
                 <DonationItem
@@ -743,13 +751,42 @@ export default function Home() {
                   full
                   copy={() => copyValue("PK56MEZN0001830100450333", "IBAN")}
                 />
-                <div className="rounded-lg border border-dashed border-white/30 p-4">
-                  <p className="font-sans text-[10px] font-bold uppercase tracking-[.14em] text-[#E9D4A2]">
-                    {urdu ? "کیو آر کوڈ" : "QR CODE"}
-                  </p>
-                  <p className="mt-2 font-sans text-xs leading-5 text-white/65">
-                    {urdu ? "مستقبل میں شامل کیا جائے گا" : "Reserved for future use"}
-                  </p>
+                <div className="sm:col-span-2 flex flex-col gap-4 rounded-xl border border-white/20 bg-white/[0.06] p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="shrink-0 rounded-lg bg-white p-2 shadow-sm">
+                      <QRCodeSVG
+                        value="Meezan Bank | Account Title: Faisal Hayat | Account: 0183-0100450333 | IBAN: PK56MEZN0001830100450333"
+                        size={96}
+                        bgColor="#FFFFFF"
+                        fgColor="#06152E"
+                        level="M"
+                        title={urdu ? "بینک ٹرانسفر کیو آر کوڈ" : "Bank transfer QR code"}
+                      />
+                    </div>
+                    <div>
+                      <p className="font-sans text-[10px] font-bold uppercase tracking-[.14em] text-[#E9D4A2]">
+                        {urdu ? "کیو آر کوڈ · میزان بینک" : "SCANNABLE QR · MEEZAN BANK"}
+                      </p>
+                      <p className="mt-1 font-sans text-xs leading-5 text-white/80">
+                        {urdu
+                          ? "بینک ایپ میں تفصیلات پڑھنے کے لیے کیو آر کوڈ اسکین کریں یا تمام کوائف کاپی کریں۔"
+                          : "Scan to read official Meezan Bank IBAN details or copy the full transfer record."}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      copyValue(
+                        "Meezan Bank | Account Title: Faisal Hayat | Account: 0183-0100450333 | IBAN: PK56MEZN0001830100450333",
+                        urdu ? "بینک کی تفصیلات" : "Bank details",
+                      )
+                    }
+                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-[#E9D4A2]/50 bg-[#D1AC5B]/15 px-3.5 py-2 font-sans text-xs font-semibold text-[#F3D794] transition hover:bg-[#D1AC5B] hover:text-[#06152E]"
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                    <span>{urdu ? "تمام تفصیلات کاپی کریں" : "Copy Bank Details"}</span>
+                  </button>
                 </div>
               </div>
             </div>
@@ -832,17 +869,26 @@ export default function Home() {
           </div>
 
           <div className="mx-auto mt-12 max-w-[1240px] border-t border-[#DAD2C5] dark:border-white/10 pt-8">
-            <p className="font-sans text-xs font-bold uppercase tracking-[.16em] text-[#C89C46]">
-              {urdu ? "پتہ" : "ADDRESS"}
-            </p>
-            <p className="mt-3 font-display text-2xl text-[#10223A] dark:text-white">
-              Al Mujeeb Garden A31, Karachi, Pakistan
-            </p>
-            <p className="mt-3 max-w-2xl font-sans text-sm leading-6 text-[#69778A] dark:text-white/70">
-              {urdu
-                ? "درست نقشہ جاتی مقام کی تصدیق ہونے پر نقشہ یہاں شامل کیا جائے گا۔"
-                : "A location map will be added here when the exact coordinates have been verified."}
-            </p>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="font-sans text-xs font-bold uppercase tracking-[.16em] text-[#C89C46]">
+                  {urdu ? "پتہ اور مقام" : "CAMPUS LOCATION"}
+                </p>
+                <p className="mt-2 font-display text-2xl text-[#10223A] dark:text-white">
+                  Al Mujeeb Garden A31, Model Colony, Karachi, Pakistan
+                </p>
+              </div>
+              <Link
+                href="/contact"
+                className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#075A9B] dark:text-[#F3D794] hover:text-[#C89C46]"
+              >
+                <span>{urdu ? "مکمل رابطہ و اوقات" : "Full Contact & Campus Page"}</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            </div>
+            <div className="mt-6">
+              <CampusLocationMap heightClass="h-[340px]" />
+            </div>
           </div>
         </section>
       </main>

@@ -137,20 +137,22 @@ export function getClientFallbackDate(now = new Date()): InstitutionalDateStatus
       },
     };
   } catch {
+    const gregEn = now.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+    const gregUr = now.toLocaleDateString("ur-PK", { day: "numeric", month: "long", year: "numeric" });
     return {
       boundary: "maghrib",
       karachiTimezone: "Asia/Karachi",
       hijri: {
         day: 4,
-        month: 5,
+        month: 7,
         year: 1448,
-        en: "4 Jumada al-Awwal 1448 AH",
-        ur: "۴ جمادی الاولیٰ ۱۴۴۸ ھ",
+        en: "Islamic Calendar · Karachi",
+        ur: "اسلامی تاریخ · کراچی",
       },
       gregorian: {
-        iso: "2026-10-15",
-        en: "15 October 2026",
-        ur: "۱۵ اکتوبر ۲۰۲۶",
+        iso: now.toISOString().slice(0, 10),
+        en: gregEn,
+        ur: gregUr,
       },
       maghrib: {
         time: "18:05",

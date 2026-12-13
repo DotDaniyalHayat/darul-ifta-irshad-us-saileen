@@ -1,8 +1,9 @@
 import { useMemo, useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Eye, X } from "lucide-react";
+import { ArrowUpRight, Eye, Info, X } from "lucide-react";
 import { Link } from "wouter";
 import { FATAWA, type FatwaCategory } from "@/data/fatawa";
+import { AnimatedNumber } from "./AnimatedNumber";
 import { useLanguage } from "./SiteShell";
 
 interface CollectionVolume {
@@ -48,6 +49,7 @@ export function LibraryBookShowcase() {
   const urdu = language === "ur";
   const [activeVolumeIdx, setActiveVolumeIdx] = useState(0);
   const [isPreviewModalOpen, setIsPreviewModalOpen] = useState(false);
+  const [showCountInfo, setShowCountInfo] = useState(false);
 
   const countsByCategory = useMemo(() => {
     const map = new Map<FatwaCategory, number>();
@@ -57,11 +59,16 @@ export function LibraryBookShowcase() {
     return map;
   }, []);
 
-  const activeVol = COLLECTION_VOLUMES[activeVolumeIdx];
-  const activeVolumeTotal = activeVol.categories.reduce(
-    (sum, cat) => sum + (countsByCategory.get(cat.key) ?? 0),
-    0,
+  const divisionTotals = useMemo(
+    () =>
+      COLLECTION_VOLUMES.map((vol) =>
+        vol.categories.reduce((sum, cat) => sum + (countsByCategory.get(cat.key) ?? 0), 0),
+      ),
+    [countsByCategory],
   );
+
+  const activeVol = COLLECTION_VOLUMES[activeVolumeIdx];
+  const activeVolumeTotal = divisionTotals[activeVolumeIdx] ?? 0;
 
   const bookRef = useRef<HTMLDivElement>(null);
   const [rotateX, setRotateX] = useState(0);
@@ -106,11 +113,30 @@ export function LibraryBookShowcase() {
             }`}>
               {urdu ? "مرتب مجموعہ فتاویٰ ارشاد السائلین" : "The Categorized Fatwa Registry"}
             </h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">
-              {urdu
-                ? `دارالافتاء ارشاد السائلین کراچی کے ${FATAWA.length} تصدیق شدہ پی ڈی ایف فتاویٰ دو موضوعاتی حصوں میں مرتب ہیں۔`
-                : `Browse all ${FATAWA.length} published PDF rulings of Darul Ifta Irshad-us-Saileen Karachi organized across two thematic divisions.`}
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-sm leading-relaxed text-white/70">
+              <p className="max-w-xl">
+                {urdu
+                  ? `دارالافتاء ارشاد السائلین کراچی کے ${FATAWA.length} تصدیق شدہ پی ڈی ایف فتاویٰ دو موضوعاتی حصوں (${divisionTotals[0]} + ${divisionTotals[1]} = ${FATAWA.length}) میں مرتب ہیں۔`
+                  : `Browse all ${FATAWA.length} published PDF rulings of Darul Ifta Irshad-us-Saileen Karachi organized across two thematic divisions (${divisionTotals[0]} + ${divisionTotals[1]} = ${FATAWA.length}).`}
+              </p>
+              <button
+                type="button"
+                onClick={() => setShowCountInfo((prev) => !prev)}
+                aria-expanded={showCountInfo}
+                aria-label={urdu ? "تقسیمِ فتاویٰ کی وضاحت" : "Explain fatwa count breakdown"}
+                className="inline-flex items-center gap-1 rounded border border-white/20 bg-white/5 px-2 py-0.5 text-[11px] font-semibold text-[#F3D794] transition hover:border-[#D1AC5B]"
+              >
+                <Info className="h-3.5 w-3.5" />
+                <span>{urdu ? "گنتی کی وضاحت" : "How counts add up"}</span>
+              </button>
+            </div>
+            {showCountInfo && (
+              <p className="mt-2 max-w-xl rounded-lg border border-[#D1AC5B]/35 bg-white/5 px-3.5 py-2 font-sans text-xs text-[#F3D794]">
+                {urdu
+                  ? `حصہ اول (عبادات، نکاح و طلاق، عقائد): ${divisionTotals[0]} فتاویٰ · حصہ دوم (معاملات و وراثت): ${divisionTotals[1]} فتاویٰ · کل تصدیق شدہ فہرست: ${FATAWA.length}`
+                  : `Division 1 (Worship, Marriage & Divorce, Beliefs): ${divisionTotals[0]} · Division 2 (Transactions, Inheritance): ${divisionTotals[1]} · Complete Archive: ${FATAWA.length}`}
+              </p>
+            )}
           </div>
 
           <div className="flex gap-2">
@@ -125,7 +151,7 @@ export function LibraryBookShowcase() {
                     : "border border-white/20 bg-white/5 text-white hover:bg-white/10"
                 }`}
               >
-                {urdu ? `حصہ ${vol.volume}` : `Division ${vol.volume}`}
+                {urdu ? `حصہ ${vol.volume} (${divisionTotals[idx]})` : `Division ${vol.volume} (${divisionTotals[idx]})`}
               </button>
             ))}
           </div>
@@ -174,7 +200,7 @@ export function LibraryBookShowcase() {
                   </div>
 
                   <div className="space-y-1 text-[11px] text-[#A5B7CC]">
-                    <p>{activeVolumeTotal} {urdu ? "پی ڈی ایف فتاویٰ" : "PDF Rulings"}</p>
+                    <p><AnimatedNumber value={activeVolumeTotal} /> {urdu ? "پی ڈی ایف فتاویٰ" : "PDF Rulings"}</p>
                     <p className="font-mono text-[10px] text-[#D1AC5B]/70">Karachi Digital Registry</p>
                   </div>
                 </div>
@@ -204,7 +230,7 @@ export function LibraryBookShowcase() {
                     className="flex items-center justify-between gap-2.5 rounded-lg border border-white/15 bg-white/[0.04] p-3.5 text-xs text-white/90 transition hover:border-[#D1AC5B] hover:bg-white/[0.08]"
                   >
                     <span className="flex items-center gap-2.5">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#D1AC5B]/20 font-mono text-[10px] font-bold text-[#F3D794]">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-sm bg-[#D1AC5B]/20 font-mono text-[10px] font-bold text-[#F3D794]">
                         {idx + 1}
                       </span>
                       <span className={urdu ? "font-urdu text-sm" : "font-semibold"}>{urdu ? cat.ur : cat.en}</span>
@@ -266,7 +292,8 @@ export function LibraryBookShowcase() {
                 <button
                   type="button"
                   onClick={() => setIsPreviewModalOpen(false)}
-                  className="rounded-full border border-white/10 p-2 text-white/70 hover:bg-white/10"
+                  className="rounded-lg border border-white/10 p-2 text-white/70 hover:bg-white/10"
+                  aria-label="Close modal"
                 >
                   <X className="h-4 w-4" />
                 </button>

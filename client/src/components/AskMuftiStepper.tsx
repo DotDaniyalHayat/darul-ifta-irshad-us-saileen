@@ -1,6 +1,20 @@
 import { useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, Lock, Mail, MessageCircle, Paperclip, Phone, Send, Shield } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Copy,
+  Lock,
+  Mail,
+  MessageCircle,
+  Paperclip,
+  Phone,
+  Search,
+  Send,
+  Shield,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "./SiteShell";
 
@@ -16,6 +30,16 @@ const CATEGORY_OPTIONS = [
   { id: "Contemporary", ur: "جدید عصری و فکری مسائل", en: "Contemporary & Modern Issues" },
 ];
 
+const STATUS_LABELS: Record<string, { ur: string; en: string }> = {
+  received: { ur: "موصول ہو گیا (تحقیق کے لیے قطار میں)", en: "Received (In review queue)" },
+  triaged: { ur: "ابتدائی جائزہ مکمل", en: "Initial triage completed" },
+  in_review: { ur: "مفتی صاحب کے زیرِ تحقیق", en: "Under Mufti review" },
+  clarification_needed: { ur: "مزید وضاحت درکار ہے", en: "Clarification needed" },
+  answered: { ur: "جواب تحریر ہو چکا ہے", en: "Answered" },
+  closed: { ur: "مکمل", en: "Closed" },
+  withdrawn: { ur: "واپس لیا گیا", en: "Withdrawn" },
+};
+
 export function AskMuftiStepper() {
   const { language } = useLanguage();
   const urdu = language === "ur";
@@ -30,8 +54,23 @@ export function AskMuftiStepper() {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [consentAgreed, setConsentAgreed] = useState(false);
   const [questionText, setQuestionText] = useState("");
+  const [attachmentNames, setAttachmentNames] = useState<string[]>([]);
   const [draftPrepared, setDraftPrepared] = useState<"email" | "whatsapp" | null>(null);
+
+  const [submittingQueue, setSubmittingQueue] = useState(false);
+  const [receipt, setReceipt] = useState<{ referenceCode: string; status: string; submittedAt: string } | null>(null);
+
+  const [lookupCode, setLookupCode] = useState("");
+  const [lookupLoading, setLookupLoading] = useState(false);
+  const [lookupError, setLookupError] = useState<string | null>(null);
+  const [lookupResult, setLookupResult] = useState<{
+    referenceCode: string;
+    status: string;
+    subject: string;
+    submittedAt: string;
+  } | null>(null);
 
   const selectedCategoryLabel = useMemo(() => {
     const match = CATEGORY_OPTIONS.find((item) => item.id === category);
@@ -39,7 +78,8 @@ export function AskMuftiStepper() {
   }, [category, urdu]);
 
   const structuredBody = useMemo(() => {
-    return [
+    const lines = [
+      ...(receipt ? [`Reference Code: ${receipt.referenceCode}`] : []),
       `Subject: ${subject.trim()}`,
       `Category: ${selectedCategoryLabel}`,
       `Inquirer: ${isAnonymous ? "Anonymous" : name.trim() || "Not provided"}`,
@@ -48,10 +88,14 @@ export function AskMuftiStepper() {
       "",
       "Question:",
       questionText.trim(),
+      ...(attachmentNames.length
+        ? ["", `Supporting attachments to attach manually: ${attachmentNames.join(", ")}`]
+        : []),
       "",
       "Note: If you have supporting documents or screenshots, please attach them directly when sending this message.",
-    ].join("\n");
-  }, [email, isAnonymous, name, phone, questionText, selectedCategoryLabel, subject]);
+    ];
+    return lines.join("\n");
+  }, [attachmentNames, email, isAnonymous, name, phone, questionText, receipt, selectedCategoryLabel, subject]);
 
   const mailtoUrl = useMemo(() => {
     return `mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent(`Fatwa request: ${subject.trim()}`)}&body=${encodeURIComponent(structuredBody)}`;
@@ -70,6 +114,10 @@ export function AskMuftiStepper() {
       toast.error(urdu ? "براہِ کرم اپنا نام درج کریں، یا 'پوشیدہ' منتخب کریں۔" : "Please enter your name or enable anonymous mode.");
       return;
     }
+    if (step === 2 && !consentAgreed) {
+      toast.error(urdu ? "براہِ کرم رابطے اور رازداری کی تصدیق کا خانہ منتخب کریں۔" : "Please confirm contact & confidentiality consent to continue.");
+      return;
+    }
     if (step === 3 && questionText.trim().length < 20) {
       toast.error(urdu ? "سوال کی تفصیل کم از کم 20 حروف پر مشتمل ہونی چاہیے۔" : "Question details must be at least 20 characters.");
       return;
@@ -79,6 +127,51 @@ export function AskMuftiStepper() {
 
   const handleBack = () => {
     setStep((prev) => Math.max(prev - 1, 1));
+  };
+
+  const handleRegisterInquiry = async () => {
+    if (submittingQueue || receipt) return;
+    setSubmittingQueue(true);
+    try {
+      const response = await fetch("/api/questions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          category,
+          subject: subject.trim(),
+          questionBody: questionText.trim(),
+          isAnonymous,
+          requesterName: isAnonymous ? null : name.trim(),
+          requesterEmail: email.trim() || null,
+          requesterPhone: phone.trim() || null,
+          preferredLanguage: language,
+        }),
+      });
+      const payload = (await response.json()) as {
+        referenceCode?: string;
+        status?: string;
+        submittedAt?: string;
+        error?: string;
+      };
+      if (!response.ok || !payload.referenceCode) {
+        toast.error(payload.error || (urdu ? "سوال رجسٹر نہیں ہو سکا۔" : "Could not register inquiry."));
+        return;
+      }
+      setReceipt({
+        referenceCode: payload.referenceCode,
+        status: payload.status || "received",
+        submittedAt: payload.submittedAt || new Date().toISOString(),
+      });
+      toast.success(
+        urdu
+          ? `حوالہ نمبر ${payload.referenceCode} جاری کر دیا گیا ہے`
+          : `Inquiry registered with reference ${payload.referenceCode}`,
+      );
+    } catch {
+      toast.error(urdu ? "سرور سے رابطہ نہیں ہو سکا۔ براہِ کرم ای میل یا واٹس ایپ استعمال کریں۔" : "Could not reach server. You can still send via email or WhatsApp.");
+    } finally {
+      setSubmittingQueue(false);
+    }
   };
 
   const handleOpenEmailDraft = (e: React.FormEvent) => {
@@ -95,6 +188,52 @@ export function AskMuftiStepper() {
     toast.success(urdu ? "واٹس ایپ پیغام تیار کر دیا گیا ہے" : "WhatsApp inquiry message opened");
   };
 
+  const handleCopyCode = async (code: string) => {
+    if (!navigator.clipboard?.writeText) return;
+    try {
+      await navigator.clipboard.writeText(code);
+      toast.success(urdu ? "حوالہ نمبر کاپی ہو گیا" : "Reference code copied");
+    } catch {
+      // Ignore clipboard failure
+    }
+  };
+
+  const handleTrackSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const cleaned = lookupCode.trim().toUpperCase();
+    if (!cleaned) return;
+    setLookupLoading(true);
+    setLookupError(null);
+    setLookupResult(null);
+    try {
+      const response = await fetch(`/api/questions/status?code=${encodeURIComponent(cleaned)}`);
+      const payload = (await response.json()) as {
+        referenceCode?: string;
+        status?: string;
+        subject?: string;
+        submittedAt?: string;
+        error?: string;
+      };
+      if (!response.ok || !payload.referenceCode) {
+        setLookupError(
+          payload.error ||
+            (urdu ? "اس حوالہ نمبر کا کوئی اندراج نہیں ملا۔" : "No inquiry matched that reference code."),
+        );
+        return;
+      }
+      setLookupResult({
+        referenceCode: payload.referenceCode,
+        status: payload.status || "received",
+        subject: payload.subject || "",
+        submittedAt: payload.submittedAt || "",
+      });
+    } catch {
+      setLookupError(urdu ? "صورتحال چیک کرنے میں دشواری پیش آئی۔" : "Unable to check status right now.");
+    } finally {
+      setLookupLoading(false);
+    }
+  };
+
   const resetForm = () => {
     setStep(1);
     setSubject("");
@@ -102,8 +241,11 @@ export function AskMuftiStepper() {
     setEmail("");
     setPhone("");
     setIsAnonymous(false);
+    setConsentAgreed(false);
     setQuestionText("");
+    setAttachmentNames([]);
     setDraftPrepared(null);
+    setReceipt(null);
   };
 
   return (
@@ -122,8 +264,8 @@ export function AskMuftiStepper() {
           </h2>
           <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#596C80] dark:text-white/70">
             {urdu
-              ? "اپنا مسئلہ ترتیب سے تحریر کریں اور سرکاری ای میل یا واٹس ایپ کے ذریعے دارالافتاء کو ارسال کریں۔"
-              : "Compose your question step by step, then send it directly to our official Darul Ifta email or WhatsApp desk."}
+              ? "اپنا مسئلہ ترتیب سے تحریر کریں، ٹریکنگ کوڈ حاصل کریں اور سرکاری ای میل یا واٹس ایپ کے ذریعے دارالافتاء کو ارسال کریں۔"
+              : "Compose your question step by step, register a tracking code, or send it directly via our official email or WhatsApp desk."}
           </p>
         </div>
 
@@ -149,7 +291,7 @@ export function AskMuftiStepper() {
                   : "text-[#586A7E] dark:text-white/70 hover:text-[#10223A] dark:hover:text-white"
               }`}
             >
-              {urdu ? "پہلے بھیجے گئے سوال پر رابطہ" : "Follow Up on an Inquiry"}
+              {urdu ? "حوالہ نمبر / سوال کی پیروی" : "Track & Follow Up"}
             </button>
           </div>
         </div>
@@ -288,6 +430,20 @@ export function AskMuftiStepper() {
                         />
                       </div>
                     </div>
+
+                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#D5CDC0] dark:border-white/15 bg-[#FCFAF5] dark:bg-white/[0.03] p-4 text-xs leading-relaxed text-[#405367] dark:text-white/80">
+                      <input
+                        type="checkbox"
+                        checked={consentAgreed}
+                        onChange={(e) => setConsentAgreed(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#D5CDC0] text-[#075A9B] focus:ring-[#075A9B]"
+                      />
+                      <span>
+                        {urdu
+                          ? "میں اس شرعی سوال کے سلسلے میں دارالافتاء سے رابطے اور رازداری کے اصولوں سے متفق ہوں۔"
+                          : "I agree to be contacted regarding this inquiry and acknowledge Darul Ifta confidentiality guidelines."}
+                      </span>
+                    </label>
                   </motion.div>
                 )}
 
@@ -318,13 +474,52 @@ export function AskMuftiStepper() {
                       />
                     </div>
 
-                    <div className="flex items-start gap-3 rounded-lg border border-dashed border-[#D5CDC0] dark:border-white/20 bg-[#FCFAF5] dark:bg-white/[0.03] p-4 text-xs leading-relaxed text-[#52627A] dark:text-white/75">
-                      <Paperclip className="mt-0.5 h-4 w-4 shrink-0 text-[#075A9B] dark:text-[#D1AC5B]" />
-                      <p>
-                        {urdu
-                          ? "معاہدہ، دستاویز یا تصویر منسلک کرنے کی ضرورت ہو تو اگلے مرحلے میں ای میل یا واٹس ایپ چیٹ کھول کر براہِ راست منسلک فرمائیں۔"
-                          : "If you need to attach a contract, document, or screenshot, attach it directly inside your email or WhatsApp chat after opening the draft in the next step."}
-                      </p>
+                    <div className="space-y-3 rounded-lg border border-dashed border-[#D5CDC0] dark:border-white/20 bg-[#FCFAF5] dark:bg-white/[0.03] p-4 text-xs leading-relaxed text-[#52627A] dark:text-white/75">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="flex items-start gap-2.5">
+                          <Paperclip className="mt-0.5 h-4 w-4 shrink-0 text-[#075A9B] dark:text-[#D1AC5B]" />
+                          <p>
+                            {urdu
+                              ? "معاہدہ، دستاویز یا تصویر منسلک کرنے کے لیے فائل منتخب کر کے یادداشت محفوظ کریں، پھر ای میل یا واٹس ایپ پر براہِ راست منسلک فرمائیں۔"
+                              : "Note supporting files below so they appear on your summary, then attach them directly inside your email or WhatsApp chat."}
+                          </p>
+                        </div>
+                        <label className="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-[#075A9B]/35 bg-white dark:bg-[#061830] px-3 py-1.5 font-sans text-[11px] font-semibold text-[#075A9B] dark:text-[#F3D794] transition hover:border-[#075A9B]">
+                          <Paperclip className="h-3.5 w-3.5" />
+                          <span>{urdu ? "فائل نوٹ کریں" : "Note Files"}</span>
+                          <input
+                            type="file"
+                            multiple
+                            className="sr-only"
+                            onChange={(e) => {
+                              const files = Array.from(e.target.files ?? []).map((file) => file.name);
+                              if (!files.length) return;
+                              setAttachmentNames((prev) => Array.from(new Set([...prev, ...files])));
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      </div>
+                      {attachmentNames.length > 0 && (
+                        <div className="flex flex-wrap gap-2 pt-1">
+                          {attachmentNames.map((fileName) => (
+                            <span
+                              key={fileName}
+                              className="inline-flex items-center gap-1.5 rounded border border-[#D1AC5B]/45 bg-white dark:bg-[#061830] px-2.5 py-1 font-mono text-[11px] text-[#10223A] dark:text-white"
+                            >
+                              <span className="max-w-[180px] truncate">{fileName}</span>
+                              <button
+                                type="button"
+                                onClick={() => setAttachmentNames((prev) => prev.filter((item) => item !== fileName))}
+                                aria-label={`Remove ${fileName}`}
+                                className="text-[#7B8B9C] hover:text-[#10223A] dark:hover:text-white"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </motion.div>
                 )}
@@ -337,8 +532,47 @@ export function AskMuftiStepper() {
                     exit={{ opacity: 0, x: urdu ? 20 : -20 }}
                     className="space-y-5"
                   >
+                    {receipt && (
+                      <motion.div
+                        initial={{ opacity: 0, scale: 0.97 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        transition={{ duration: 0.22 }}
+                        className="rounded-xl border border-[#1E7246]/50 bg-[#F2F7F4] dark:bg-[#1E7246]/15 p-4 text-xs leading-relaxed text-[#1F4E35] dark:text-[#A9DFBF]"
+                        role="status"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <div className="flex items-center gap-2">
+                            <motion.span
+                              initial={{ scale: 0.6 }}
+                              animate={{ scale: 1 }}
+                              transition={{ type: "spring", stiffness: 320, damping: 18 }}
+                              className="inline-flex"
+                            >
+                              <CheckCircle2 className="h-4 w-4 shrink-0" />
+                            </motion.span>
+                            <span className="font-bold text-sm">
+                              {urdu ? "سوال ڈیسک میں محفوظ ہو گیا" : "Inquiry Registered in Queue"}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleCopyCode(receipt.referenceCode)}
+                            className="inline-flex items-center gap-1.5 rounded border border-[#1E7246]/40 bg-white/80 dark:bg-[#061830] px-2.5 py-1 font-mono font-bold text-[#10223A] dark:text-white"
+                          >
+                            <span>{receipt.referenceCode}</span>
+                            <Copy className="h-3 w-3" />
+                          </button>
+                        </div>
+                        <p className="mt-1.5">
+                          {urdu
+                            ? "اس حوالہ نمبر کو محفوظ رکھیں۔ آپ 'حوالہ نمبر / سوال کی پیروی' ٹیب سے اس کا اسٹیٹس دیکھ سکتے ہیں، یا ای میل/واٹس ایپ پر بھی بھیج سکتے ہیں۔"
+                            : "Save this reference code to track review status under 'Track & Follow Up'. You may also send this prepared inquiry via email or WhatsApp below."}
+                        </p>
+                      </motion.div>
+                    )}
+
                     {draftPrepared && (
-                      <div className="rounded-xl border-l-4 border-[#1E7246] bg-[#F2F7F4] dark:bg-[#1E7246]/15 p-4 text-xs leading-relaxed text-[#1F4E35] dark:text-[#A9DFBF]" role="status">
+                      <div className="rounded-xl border border-[#1E7246]/50 bg-[#F2F7F4] dark:bg-[#1E7246]/15 p-4 text-xs leading-relaxed text-[#1F4E35] dark:text-[#A9DFBF]" role="status">
                         <p className="font-bold text-sm">
                           {draftPrepared === "email"
                             ? (urdu ? "ای میل کا مسودہ تیار ہو گیا ہے" : "Your email draft is ready")
@@ -346,8 +580,8 @@ export function AskMuftiStepper() {
                         </p>
                         <p className="mt-1">
                           {urdu
-                            ? "آپ کا سوال صرف اس وقت موصول ہوگا جب آپ ای میل یا واٹس ایپ میں پیغام ارسال کریں گے۔"
-                            : "Your request is received only after you send that email or WhatsApp message."}
+                            ? "آپ کا سوال ای میل یا واٹس ایپ میں پیغام ارسال کرنے پر موصول ہوگا۔"
+                            : "Your message is transmitted once you send that email or WhatsApp message."}
                         </p>
                       </div>
                     )}
@@ -382,8 +616,8 @@ export function AskMuftiStepper() {
                       <Shield className="h-4 w-4 shrink-0" />
                       <span>
                         {urdu
-                          ? "ای میل یا واٹس ایپ بھیجنے کے لیے نیچے دیے گئے بٹن استعمال کریں؛ جواب متعلقہ مفتی صاحب کی تحقیق کے بعد دیا جاتا ہے۔"
-                          : "Use either official dispatch option below to send your question directly; guidance is reviewed individually by a qualified Mufti."}
+                          ? "سوال کا حوالہ نمبر حاصل کرنے کے لیے اندراج کریں یا براہِ راست ای میل / واٹس ایپ سے ارسال کریں۔"
+                          : "Register your inquiry to generate a tracking code, or dispatch directly via Email or WhatsApp."}
                       </span>
                     </div>
                   </motion.div>
@@ -412,27 +646,42 @@ export function AskMuftiStepper() {
                     <ArrowRight className="h-4 w-4" />
                   </button>
                 ) : (
-                  <div className="flex flex-wrap items-center gap-3">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     <button
                       type="button"
                       onClick={resetForm}
-                      className="rounded-lg border border-[#D5CDC0] dark:border-white/20 px-4 py-2.5 text-xs font-semibold text-[#52627A] dark:text-white/75 hover:bg-black/5 dark:hover:bg-white/10"
+                      className="rounded-lg border border-[#D5CDC0] dark:border-white/20 px-3.5 py-2.5 text-xs font-semibold text-[#52627A] dark:text-white/75 hover:bg-black/5 dark:hover:bg-white/10"
                     >
                       {urdu ? "نیا سوال لکھیں" : "Reset"}
                     </button>
+                    {!receipt && (
+                      <button
+                        type="button"
+                        disabled={submittingQueue}
+                        onClick={handleRegisterInquiry}
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#075A9B] bg-[#075A9B] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#064A80] disabled:opacity-60"
+                      >
+                        <CheckCircle2 className="h-4 w-4" />
+                        <span>
+                          {submittingQueue
+                            ? (urdu ? "محفوظ ہو رہا ہے..." : "Registering...")
+                            : (urdu ? "حوالہ نمبر حاصل کریں" : "Register & Get Code")}
+                        </span>
+                      </button>
+                    )}
                     <a
                       href={whatsappUrl}
                       target="_blank"
                       rel="noreferrer"
                       onClick={handleOpenWhatsAppDraft}
-                      className="inline-flex items-center gap-2 rounded-lg border border-[#1E7246] bg-[#1E7246] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#175B37]"
+                      className="inline-flex items-center gap-2 rounded-lg border border-[#1E7246] bg-[#1E7246] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#175B37]"
                     >
                       <MessageCircle className="h-4 w-4" />
                       <span>{urdu ? "واٹس ایپ پر بھیجیں" : "Send via WhatsApp"}</span>
                     </a>
                     <button
                       type="submit"
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#D1AC5B] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-[#06152E] shadow-lg transition hover:bg-[#E4C77F]"
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#D1AC5B] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[#06152E] shadow-lg transition hover:bg-[#E4C77F]"
                     >
                       <Send className="h-4 w-4" />
                       <span>{urdu ? "ای میل مسودہ کھولیں" : "Open Email Draft"}</span>
@@ -447,13 +696,54 @@ export function AskMuftiStepper() {
         {activeTab === "followup" && (
           <div className="mt-8 rounded-2xl border border-[#D7CEC0] dark:border-white/10 bg-white dark:bg-[#071F3D] p-6 sm:p-10 shadow-[0_20px_50px_rgba(4,18,38,0.08)] text-[#10223A] dark:text-white" dir={urdu ? "rtl" : "ltr"}>
             <h3 className={`text-2xl font-bold ${urdu ? "font-urdu" : "font-display"}`}>
-              {urdu ? "اپنے سوال کی تازہ صورتحال معلوم کریں" : "Follow Up With the Darul Ifta Desk"}
+              {urdu ? "اپنے سوال کی تازہ صورتحال معلوم کریں" : "Track Reference Code or Follow Up"}
             </h3>
             <p className="mt-2 text-sm leading-relaxed text-[#596C80] dark:text-white/70">
               {urdu
-                ? "اگر آپ نے پہلے ای میل یا واٹس ایپ پر سوال ارسال کیا تھا تو اسی سلسلے یا اپنے نام و تاریخ کے ساتھ براہِ راست درج ذیل سرکاری ذرائع پر رابطہ کریں۔"
-                : "If you already sent an inquiry by email or WhatsApp, reply to the same thread or contact our desk directly with your name and inquiry date."}
+                ? `اگر آپ کو دارالافتاء کا حوالہ نمبر (مثلاً DI-${new Date().getFullYear()}-...) موصول ہوا ہے تو نیچے اسٹیٹس دیکھیں، یا ای میل اور واٹس ایپ پر رابطہ فرمائیں۔`
+                : `Enter your inquiry reference code (e.g., DI-${new Date().getFullYear()}-...) below to check status, or contact our desk directly.`}
             </p>
+
+            <form onSubmit={handleTrackSubmit} className="mt-5 flex flex-col gap-3 sm:flex-row">
+              <div className="flex flex-1 items-center gap-2 rounded-lg border border-[#D5CDC0] dark:border-white/20 bg-[#FCFAF5] dark:bg-[#061830] px-3.5 py-2.5">
+                <Search className="h-4 w-4 text-[#075A9B] dark:text-[#D1AC5B]" />
+                <input
+                  type="text"
+                  value={lookupCode}
+                  onChange={(e) => setLookupCode(e.target.value)}
+                  placeholder={`DI-${new Date().getFullYear()}-XXXXXX`}
+                  aria-label={urdu ? "حوالہ نمبر درج کریں" : "Enter reference code"}
+                  className="w-full bg-transparent font-mono text-sm uppercase outline-none"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={lookupLoading}
+                className="rounded-lg bg-[#075A9B] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#064A80] disabled:opacity-60"
+              >
+                {lookupLoading ? (urdu ? "تلاش..." : "Checking...") : (urdu ? "اسٹیٹس دیکھیں" : "Check Status")}
+              </button>
+            </form>
+
+            {lookupError && (
+              <p className="mt-3 font-sans text-xs font-medium text-[#B45309] dark:text-[#FBBF24]" role="status">
+                {lookupError}
+              </p>
+            )}
+
+            {lookupResult && (
+              <div className="mt-4 rounded-xl border border-[#D1AC5B]/45 bg-[#FCFAF5] dark:bg-white/5 p-4 text-xs" role="status">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono font-bold text-[#075A9B] dark:text-[#F3D794]">
+                    {lookupResult.referenceCode}
+                  </span>
+                  <span className="font-semibold text-[#1E7246] dark:text-[#78C99B]">
+                    {STATUS_LABELS[lookupResult.status]?.[urdu ? "ur" : "en"] || lookupResult.status}
+                  </span>
+                </div>
+                <p className="mt-2 font-sans text-sm font-semibold">{lookupResult.subject}</p>
+              </div>
+            )}
 
             <div className="mt-6 grid gap-4 sm:grid-cols-3">
               <a

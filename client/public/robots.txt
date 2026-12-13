@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /scholars/admin
+Disallow: /daily-posts/admin
+Disallow: /api/
+
+Sitemap: https://daruliftairshadussaileen.vercel.app/sitemap.xml

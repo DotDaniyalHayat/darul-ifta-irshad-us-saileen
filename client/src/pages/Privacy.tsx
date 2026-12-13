@@ -70,6 +70,18 @@ export default function Privacy() {
                   : "For inquiries regarding data protection or request modifications, please contact Darul Ifta at ask.darulifa.irshadussaaileen@gmail.com."}
               </p>
             </section>
+
+            {/* Section 5 */}
+            <section className="rounded-xl border border-[#D7C08A] bg-[#FFFDF8] dark:bg-[#0B233F] p-6 shadow-sm">
+              <h3 className="font-display text-xl text-[#0B345B] dark:text-[#F0D08A] mb-3">
+                {urdu ? "5. مرکزی مقام کا نقشہ اور گوگل پرائیویسی پالیسی" : "5. Interactive Map & Google Privacy Policy"}
+              </h3>
+              <p className={urdu ? "font-urdu text-lg leading-loose" : "text-sm leading-6 text-slate-700 dark:text-slate-300"}>
+                {urdu
+                  ? "مرکزی پتے کا نقشہ دکھانے کے لیے گوگل میپس کی خدمات استعمال کی جاتی ہیں جو گوگل کی پرائیویسی پالیسی کے تحت کام کرتی ہیں۔"
+                  : "Embedded interactive campus maps are served via Google Maps Platform and are governed by Google's Privacy Policy."}
+              </p>
+            </section>
           </div>
         </div>
       </main>

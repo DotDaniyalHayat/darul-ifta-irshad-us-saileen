@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import { createDailyPostStorageKey, inMemoryStorage, storagePut } from "./storage";
 import { createDailyPost, createDailyPostCategory, deleteDailyPost, deleteDailyPostCategory, duplicateDailyPost, getAdminDailyPost, getPublicDailyPost, getWhatsappChannelImportSettings, importWhatsappChannelPost, listAdminDailyPostCategories, listAdminDailyPosts, listPublicDailyPostCategories, listPublicDailyPosts, listRelatedPublicDailyPosts, listWhatsappChannelImportHistory, parseDailyPostCategoryInput, parseDailyPostInput, parseWhatsappImportInput, recordWhatsappImportFailure, updateDailyPost, updateDailyPostCategory, updateWhatsappChannelImportSettings } from "./dailyPosts";
 import { getInstitutionalDateStatus } from "./institutionalDate";
+import { getPublicQuestionStatus, parseQuestionInput, submitPublicQuestion } from "./questions";
 import { createScholar, deleteScholar, getPublishedScholar, getScholarById, listAllScholars, listPublishedScholars, parseScholarInput, updateScholar } from "./scholars";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -303,6 +304,35 @@ export function createScholarApi({ serverless = false }: { serverless?: boolean 
       return res.status(204).end();
     } catch {
       return res.status(503).json({ error: "Daily Post categories are temporarily unavailable." });
+    }
+  });
+
+  api.post("/api/questions", async (req, res) => {
+    const parsed = parseQuestionInput(req.body);
+    if ("error" in parsed) {
+      return res.status(400).json({ error: parsed.error });
+    }
+    try {
+      const receipt = await submitPublicQuestion(parsed);
+      return res.status(201).json(receipt);
+    } catch {
+      return res.status(503).json({ error: "Your inquiry could not be saved at this time." });
+    }
+  });
+
+  api.get("/api/questions/status", async (req, res) => {
+    res.setHeader("Cache-Control", "no-store");
+    const code = typeof req.query.code === "string" ? req.query.code : "";
+    if (!code.trim()) {
+      return res.status(400).json({ error: "Provide an inquiry reference code." });
+    }
+    try {
+      const record = await getPublicQuestionStatus(code);
+      return record
+        ? res.json(record)
+        : res.status(404).json({ error: "No inquiry matched that reference code." });
+    } catch {
+      return res.status(503).json({ error: "Inquiry tracking is temporarily unavailable." });
     }
   });
 

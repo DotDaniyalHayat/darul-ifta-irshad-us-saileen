@@ -58,7 +58,7 @@ export default function ScholarProfile() {
               <ProfileList title={urdu ? "تخصصات" : "Areas of expertise"} items={scholar.areasOfExpertise} language={language} />
               <ProfileList title={urdu ? "دارالافتاء میں ذمہ داریاں" : "Responsibilities at the Darul Ifta"} items={scholar.responsibilities} language={language} />
               <ProfileList title={urdu ? "علمی خدمات اور رہنمائی" : "Services and guidance"} items={scholar.services} language={language} />
-              {scholar.additionalInformation && <section className="border-l-4 border-[#C89C46] bg-white p-6 shadow-[0_10px_28px_rgba(29,43,66,.06)] dark:bg-[#071F3D]"><p className={urdu ? "font-urdu text-xl leading-loose text-[#273951] dark:text-[#D9E6F7]" : "font-sans text-base leading-8 text-[#273951] dark:text-[#D9E6F7]"}>{scholar.additionalInformation[language]}</p></section>}
+              {scholar.additionalInformation && <section className="border border-[#C89C46]/55 bg-white p-6 shadow-[0_10px_28px_rgba(29,43,66,.06)] dark:bg-[#071F3D]"><p className={urdu ? "font-urdu text-xl leading-loose text-[#273951] dark:text-[#D9E6F7]" : "font-sans text-base leading-8 text-[#273951] dark:text-[#D9E6F7]"}>{scholar.additionalInformation[language]}</p></section>}
             </article>
             <aside className="fatwa-actions-panel h-fit">
               <p className="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-[#6C7B90] dark:text-[#9CB0CA]">{urdu ? "پروفائل" : "Profile"}</p>

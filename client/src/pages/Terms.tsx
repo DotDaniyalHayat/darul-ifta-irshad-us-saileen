@@ -70,6 +70,18 @@ export default function Terms() {
                   : "Darul Ifta reserves the right to update these terms as needed. For any questions regarding terms or Fatwa verification, please email ask.darulifa.irshadussaaileen@gmail.com."}
               </p>
             </section>
+
+            {/* Section 5 */}
+            <section className="rounded-xl border border-[#D7C08A] bg-[#FFFDF8] dark:bg-[#0B233F] p-6 shadow-sm">
+              <h3 className="font-display text-xl text-[#0B345B] dark:text-[#F0D08A] mb-3">
+                {urdu ? "5. نقشہ جاتی سہولت اور گوگل میپس شرائط" : "5. Campus Map & Google Maps Terms"}
+              </h3>
+              <p className={urdu ? "font-urdu text-lg leading-loose" : "text-sm leading-6 text-slate-700 dark:text-slate-300"}>
+                {urdu
+                  ? "اس ویب سائٹ پر دارالافتاء کا مقام دکھانے کے لیے گوگل میپس پلیٹ فارم استعمال کیا گیا ہے، جس کا استعمال گوگل میپس کے صارف شرائطِ استعمال (Google Maps End User Terms) کے تابع ہے۔"
+                  : "This website integrates Google Maps Platform features to display the Karachi campus location and is subject to the Google Maps/Google Earth Additional Terms of Service."}
+              </p>
+            </section>
           </div>
         </div>
       </main>

@@ -41,6 +41,7 @@ import { QuickSearchModal } from "./QuickSearchModal";
 import { SmoothScroll } from "./SmoothScroll";
 
 const officialLogo = "/manus-storage/darul-ifta-logo-transparent_c2993680.png";
+const letterheadLogo = "/logo-transparent.png";
 const onlineBayanUrl = "https://faisal-hayat.mixlr.com/events/5246475?utm_source=new_broadcast_alert&utm_medium=email&utm_campaign=alert";
 const whatsappChannelUrl = "https://whatsapp.com/channel/0029VaCc5dK7T8bclVGHu20Q";
 const youtubeChannelUrl = "https://www.youtube.com/@MuftiFaisalHayat";
@@ -111,29 +112,31 @@ function InstitutionalLetterhead() {
   return (
     <div className="institutional-letterhead">
       <div className="letterhead-grid">
-        <div className="letterhead-english" lang="en">
+        <div className="letterhead-english" lang="en" dir="ltr">
           <p className="letterhead-english-name">Darul Ifta <span>Irshad-us-Saileen</span><small>Karachi</small></p>
           <p className="letterhead-address letterhead-address-en">Al-Mujeeb Garden A-31, Model Colony, Karachi</p>
         </div>
 
         <Link href="/" className="letterhead-logo-link" aria-label="Darul Ifta Irshad-us-Saileen home">
           <span className="letterhead-logo-frame">
-            <img src={officialLogo} alt="Darul Ifta Irshad-us-Saileen official logo" className="letterhead-logo" />
+            <img
+              src={letterheadLogo}
+              alt="Darul Ifta Irshad-us-Saileen official logo"
+              width={842}
+              height={532}
+              decoding="async"
+              fetchPriority="high"
+              className="letterhead-logo h-24 md:h-28 lg:h-32 w-auto object-contain mix-blend-multiply dark:mix-blend-normal"
+            />
           </span>
-          <span className="letterhead-logo-caption" aria-hidden="true">Darul Ifta<br />Irshad-us-Saileen</span>
+          <span className="letterhead-logo-caption text-[10px] leading-[15.2px]">Darul Ifta Irshad-us-Saileen</span>
         </Link>
 
         <div className="letterhead-urdu" lang="ur" dir="rtl">
-          <p className="letterhead-urdu-name">
-            <span className="letterhead-urdu-accessible-text">دارالافتاء ارشاد السائلین کراچی</span>
-            <img
-              src="/manus-storage/masthead-urdu-calligraphy-reference_da060155.png"
-              alt=""
-              aria-hidden="true"
-              className="letterhead-urdu-calligraphy-image"
-            />
-          </p>
-          <p className="letterhead-address letterhead-address-ur">المجیب گارڈن اے-31 ماڈل کالونی کراچی</p>
+          <h2 lang="ur" dir="rtl" className="letterhead-urdu-name text-[29.24px] text-center leading-[60.316px]">
+            دار الافتاء ارشاد السائلین کراچی
+          </h2>
+          <p lang="ur" dir="rtl" className="letterhead-address letterhead-address-ur text-[13px] leading-[15.4px]">المجیب گارڈن اے-31 ماڈل کالونی کراچی</p>
         </div>
       </div>
       <span className="letterhead-baseline" aria-hidden="true" />

@@ -754,8 +754,8 @@ export default function SiteShell({ children }: { children: ReactNode }) {
               >
                 {!isExpanded ? (
                   <div className="flex items-center justify-between gap-3">
-                    <Link href="/" className="flex items-center gap-2.5 transition active:scale-95" onClick={() => setIsExpanded(false)}>
-                      <img src={officialLogo} alt="" className="h-6 w-6 object-contain drop-shadow" />
+                    <Link href="/" className="flex min-w-0 items-center gap-2.5 transition active:scale-95" onClick={() => setIsExpanded(false)}>
+                      <img src={officialLogo} alt="" className="h-10 w-auto shrink-0 object-contain drop-shadow sm:h-11" />
                       <span className={`text-white truncate max-w-[195px] sm:max-w-xs ${urdu ? "urdu-nav py-0.5 font-semibold" : "font-sans text-xs font-bold tracking-wide"}`}>
                         {language === "ur" ? "دارالافتاء ارشاد السائلین" : "Darul Ifta Irshad-us-Saileen"}
                       </span>

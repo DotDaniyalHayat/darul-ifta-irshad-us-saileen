@@ -99,16 +99,16 @@ function IslamicDate() {
         <CalendarDays className="h-5 w-5" />
       </div>
       <div>
-        <p className="font-sans text-[10px] font-bold uppercase tracking-[0.15em] text-[#4A6282] dark:text-[#93C5FD]">
+        <p className={urdu ? "urdu-label font-semibold text-[#4A6282] dark:text-[#93C5FD]" : "font-sans text-[10px] font-bold uppercase tracking-[0.15em] text-[#4A6282] dark:text-[#93C5FD]"}>
           {urdu ? "کراچی کی اسلامی تاریخ" : "Karachi Islamic date"}
         </p>
-        <p className={urdu ? "mt-1 font-urdu text-xl leading-9 text-[#172B45] dark:text-white" : "mt-1 font-display text-xl text-[#172B45] dark:text-white"}>
+        <p className={urdu ? "mt-1 urdu-h3 text-[#172B45] dark:text-white" : "mt-1 font-display text-xl text-[#172B45] dark:text-white"}>
           {date || (urdu ? "تاریخ ہم آہنگ کی جا رہی ہے" : "Synchronizing date")}
         </p>
-        <p className="mt-1 font-sans text-xs text-[#4A6282] dark:text-white/65">
+        <p className={urdu ? "mt-1 urdu-label text-[#4A6282] dark:text-white/70" : "mt-1 font-sans text-xs text-[#4A6282] dark:text-white/65"}>
           {gregorian ? `${gregorian} · ${urdu ? "کراچی" : "Karachi"}` : urdu ? "کراچی · ایشیا/کراچی" : "Karachi · Asia/Karachi"}
         </p>
-        <p className="mt-1 font-sans text-[10px] leading-4 text-[#4A6282]/85 dark:text-white/55">
+        <p className={urdu ? "mt-1 urdu-label text-[#4A6282]/90 dark:text-white/60" : "mt-1 font-sans text-[10px] leading-4 text-[#4A6282]/85 dark:text-white/55"}>
           {status
             ? urdu
               ? `مغرب کے بعد تبدیلی · ${maghribTime}`
@@ -122,17 +122,17 @@ function IslamicDate() {
             : "Retrying verification"}
         </p>
         {sourceState === "source_mismatch" && (
-          <p className="mt-1 font-sans text-[10px] leading-4 text-[#2878D0] dark:text-[#93C5FD]">
+          <p className={urdu ? "mt-1 urdu-label text-[#2878D0] dark:text-[#93C5FD]" : "mt-1 font-sans text-[10px] leading-4 text-[#2878D0] dark:text-[#93C5FD]"}>
             {urdu ? "تاریخ کا فرق درج کر لیا گیا ہے" : "Date discrepancy logged"}
           </p>
         )}
         {sourceState === "manual_override" && (
-          <p className="mt-1 font-sans text-[10px] leading-4 text-[#123B66] dark:text-[#DCEBFA]">
+          <p className={urdu ? "mt-1 urdu-label text-[#123B66] dark:text-[#DCEBFA]" : "mt-1 font-sans text-[10px] leading-4 text-[#123B66] dark:text-[#DCEBFA]"}>
             {urdu ? "ادارتی تاریخ کا فیصلہ نافذ ہے" : "Official date decision applied"}
           </p>
         )}
         {failed && status && (
-          <p className="mt-1 font-sans text-[10px] leading-4 text-[#2878D0] dark:text-[#93C5FD]">
+          <p className={urdu ? "mt-1 urdu-label text-[#2878D0] dark:text-[#93C5FD]" : "mt-1 font-sans text-[10px] leading-4 text-[#2878D0] dark:text-[#93C5FD]"}>
             {urdu ? "آخری تصدیق شدہ تاریخ دکھائی جا رہی ہے" : "Showing the last verified date"}
           </p>
         )}
@@ -198,7 +198,7 @@ function LatestDailyPosts() {
             <AppleScrollReveal key={post.id} delay={idx * 0.05} y={14}>
               <article className="liquid-glass liquid-card-interactive liquid-specular-track flex h-full min-h-[280px] flex-col justify-between rounded-2xl border border-[#2878D0]/22 dark:border-white/15 p-6">
                 <div>
-                  <div className="flex items-center justify-between gap-3 text-[11px] font-bold uppercase tracking-wider text-[#2878D0] dark:text-[#93C5FD]">
+                  <div className={`flex items-center justify-between gap-3 text-[#2878D0] dark:text-[#93C5FD] ${urdu ? "urdu-label font-semibold" : "text-[11px] font-bold uppercase tracking-wider"}`}>
                     <span>
                       {post.category
                         ? urdu
@@ -208,17 +208,17 @@ function LatestDailyPosts() {
                         ? "عمومی"
                         : "General"}
                     </span>
-                    <span className="font-mono text-xs text-[#4A6282] dark:text-white/60">{date(post.publishedAt)}</span>
+                    <span className={`text-[#4A6282] dark:text-white/60 ${urdu ? "urdu-label" : "font-mono text-xs"}`}>{date(post.publishedAt)}</span>
                   </div>
 
-                  <h3 className={`mt-4 text-2xl font-bold text-[#172B45] dark:text-white ${
-                    urdu ? "font-urdu leading-snug" : "font-display"
+                  <h3 className={`mt-4 font-bold text-[#172B45] dark:text-white ${
+                    urdu ? "urdu-h3" : "font-display text-2xl"
                   }`}>
                     {local(post, "title")}
                   </h3>
 
-                  <p className={`mt-3 line-clamp-3 text-sm leading-relaxed text-[#4A6282] dark:text-white/75 ${
-                    urdu ? "font-urdu text-base leading-8" : "font-sans"
+                  <p className={`mt-3 line-clamp-3 pb-1 text-[#4A6282] dark:text-white/75 ${
+                    urdu ? "urdu-body" : "font-sans text-sm leading-relaxed"
                   }`}>
                     {local(post, "excerpt")}
                   </p>
@@ -226,7 +226,7 @@ function LatestDailyPosts() {
 
                 <Link
                   href={`/daily-posts/${post.slug}`}
-                  className="apple-press-btn mt-6 inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-wider text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0]"
+                  className={`apple-press-btn mt-6 inline-flex items-center gap-2 text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0] ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-wider"}`}
                 >
                   <span>{urdu ? "مکمل مطالعہ فرمائیں" : "Read Full Post"}</span>
                   <ArrowUpRight className="h-4 w-4" />
@@ -389,7 +389,7 @@ export default function Home() {
               backgroundSize: "320px",
             }}
           />
-          <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-[48%] opacity-75 lg:block" aria-hidden="true">
+          <div className={`pointer-events-none absolute inset-y-0 hidden w-[48%] opacity-75 lg:block ${urdu ? "left-0" : "right-0"}`} aria-hidden="true">
             <Suspense fallback={null}>
               <GeometricStarScene />
             </Suspense>
@@ -408,24 +408,19 @@ export default function Home() {
               transition={{ duration: prefersReducedMotion ? 0.01 : 0.58, ease: APPLE_EASE }}
               className="hero-copy max-w-3xl"
             >
-              <div className="hero-kicker">
-                <span className="h-px w-8 bg-[#93C5FD]" />
-                <span>{urdu ? "کراچی، پاکستان" : "KARACHI, PAKISTAN"}</span>
-              </div>
-
               <div className="hero-text-stack">
-                <p className="hero-bismillah">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
-                <p className="hero-urdu-identity">دار الإفتاء إرشاد السائلين کراچی</p>
-                <h1 className="hero-english-identity font-display text-white">
+                <p className="hero-bismillah" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>
+                <p className="hero-urdu-identity" lang="ur" dir="rtl">دار الإفتاء إرشاد السائلين کراچی</p>
+                <h1 className="hero-english-identity font-display text-white" lang="en" dir="ltr">
                   Darul Ifta Irshad us Saileen<br />
                   <span>Karachi</span>
                 </h1>
-                <p className={`mt-1 text-xl text-[#DCEBFA] ${urdu ? "font-urdu" : "font-sans text-base sm:text-lg tracking-wide"}`}>
+                <p className={`mt-1 text-[#DCEBFA] ${urdu ? "urdu-h3" : "font-sans text-base sm:text-lg tracking-wide"}`}>
                   {urdu ? "شرعی مسائل کا مستند اور بااعتماد حل" : "Authentic Islamic Guidance for Modern Challenges"}
                 </p>
               </div>
 
-              <p className={urdu ? "hero-support-copy font-urdu text-xl leading-loose text-white/88" : "hero-support-copy font-sans text-base leading-8 text-white/84"}>
+              <p className={urdu ? "hero-support-copy urdu-body text-white/90" : "hero-support-copy font-sans text-base leading-8 text-white/84"}>
                 {urdu
                   ? "قرآن و سنت کی روشنی میں شرعی رہنمائی اور اسلامی تعلیمات کی خدمت — تحقیق، احتیاط اور ذمہ داری کے ساتھ۔"
                   : "Providing authentic Islamic guidance based on the Qur’an and Sunnah — with care, clarity, and scholarly responsibility."}
@@ -444,21 +439,21 @@ export default function Home() {
                     value={heroSearch}
                     onChange={(e) => setHeroSearch(e.target.value)}
                     placeholder={TYPING_QUERIES[placeholderIndex]}
-                    className="relative z-10 w-full bg-transparent font-sans text-sm text-white outline-none placeholder:text-white/55"
+                    className={`relative z-10 w-full bg-transparent text-white outline-none placeholder:text-white/55 ${urdu ? "urdu-body py-1" : "font-sans text-sm"}`}
                   />
                   <motion.button
                     type="submit"
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
                     transition={APPLE_SPRING_TACTILE}
-                    className="apple-press-btn relative z-10 inline-flex items-center gap-1.5 rounded-xl bg-[#2878D0] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#1E66B8]"
+                    className={`apple-press-btn relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#2878D0] text-white transition hover:bg-[#1E66B8] ${urdu ? "urdu-btn px-5 py-1.5 font-semibold" : "px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider"}`}
                   >
                     <span>{urdu ? "تلاش" : "Search"}</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className={`h-3.5 w-3.5 ${urdu ? "rotate-180" : ""}`} />
                   </motion.button>
                 </div>
 
                 {/* Popular Shortcut Chips */}
-                <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-white/75">
+                <div className={`mt-3 flex flex-wrap items-center gap-2 text-white/75 ${urdu ? "urdu-label" : "text-xs"}`}>
                   <span className="font-semibold text-[#93C5FD]">{urdu ? "مقبول:" : "Popular:"}</span>
                   {POPULAR_TAGS.map((tag, idx) => (
                     <motion.button
@@ -468,7 +463,7 @@ export default function Home() {
                       whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
                       transition={APPLE_SPRING_TACTILE}
                       onClick={() => setLocation(`/fatawa?q=${encodeURIComponent(tag.q)}`)}
-                      className="apple-press-btn rounded-lg border border-white/20 bg-[#0A192F]/75 backdrop-blur-md px-2.5 py-1 text-xs text-white/88 transition hover:border-[#60A5FA] hover:text-[#DCEBFA]"
+                      className={`apple-press-btn rounded-lg border border-white/20 bg-[#0A192F]/75 backdrop-blur-md px-3 py-1 text-white/88 transition hover:border-[#60A5FA] hover:text-[#DCEBFA] ${urdu ? "urdu-label" : "text-xs"}`}
                     >
                       {urdu ? tag.ur : tag.en}
                     </motion.button>
@@ -479,18 +474,18 @@ export default function Home() {
               {/* Institutional Trust Strip */}
               <div className="mt-8 grid max-w-xl grid-cols-3 gap-4 border-t border-white/18 pt-6">
                 <div>
-                  <p className="font-mono text-2xl font-bold text-[#DCEBFA]">
+                  <p className="font-mono text-2xl font-bold text-[#DCEBFA]" dir="ltr">
                     <AnimatedNumber value={FATAWA.length} />
                   </p>
-                  <p className="text-xs text-white/75">{urdu ? "مصدقہ پی ڈی ایف فتاویٰ" : "Verified PDF Fatawa"}</p>
+                  <p className={urdu ? "urdu-label text-white/80" : "text-xs text-white/75"}>{urdu ? "مصدقہ پی ڈی ایف فتاویٰ" : "Verified PDF Fatawa"}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-2xl font-bold text-[#DCEBFA]">{Math.max(scholars.length, 1)}</p>
-                  <p className="text-xs text-white/75">{urdu ? "نگراں مفتیانِ کرام" : "Published Mufti Supervision"}</p>
+                  <p className="font-mono text-2xl font-bold text-[#DCEBFA]" dir="ltr">{Math.max(scholars.length, 1)}</p>
+                  <p className={urdu ? "urdu-label text-white/80" : "text-xs text-white/75"}>{urdu ? "نگراں مفتیانِ کرام" : "Published Mufti Supervision"}</p>
                 </div>
                 <div>
-                  <p className="font-mono text-2xl font-bold text-[#DCEBFA]">{urdu ? "فقہِ حنفی" : "Hanafi Fiqh"}</p>
-                  <p className="text-xs text-white/75">{urdu ? "قرآن و سنت · کراچی" : "Qur'an & Sunnah · Karachi"}</p>
+                  <p className={urdu ? "urdu-h3 font-bold text-[#DCEBFA]" : "font-mono text-2xl font-bold text-[#DCEBFA]"}>{urdu ? "فقہِ حنفی" : "Hanafi Fiqh"}</p>
+                  <p className={urdu ? "urdu-label text-white/80" : "text-xs text-white/75"}>{urdu ? "قرآن و سنت · کراچی" : "Qur'an & Sunnah · Karachi"}</p>
                 </div>
               </div>
 
@@ -571,8 +566,8 @@ export default function Home() {
                   className="h-[410px] w-full object-cover"
                 />
               </div>
-              <div className="liquid-glass-dark absolute -bottom-6 -right-3 max-w-[240px] rounded-2xl border border-[#93C5FD]/35 p-5 text-white shadow-2xl sm:-right-7">
-                <p className={urdu ? "font-urdu text-xl leading-9 text-[#DCEBFA]" : "font-display text-lg leading-7 text-[#DCEBFA]"}>
+              <div className="liquid-glass-dark absolute -bottom-6 -right-3 max-w-[260px] rounded-2xl border border-[#93C5FD]/35 p-5 text-white shadow-2xl sm:-right-7">
+                <p className={urdu ? "urdu-h3 text-[#DCEBFA]" : "font-display text-lg leading-7 text-[#DCEBFA]"}>
                   {urdu ? "شرعی رہنمائی، اعتماد کے ساتھ" : "Guidance rooted in scholarly care."}
                 </p>
               </div>
@@ -591,13 +586,13 @@ export default function Home() {
               <div className="mt-8 grid gap-5 border-t border-[#2878D0]/20 dark:border-white/12 pt-7 sm:grid-cols-2">
                 <div className="liquid-glass rounded-2xl p-5">
                   <p className="font-display text-3xl text-[#123B66] dark:text-[#93C5FD]">01</p>
-                  <p className="mt-2 font-sans text-sm leading-6 text-[#4A6282] dark:text-white/80">
+                  <p className={`mt-2 text-[#4A6282] dark:text-white/80 ${urdu ? "urdu-body" : "font-sans text-sm leading-6"}`}>
                     {urdu ? "سوچ سمجھ کر قابلِ فہم رہنمائی" : "Considered guidance presented clearly."}
                   </p>
                 </div>
                 <div className="liquid-glass rounded-2xl p-5">
                   <p className="font-display text-3xl text-[#123B66] dark:text-[#93C5FD]">02</p>
-                  <p className="mt-2 font-sans text-sm leading-6 text-[#4A6282] dark:text-white/80">
+                  <p className={`mt-2 text-[#4A6282] dark:text-white/80 ${urdu ? "urdu-body" : "font-sans text-sm leading-6"}`}>
                     {urdu ? "افراد کے معاملات میں علمی احتیاط" : "Careful scholarly review for individual matters."}
                   </p>
                 </div>
@@ -638,10 +633,10 @@ export default function Home() {
                     <div className="mt-8 flex h-11 w-11 items-center justify-center rounded-xl border border-[#2878D0]/28 bg-[#2878D0]/10 dark:border-[#93C5FD]/28 dark:bg-[#2878D0]/25 text-[#123B66] dark:text-[#DCEBFA]">
                       <Icon className="h-5 w-5" />
                     </div>
-                    <h3 className={urdu ? "mt-5 font-urdu text-2xl leading-9 text-[#172B45] dark:text-white" : "mt-5 font-display text-2xl leading-8 text-[#172B45] dark:text-white"}>
+                    <h3 className={urdu ? "mt-5 urdu-h3 font-bold text-[#172B45] dark:text-white" : "mt-5 font-display text-2xl leading-8 text-[#172B45] dark:text-white"}>
                       {urdu ? service.ur : service.en}
                     </h3>
-                    <p className="mt-4 font-sans text-sm leading-6 text-[#4A6282] dark:text-white/70">
+                    <p className={`mt-4 text-[#4A6282] dark:text-white/70 ${urdu ? "urdu-body" : "font-sans text-sm leading-6"}`}>
                       {urdu ? service.descUr : service.descEn}
                     </p>
                   </div>
@@ -668,7 +663,7 @@ export default function Home() {
               />
               <Link
                 href="/fatawa"
-                className="mt-8 inline-flex items-center gap-2 border-b border-[#DCEBFA]/65 pb-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#DCEBFA] transition hover:border-white hover:text-white"
+                className={`mt-8 inline-flex items-center gap-2 border-b border-[#DCEBFA]/65 pb-2 text-[#DCEBFA] transition hover:border-white hover:text-white ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[0.14em]"}`}
               >
                 {urdu ? "فتاویٰ کی فہرست دیکھیں" : "Explore the library"}
                 <ArrowUpRight className="h-4 w-4" />
@@ -680,17 +675,17 @@ export default function Home() {
               {...archiveBoxSpecular}
               className="liquid-glass-dark liquid-specular-track relative rounded-3xl p-6 sm:p-9"
             >
-              <p className="relative z-10 font-urdu text-2xl leading-10 text-[#DCEBFA]">
+              <p className={`relative z-10 text-[#DCEBFA] ${urdu ? "urdu-h3 font-bold" : "font-sans text-2xl font-bold leading-10"}`}>
                 {urdu ? "فتاویٰ میں تلاش کریں" : "Search the archive"}
               </p>
-              <p className="relative z-10 mt-2 max-w-lg font-sans text-sm leading-7 text-white/75">
+              <p className={`relative z-10 mt-2 max-w-lg text-white/75 ${urdu ? "urdu-body" : "font-sans text-sm leading-7"}`}>
                 {urdu
                   ? "اپنا موضوع، عنوان یا فتویٰ نمبر درج کریں۔"
                   : "Search by subject, title, or fatwa number."}
               </p>
               <form onSubmit={submitArchiveSearch} className="relative z-10 mt-7 flex flex-col gap-3 sm:flex-row">
-                <label className="flex h-14 flex-1 items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 text-[#172B45] shadow-sm">
-                  <Search className="h-5 w-5 text-[#123B66]" />
+                <label className="flex min-h-[3.5rem] flex-1 items-center gap-3 rounded-xl border border-white/40 bg-white/95 px-4 py-1 text-[#172B45] shadow-sm">
+                  <Search className="h-5 w-5 shrink-0 text-[#123B66]" />
                   <input
                     value={archiveSearch}
                     onChange={(event) => setArchiveSearch(event.target.value)}
@@ -700,7 +695,7 @@ export default function Home() {
                     }
                     className={
                       urdu
-                        ? "w-full bg-transparent font-urdu text-base leading-8 outline-none placeholder:text-[#4A6282]/70"
+                        ? "w-full bg-transparent urdu-body py-1 outline-none placeholder:text-[#4A6282]/70"
                         : "w-full bg-transparent font-sans text-sm outline-none placeholder:text-[#4A6282]/70"
                     }
                   />
@@ -709,13 +704,13 @@ export default function Home() {
                   type="submit"
                   whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
                   transition={APPLE_SPRING_TACTILE}
-                  className="apple-press-btn inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-[#2878D0] px-6 font-sans text-xs font-bold uppercase tracking-[.14em] text-white transition hover:bg-[#1E66B8]"
+                  className={`apple-press-btn inline-flex min-h-[3.5rem] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2878D0] px-6 text-white transition hover:bg-[#1E66B8] ${urdu ? "urdu-btn py-2 font-semibold" : "h-14 font-sans text-xs font-bold uppercase tracking-[.14em]"}`}
                 >
                   {urdu ? "تلاش کریں" : "Search"}
                   <ArrowUpRight className="h-4 w-4" />
                 </motion.button>
               </form>
-              <p className="relative z-10 mt-5 font-sans text-xs leading-6 text-white/60">
+              <p className={`relative z-10 mt-5 text-white/65 ${urdu ? "urdu-label" : "font-sans text-xs leading-6 text-white/60"}`}>
                 {urdu
                   ? "آپ کو مکمل محفوظ شدہ فہرست میں لے جایا جائے گا۔"
                   : "You will be taken to the complete searchable archive."}
@@ -753,16 +748,16 @@ export default function Home() {
                       <span className="font-display text-4xl leading-none text-[#123B66]/18 dark:text-white/20">
                         0{index + 1}
                       </span>
-                      <p className="mt-6 font-sans text-[10px] font-bold uppercase tracking-[.15em] text-[#2878D0] dark:text-[#93C5FD]">
+                      <p className={`mt-6 text-[#2878D0] dark:text-[#93C5FD] ${urdu ? "urdu-label font-semibold" : "font-sans text-[10px] font-bold uppercase tracking-[.15em]"}`}>
                         {scholar.designation[language]}
                       </p>
-                      <h3 className={`mt-3 text-3xl font-bold text-[#172B45] dark:text-white ${
-                        urdu ? "font-urdu leading-[1.6]" : "font-display leading-tight"
+                      <h3 className={`mt-3 font-bold text-[#172B45] dark:text-white ${
+                        urdu ? "urdu-h3" : "font-display text-3xl leading-tight"
                       }`}>
                         {scholar.name[language]}
                       </h3>
                       <p className={`mt-4 text-[#4A6282] dark:text-white/75 ${
-                        urdu ? "font-urdu text-lg leading-9" : "font-sans text-sm leading-7"
+                        urdu ? "urdu-body" : "font-sans text-sm leading-7"
                       }`}>
                         {scholar.shortIntroduction[language]}
                       </p>
@@ -770,7 +765,7 @@ export default function Home() {
 
                     <Link
                       href={`/scholars/${scholar.slug}`}
-                      className="apple-press-btn mt-6 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 font-sans text-xs font-bold uppercase tracking-[.13em] text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0]"
+                      className={`apple-press-btn mt-6 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0] ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[.13em]"}`}
                     >
                       <span>{urdu ? "پروفائل دیکھیں" : "View profile"}</span>
                       <ArrowUpRight className="h-4 w-4" />
@@ -827,29 +822,29 @@ export default function Home() {
                           <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#2878D0]/28 bg-[#2878D0]/10 text-[#123B66] dark:border-[#93C5FD]/28 dark:bg-[#2878D0]/25 dark:text-[#DCEBFA]">
                             <Icon className="h-5 w-5" />
                           </div>
-                          <span className="font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-[#2878D0] dark:text-[#93C5FD]">
+                          <span className={`text-[#2878D0] dark:text-[#93C5FD] ${urdu ? "urdu-label font-semibold" : "font-sans text-[10px] font-bold uppercase tracking-[0.16em]"}`}>
                             {channel.kicker}
                           </span>
                         </div>
 
-                        <h3 className={`mt-6 text-2xl font-bold text-[#172B45] dark:text-white ${
-                          urdu ? "font-urdu leading-snug" : "font-display"
+                        <h3 className={`mt-6 font-bold text-[#172B45] dark:text-white ${
+                          urdu ? "urdu-h3" : "font-display text-2xl"
                         }`}>
                           {channel.title}
                         </h3>
 
-                        <p className="mt-1 font-mono text-xs text-[#123B66] dark:text-[#93C5FD]">
+                        <p className={`mt-1 text-[#123B66] dark:text-[#93C5FD] ${channel.handle.startsWith("@") ? "ltr-isolate font-mono text-xs" : urdu ? "urdu-label" : "font-mono text-xs"}`}>
                           {channel.handle}
                         </p>
 
                         <p className={`mt-4 text-[#4A6282] dark:text-white/75 ${
-                          urdu ? "font-urdu text-base leading-8" : "font-sans text-sm leading-6"
+                          urdu ? "urdu-body" : "font-sans text-sm leading-6"
                         }`}>
                           {channel.description}
                         </p>
                       </div>
 
-                      <div className="mt-7 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 font-sans text-xs font-bold uppercase tracking-[0.13em] text-[#123B66] dark:text-[#DCEBFA] transition group-hover:text-[#2878D0]">
+                      <div className={`mt-7 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 text-[#123B66] dark:text-[#DCEBFA] transition group-hover:text-[#2878D0] ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[0.13em]"}`}>
                         <span>{channel.cta}</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </div>
@@ -876,14 +871,14 @@ export default function Home() {
             <div>
               <div className="mb-4 flex items-center gap-3">
                 <span className="h-px w-9 bg-[#93C5FD]" />
-                <span className="font-sans text-[10px] font-bold uppercase tracking-[.2em] text-[#DCEBFA]">
+                <span className={`text-[#DCEBFA] ${urdu ? "urdu-label font-semibold" : "font-sans text-[10px] font-bold uppercase tracking-[.2em]"}`}>
                   {urdu ? "عطیات" : "DONATIONS"}
                 </span>
               </div>
-              <h2 className="font-display text-4xl sm:text-5xl leading-tight text-white">
+              <h2 className={`text-white ${urdu ? "urdu-h2" : "font-display text-4xl sm:text-5xl leading-tight"}`}>
                 {urdu ? "خدمتِ دین میں تعاون" : "Support beneficial service"}
               </h2>
-              <p className="mt-5 max-w-lg font-sans text-sm leading-7 text-white/75">
+              <p className={`mt-5 max-w-lg text-white/75 ${urdu ? "urdu-body" : "font-sans text-sm leading-7"}`}>
                 {urdu
                   ? "عطیہ بھیجنے سے پہلے براہِ کرم بینک کی معلومات خود تصدیق کر لیں۔"
                   : "Please verify these banking details independently before making any transfer."}
@@ -919,10 +914,10 @@ export default function Home() {
                       />
                     </div>
                     <div>
-                      <p className="font-sans text-[10px] font-bold uppercase tracking-[.14em] text-[#93C5FD]">
+                      <p className={urdu ? "urdu-label font-semibold text-[#93C5FD]" : "font-sans text-[10px] font-bold uppercase tracking-[.14em] text-[#93C5FD]"}>
                         {urdu ? "کیو آر کوڈ · میزان بینک" : "SCANNABLE QR · MEEZAN BANK"}
                       </p>
-                      <p className="mt-1 font-sans text-xs leading-5 text-white/80">
+                      <p className={`mt-1 text-white/80 ${urdu ? "urdu-body" : "font-sans text-xs leading-5"}`}>
                         {urdu
                           ? "بینک ایپ میں تفصیلات پڑھنے کے لیے کیو آر کوڈ اسکین کریں یا تمام کوائف کاپی کریں۔"
                           : "Scan to read official Meezan Bank IBAN details or copy the full transfer record."}
@@ -940,7 +935,7 @@ export default function Home() {
                         "all",
                       )
                     }
-                    className="apple-press-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#93C5FD]/45 bg-[#2878D0]/20 px-3.5 py-2 font-sans text-xs font-semibold text-[#DCEBFA] transition hover:bg-[#2878D0] hover:text-white"
+                    className={`apple-press-btn inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#93C5FD]/45 bg-[#2878D0]/20 px-4 py-2 text-[#DCEBFA] transition hover:bg-[#2878D0] hover:text-white ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-semibold"}`}
                   >
                     {copiedKey === "all" ? (
                       <Check className="h-3.5 w-3.5 text-[#93C5FD]" />
@@ -980,8 +975,8 @@ export default function Home() {
                 className="contact-card"
               >
                 <MessageCircle className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
-                <h3>WhatsApp</h3>
-                <p>+92 333 2617671</p>
+                <h3 dir="ltr" className="ltr-isolate font-display text-2xl text-[#123B66] dark:text-white">WhatsApp</h3>
+                <p className="ltr-isolate">+92 333 2617671</p>
               </a>
 
               <a
@@ -1010,7 +1005,7 @@ export default function Home() {
               >
                 <Phone className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
                 <h3>{urdu ? "کال کریں" : "Call us"}</h3>
-                <p>+92 333 2617671</p>
+                <p className="ltr-isolate">+92 333 2617671</p>
               </a>
 
               <a
@@ -1019,7 +1014,7 @@ export default function Home() {
               >
                 <Mail className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
                 <h3>{urdu ? "ای میل" : "Email"}</h3>
-                <p className="break-all">ask.darulifa.irshadussaaileen@gmail.com</p>
+                <p className="break-all ltr-isolate">ask.darulifa.irshadussaaileen@gmail.com</p>
               </a>
 
               <a
@@ -1031,7 +1026,7 @@ export default function Home() {
               >
                 <Youtube className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
                 <h3>{urdu ? "یوٹیوب چینل" : "YouTube Channel"}</h3>
-                <p>{urdu ? "یوٹیوب: @MuftiFaisalHayat" : "YouTube: @MuftiFaisalHayat"}</p>
+                <p className="ltr-isolate">{urdu ? "YouTube: @MuftiFaisalHayat" : "YouTube: @MuftiFaisalHayat"}</p>
               </a>
             </div>
           </div>
@@ -1039,19 +1034,19 @@ export default function Home() {
           <div className="mx-auto mt-12 max-w-[1240px] border-t border-[#2878D0]/22 dark:border-white/12 pt-8">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
-                <p className="font-sans text-xs font-bold uppercase tracking-[.16em] text-[#2878D0] dark:text-[#93C5FD]">
+                <p className={urdu ? "urdu-label font-semibold text-[#2878D0] dark:text-[#93C5FD]" : "font-sans text-xs font-bold uppercase tracking-[.16em] text-[#2878D0] dark:text-[#93C5FD]"}>
                   {urdu ? "پتہ اور مقام" : "CAMPUS LOCATION"}
                 </p>
-                <p className="mt-2 font-display text-2xl text-[#172B45] dark:text-white">
-                  Al-Mujeeb Garden A-31, Model Colony, Karachi, Pakistan
+                <p className={urdu ? "mt-2 urdu-h3 text-[#172B45] dark:text-white" : "mt-2 font-display text-2xl text-[#172B45] dark:text-white"}>
+                  {urdu ? "المجیب گارڈن اے-31، ماڈل کالونی، کراچی، پاکستان" : "Al-Mujeeb Garden A-31, Model Colony, Karachi, Pakistan"}
                 </p>
-                <p className="mt-1 font-sans text-xs text-[#4A6282] dark:text-white/70">
+                <p className="mt-1 ltr-isolate text-xs text-[#4A6282] dark:text-white/70">
                   Plus Code: W55X+R47 Surti Housing Society, Karachi, Pakistan · Coordinates: 24.909531, 67.197787
                 </p>
               </div>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#123B66] dark:text-[#DCEBFA] hover:text-[#2878D0]"
+                className={`inline-flex items-center gap-2 text-[#123B66] dark:text-[#DCEBFA] hover:text-[#2878D0] ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[0.14em]"}`}
               >
                 <span>{urdu ? "مکمل رابطہ و اوقات" : "Full Contact & Campus Page"}</span>
                 <ArrowUpRight className="h-4 w-4" />
@@ -1080,13 +1075,15 @@ function DonationItem({
   copied?: boolean;
   full?: boolean;
 }) {
+  const { language } = useLanguage();
+  const urdu = language === "ur";
   return (
     <div className={full ? "sm:col-span-2" : ""}>
-      <p className="font-sans text-[10px] font-bold uppercase tracking-[.15em] text-[#93C5FD]">
+      <p className={urdu ? "urdu-label font-semibold text-[#93C5FD]" : "font-sans text-[10px] font-bold uppercase tracking-[.15em] text-[#93C5FD]"}>
         {label}
       </p>
       <div className="mt-2 flex items-center justify-between gap-3">
-        <p className="break-all font-sans text-sm text-white">{value}</p>
+        <p className="break-all ltr-isolate font-mono text-sm sm:text-base text-white">{value}</p>
         {copy && (
           <button
             type="button"

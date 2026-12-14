@@ -266,17 +266,27 @@ export function AskMuftiStepper() {
     <section className="relative overflow-hidden bg-[#F4F8FC] dark:bg-[#081B33] px-5 py-20 sm:px-8 lg:py-28" id="ask-mufti">
       <div className="mx-auto max-w-4xl">
         <div className="text-center">
-          <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#2878D0] dark:text-[#93C5FD]">
+          <div
+            className={`inline-flex items-center gap-2 font-bold text-[#2878D0] dark:text-[#93C5FD] ${
+              urdu ? "urdu-label" : "text-xs uppercase tracking-[0.2em]"
+            }`}
+          >
             <span className="h-px w-8 bg-[#2878D0]" />
             <span>{urdu ? "استفتاء و شرعی سوال" : "Direct Guidance Intake"}</span>
             <span className="h-px w-8 bg-[#2878D0]" />
           </div>
-          <h2 className={`mt-3 text-3xl sm:text-4xl lg:text-5xl font-bold text-[#123B66] dark:text-white ${
-            urdu ? "font-urdu leading-tight" : "font-display"
-          }`}>
+          <h2
+            className={`mt-3 font-bold text-[#123B66] dark:text-white ${
+              urdu ? "urdu-h2 text-center" : "font-display text-3xl sm:text-4xl lg:text-5xl"
+            }`}
+          >
             {urdu ? "مفتی صاحب سے شرعی مسئلہ دریافت کریں" : "Prepare an Inquiry for Our Scholars"}
           </h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-[#4A6282] dark:text-white/75">
+          <p
+            className={`mx-auto mt-3 max-w-xl text-[#4A6282] dark:text-white/75 ${
+              urdu ? "urdu-body text-center" : "text-sm leading-relaxed"
+            }`}
+          >
             {urdu
               ? "اپنا مسئلہ ترتیب سے تحریر کریں، ٹریکنگ کوڈ حاصل کریں اور سرکاری ای میل یا واٹس ایپ کے ذریعے دارالافتاء کو ارسال کریں۔"
               : "Compose your question step by step, register a tracking code, or send it directly via our official email or WhatsApp desk."}
@@ -285,7 +295,7 @@ export function AskMuftiStepper() {
 
         {/* Gliding iOS Segmented Mode Switcher */}
         <div className="mt-10 flex justify-center">
-          <div className="liquid-glass relative inline-flex rounded-xl border border-[#2878D0]/22 dark:border-white/18 p-1 text-xs">
+          <div className="liquid-glass relative inline-flex flex-wrap justify-center rounded-xl border border-[#2878D0]/22 dark:border-white/18 p-1">
             {(
               [
                 { id: "submit", ur: "نیا سوال تیار کریں", en: "Compose Question" },
@@ -299,6 +309,8 @@ export function AskMuftiStepper() {
                   type="button"
                   onClick={() => setActiveTab(tab.id)}
                   className={`apple-press-btn relative rounded-lg px-5 py-2.5 font-semibold transition-colors ${
+                    urdu ? "urdu-btn" : "text-xs"
+                  } ${
                     isActive
                       ? "text-white"
                       : "text-[#4A6282] dark:text-white/75 hover:text-[#123B66] dark:hover:text-white"
@@ -325,7 +337,11 @@ export function AskMuftiStepper() {
             className="liquid-glass-strong liquid-specular-track relative mt-8 overflow-hidden rounded-2xl border border-[#2878D0]/22 dark:border-white/18"
           >
             <div className="relative z-10 border-b border-[#2878D0]/15 dark:border-white/12 bg-[#EDF4FB]/80 dark:bg-white/[0.04] p-4 sm:p-6">
-              <div className="flex items-center justify-between text-xs font-semibold text-[#4A6282] dark:text-white/75 mb-3">
+              <div
+                className={`flex items-center justify-between font-semibold text-[#4A6282] dark:text-white/75 mb-3 ${
+                  urdu ? "urdu-label" : "text-xs"
+                }`}
+              >
                 <span>
                   {urdu ? `مرحلہ ${step} از ${totalSteps}` : `Step ${step} of ${totalSteps}`}
                 </span>
@@ -357,13 +373,19 @@ export function AskMuftiStepper() {
                     className="space-y-6"
                   >
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#334E6E] dark:text-white/85">
+                      <label
+                        className={`block font-bold text-[#334E6E] dark:text-white/85 ${
+                          urdu ? "urdu-label" : "text-xs uppercase tracking-wider"
+                        }`}
+                      >
                         {urdu ? "شرعی باب / کیٹیگری منتخب کریں" : "Select Jurisprudence Category"}
                       </label>
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 text-sm text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA]"
+                        className={`mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA] ${
+                          urdu ? "urdu-body min-h-[3.5rem]" : "text-sm"
+                        }`}
                       >
                         {CATEGORY_OPTIONS.map((c) => (
                           <option key={c.id} value={c.id}>
@@ -374,7 +396,11 @@ export function AskMuftiStepper() {
                     </div>
 
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-[#334E6E] dark:text-white/85">
+                      <label
+                        className={`block font-bold text-[#334E6E] dark:text-white/85 ${
+                          urdu ? "urdu-label" : "text-xs uppercase tracking-wider"
+                        }`}
+                      >
                         {urdu ? "سوال کا مختصر عنوان" : "Question Subject / One-Line Title"}
                       </label>
                       <input
@@ -382,7 +408,9 @@ export function AskMuftiStepper() {
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
                         placeholder={urdu ? "مثلاً: سونا اور کیش پر زکوٰۃ کا حساب" : "e.g., Zakat on inherited gold & business shares"}
-                        className="mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 text-sm text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA]"
+                        className={`mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA] ${
+                          urdu ? "urdu-body min-h-[3.5rem]" : "text-sm"
+                        }`}
                       />
                     </div>
                   </motion.div>
@@ -397,14 +425,14 @@ export function AskMuftiStepper() {
                     transition={{ duration: prefersReducedMotion ? 0.01 : 0.24, ease: APPLE_EASE }}
                     className="space-y-6"
                   >
-                    <div className="flex items-center justify-between rounded-xl border border-[#2878D0]/24 bg-[#EDF4FB] dark:bg-white/[0.06] p-4">
+                    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#2878D0]/24 bg-[#EDF4FB] dark:bg-white/[0.06] p-4">
                       <div className="flex items-center gap-3">
-                        <Lock className="h-5 w-5 text-[#2878D0] dark:text-[#93C5FD]" />
+                        <Lock className="h-5 w-5 shrink-0 text-[#2878D0] dark:text-[#93C5FD]" />
                         <div>
-                          <p className="text-sm font-bold text-[#172B45] dark:text-white">
+                          <p className={`font-bold text-[#172B45] dark:text-white ${urdu ? "urdu-body" : "text-sm"}`}>
                             {urdu ? "نام اور شناخت مکمل پوشیدہ رکھیں" : "Keep Question Anonymous"}
                           </p>
-                          <p className="text-xs text-[#4A6282] dark:text-white/70">
+                          <p className={`text-[#4A6282] dark:text-white/70 ${urdu ? "urdu-label" : "text-xs"}`}>
                             {urdu ? "آپ کا ذاتی نام ریکارڈ یا فتویٰ میں کہیں شائع نہیں کیا جائے گا۔" : "Your personal identity will not be shared publicly."}
                           </p>
                         </div>
@@ -413,13 +441,17 @@ export function AskMuftiStepper() {
                         type="checkbox"
                         checked={isAnonymous}
                         onChange={(e) => setIsAnonymous(e.target.checked)}
-                        className="h-5 w-5 rounded border-[#2878D0]/45 text-[#2878D0] focus:ring-[#2878D0]"
+                        className="h-5 w-5 shrink-0 rounded border-[#2878D0]/45 text-[#2878D0] focus:ring-[#2878D0]"
                       />
                     </div>
 
                     {!isAnonymous && (
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#334E6E] dark:text-white/85">
+                        <label
+                          className={`block font-bold text-[#334E6E] dark:text-white/85 ${
+                            urdu ? "urdu-label" : "text-xs uppercase tracking-wider"
+                          }`}
+                        >
                           {urdu ? "سائل کا نام" : "Full Name"}
                         </label>
                         <input
@@ -427,44 +459,60 @@ export function AskMuftiStepper() {
                           value={name}
                           onChange={(e) => setName(e.target.value)}
                           placeholder={urdu ? "محمد عبد اللہ" : "Abdullah Khan"}
-                          className="mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 text-sm text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA]"
+                          className={`mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA] ${
+                            urdu ? "urdu-body min-h-[3.5rem]" : "text-sm"
+                          }`}
                         />
                       </div>
                     )}
 
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#334E6E] dark:text-white/85">
+                        <label
+                          className={`block font-bold text-[#334E6E] dark:text-white/85 ${
+                            urdu ? "urdu-label" : "text-xs uppercase tracking-wider"
+                          }`}
+                        >
                           {urdu ? "ای میل (اختیاری)" : "Email Address (Optional)"}
                         </label>
                         <input
                           type="email"
+                          dir="ltr"
                           value={email}
                           onChange={(e) => setEmail(e.target.value)}
                           placeholder="name@example.com"
-                          className="mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 text-sm text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA]"
+                          className="ltr-isolate mt-2 w-full min-h-[3.25rem] rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 font-sans text-sm text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#334E6E] dark:text-white/85">
+                        <label
+                          className={`block font-bold text-[#334E6E] dark:text-white/85 ${
+                            urdu ? "urdu-label" : "text-xs uppercase tracking-wider"
+                          }`}
+                        >
                           {urdu ? "واٹس ایپ نمبر (اختیاری)" : "WhatsApp Number (Optional)"}
                         </label>
                         <input
                           type="tel"
+                          dir="ltr"
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="+92 300 1234567"
-                          className="mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 text-sm text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA]"
+                          className="ltr-isolate mt-2 w-full min-h-[3.25rem] rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-4 py-3 font-sans text-sm text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA]"
                         />
                       </div>
                     </div>
 
-                    <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#2878D0]/22 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-4 text-xs leading-relaxed text-[#334E6E] dark:text-white/85">
+                    <label
+                      className={`flex cursor-pointer items-start gap-3 rounded-xl border border-[#2878D0]/22 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-4 text-[#334E6E] dark:text-white/85 ${
+                        urdu ? "urdu-label" : "text-xs leading-relaxed"
+                      }`}
+                    >
                       <input
                         type="checkbox"
                         checked={consentAgreed}
                         onChange={(e) => setConsentAgreed(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#2878D0]/45 text-[#2878D0] focus:ring-[#2878D0]"
+                        className="mt-1.5 h-4 w-4 shrink-0 rounded border-[#2878D0]/45 text-[#2878D0] focus:ring-[#2878D0]"
                       />
                       <span>
                         {urdu
@@ -485,11 +533,15 @@ export function AskMuftiStepper() {
                     className="space-y-6"
                   >
                     <div>
-                      <div className="flex items-center justify-between">
-                        <label className="block text-xs font-bold uppercase tracking-wider text-[#334E6E] dark:text-white/85">
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          className={`block font-bold text-[#334E6E] dark:text-white/85 ${
+                            urdu ? "urdu-label" : "text-xs uppercase tracking-wider"
+                          }`}
+                        >
                           {urdu ? "مسئلے کی تفصیلی وضاحت" : "Detailed Religious Inquiry"}
                         </label>
-                        <span className="font-mono text-xs text-[#4A6282] dark:text-white/65">
+                        <span className={`text-[#4A6282] dark:text-white/65 ${urdu ? "urdu-label" : "font-mono text-xs"}`}>
                           {questionText.length}/2000 {urdu ? "حروف" : "chars"}
                         </span>
                       </div>
@@ -499,22 +551,32 @@ export function AskMuftiStepper() {
                         value={questionText}
                         onChange={(e) => setQuestionText(e.target.value)}
                         placeholder={urdu ? "براہِ کرم تمام ضروری تفصیلات، فریقین اور شرائط صاف الفاظ میں درج فرمائیں۔" : "Explain the full situation, context, parties involved, and the specific question..."}
-                        className="mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] p-4 text-sm leading-relaxed text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA]"
+                        className={`mt-2 w-full rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] p-4 text-[#172B45] dark:text-white outline-none focus:border-[#2878D0] dark:focus:border-[#60A5FA] ${
+                          urdu ? "urdu-body" : "text-sm leading-relaxed"
+                        }`}
                       />
                     </div>
 
-                    <div className="space-y-3 rounded-xl border border-dashed border-[#2878D0]/32 dark:border-white/22 bg-[#EDF4FB] dark:bg-white/[0.04] p-4 text-xs leading-relaxed text-[#334E6E] dark:text-white/80">
+                    <div
+                      className={`space-y-3 rounded-xl border border-dashed border-[#2878D0]/32 dark:border-white/22 bg-[#EDF4FB] dark:bg-white/[0.04] p-4 text-[#334E6E] dark:text-white/80 ${
+                        urdu ? "urdu-label" : "text-xs leading-relaxed"
+                      }`}
+                    >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="flex items-start gap-2.5">
-                          <Paperclip className="mt-0.5 h-4 w-4 shrink-0 text-[#2878D0] dark:text-[#93C5FD]" />
+                          <Paperclip className="mt-1 h-4 w-4 shrink-0 text-[#2878D0] dark:text-[#93C5FD]" />
                           <p>
                             {urdu
                               ? "معاہدہ، دستاویز یا تصویر منسلک کرنے کے لیے فائل منتخب کر کے یادداشت محفوظ کریں، پھر ای میل یا واٹس ایپ پر براہِ راست منسلک فرمائیں۔"
                               : "Note supporting files below so they appear on your summary, then attach them directly inside your email or WhatsApp chat."}
                           </p>
                         </div>
-                        <label className="apple-press-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white dark:bg-[#081B33] px-3 py-1.5 font-sans text-[11px] font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0]">
-                          <Paperclip className="h-3.5 w-3.5" />
+                        <label
+                          className={`apple-press-btn inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white dark:bg-[#081B33] px-3 py-1.5 font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0] ${
+                            urdu ? "urdu-label" : "font-sans text-[11px]"
+                          }`}
+                        >
+                          <Paperclip className="h-3.5 w-3.5 shrink-0" />
                           <span>{urdu ? "فائل نوٹ کریں" : "Note Files"}</span>
                           <input
                             type="file"
@@ -534,7 +596,7 @@ export function AskMuftiStepper() {
                           {attachmentNames.map((fileName) => (
                             <span
                               key={fileName}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white dark:bg-[#081B33] px-2.5 py-1 font-mono text-[11px] text-[#172B45] dark:text-white"
+                              className="ltr-isolate inline-flex items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white dark:bg-[#081B33] px-2.5 py-1 font-mono text-[11px] text-[#172B45] dark:text-white"
                             >
                               <span className="max-w-[180px] truncate">{fileName}</span>
                               <button
@@ -567,7 +629,9 @@ export function AskMuftiStepper() {
                         initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, scale: 0.97 }}
                         animate={{ opacity: 1, scale: 1 }}
                         transition={APPLE_SPRING_GENTLE}
-                        className="rounded-xl border border-[#2878D0]/35 bg-[#DCEBFA]/70 dark:bg-[#2878D0]/20 p-4 text-xs leading-relaxed text-[#123B66] dark:text-[#DCEBFA]"
+                        className={`rounded-xl border border-[#2878D0]/35 bg-[#DCEBFA]/70 dark:bg-[#2878D0]/20 p-4 text-[#123B66] dark:text-[#DCEBFA] ${
+                          urdu ? "urdu-label" : "text-xs leading-relaxed"
+                        }`}
                         role="status"
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -580,7 +644,7 @@ export function AskMuftiStepper() {
                             >
                               <CheckCircle2 className="h-4 w-4 shrink-0" />
                             </motion.span>
-                            <span className="font-bold text-sm">
+                            <span className={`font-bold ${urdu ? "urdu-body font-bold" : "text-sm"}`}>
                               {urdu ? "سوال ڈیسک میں محفوظ ہو گیا" : "Inquiry Registered in Queue"}
                             </span>
                           </div>
@@ -589,7 +653,7 @@ export function AskMuftiStepper() {
                             whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
                             transition={APPLE_SPRING_TACTILE}
                             onClick={() => handleCopyCode(receipt.referenceCode)}
-                            className="apple-press-btn inline-flex items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white/90 dark:bg-[#081B33] px-2.5 py-1 font-mono font-bold text-[#172B45] dark:text-white"
+                            className="ltr-isolate apple-press-btn inline-flex items-center gap-1.5 rounded-lg border border-[#2878D0]/35 bg-white/90 dark:bg-[#081B33] px-2.5 py-1 font-mono font-bold text-[#172B45] dark:text-white"
                           >
                             <span>{receipt.referenceCode}</span>
                             {copiedReceiptCode ? (
@@ -608,8 +672,13 @@ export function AskMuftiStepper() {
                     )}
 
                     {draftPrepared && (
-                      <div className="rounded-xl border border-[#2878D0]/35 bg-[#DCEBFA]/70 dark:bg-[#2878D0]/20 p-4 text-xs leading-relaxed text-[#123B66] dark:text-[#DCEBFA]" role="status">
-                        <p className="font-bold text-sm">
+                      <div
+                        className={`rounded-xl border border-[#2878D0]/35 bg-[#DCEBFA]/70 dark:bg-[#2878D0]/20 p-4 text-[#123B66] dark:text-[#DCEBFA] ${
+                          urdu ? "urdu-label" : "text-xs leading-relaxed"
+                        }`}
+                        role="status"
+                      >
+                        <p className={`font-bold ${urdu ? "urdu-body font-bold" : "text-sm"}`}>
                           {draftPrepared === "email"
                             ? (urdu ? "ای میل کا مسودہ تیار ہو گیا ہے" : "Your email draft is ready")
                             : (urdu ? "واٹس ایپ پیغام تیار ہو گیا ہے" : "Your WhatsApp message is ready")}
@@ -623,32 +692,44 @@ export function AskMuftiStepper() {
                     )}
 
                     <div className="rounded-xl border border-[#2878D0]/20 bg-[#EDF4FB] dark:bg-white/[0.06] p-5">
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-[#2878D0] dark:text-[#93C5FD]">
+                      <h4
+                        className={`font-bold text-[#2878D0] dark:text-[#93C5FD] ${
+                          urdu ? "urdu-label" : "text-xs uppercase tracking-wider"
+                        }`}
+                      >
                         {urdu ? "سوال کا جائزہ و حتمی تصدیق" : "Summary of Your Inquiry"}
                       </h4>
-                      <div className="mt-4 space-y-3 text-sm">
-                        <div className="flex justify-between border-b border-[#123B66]/10 dark:border-white/10 pb-2">
+                      <div className={`mt-4 space-y-3 ${urdu ? "urdu-body" : "text-sm"}`}>
+                        <div className="flex justify-between gap-4 border-b border-[#123B66]/10 dark:border-white/10 pb-2">
                           <span className="text-[#4A6282] dark:text-white/65">{urdu ? "کیٹیگری" : "Category"}:</span>
                           <span className="font-semibold">{selectedCategoryLabel}</span>
                         </div>
-                        <div className="flex justify-between border-b border-[#123B66]/10 dark:border-white/10 pb-2">
+                        <div className="flex justify-between gap-4 border-b border-[#123B66]/10 dark:border-white/10 pb-2">
                           <span className="text-[#4A6282] dark:text-white/65">{urdu ? "عنوان" : "Subject"}:</span>
                           <span className="font-semibold">{subject}</span>
                         </div>
-                        <div className="flex justify-between border-b border-[#123B66]/10 dark:border-white/10 pb-2">
+                        <div className="flex justify-between gap-4 border-b border-[#123B66]/10 dark:border-white/10 pb-2">
                           <span className="text-[#4A6282] dark:text-white/65">{urdu ? "سائل" : "Inquirer"}:</span>
                           <span className="font-semibold">{isAnonymous ? (urdu ? "پوشیدہ" : "Anonymous") : name || "-"}</span>
                         </div>
                         <div>
                           <span className="text-[#4A6282] dark:text-white/65">{urdu ? "متن" : "Inquiry"}:</span>
-                          <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-[#334E6E] dark:text-white/80">
+                          <p
+                            className={`mt-1 whitespace-pre-line text-[#334E6E] dark:text-white/80 ${
+                              urdu ? "urdu-body" : "text-xs leading-relaxed"
+                            }`}
+                          >
                             {questionText}
                           </p>
                         </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-xl bg-[#2878D0]/10 p-3 text-xs text-[#123B66] dark:text-[#DCEBFA]">
+                    <div
+                      className={`flex items-center gap-2 rounded-xl bg-[#2878D0]/10 p-3 text-[#123B66] dark:text-[#DCEBFA] ${
+                        urdu ? "urdu-label" : "text-xs"
+                      }`}
+                    >
                       <Shield className="h-4 w-4 shrink-0 text-[#2878D0] dark:text-[#93C5FD]" />
                       <span>
                         {urdu
@@ -667,9 +748,11 @@ export function AskMuftiStepper() {
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
                     transition={APPLE_SPRING_TACTILE}
                     onClick={handleBack}
-                    className="apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#2878D0]/28 dark:border-white/20 bg-white dark:bg-white/10 px-4 py-2.5 text-xs font-semibold hover:bg-[#DCEBFA]/45 dark:hover:bg-white/15"
+                    className={`apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#2878D0]/28 dark:border-white/20 bg-white dark:bg-white/10 px-4 py-2.5 font-semibold hover:bg-[#DCEBFA]/45 dark:hover:bg-white/15 ${
+                      urdu ? "urdu-btn" : "text-xs"
+                    }`}
                   >
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className={`h-4 w-4 shrink-0 ${urdu ? "rotate-180" : ""}`} />
                     <span>{urdu ? "واپس" : "Back"}</span>
                   </motion.button>
                 ) : (
@@ -683,10 +766,12 @@ export function AskMuftiStepper() {
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
                     transition={APPLE_SPRING_TACTILE}
                     onClick={handleNext}
-                    className="apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#2878D0]"
+                    className={`apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-6 py-2.5 font-bold text-white shadow-md hover:bg-[#2878D0] ${
+                      urdu ? "urdu-btn" : "text-xs uppercase tracking-wider"
+                    }`}
                   >
                     <span>{urdu ? "اگلا مرحلہ" : "Continue"}</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className={`h-4 w-4 shrink-0 ${urdu ? "rotate-180" : ""}`} />
                   </motion.button>
                 ) : (
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -695,7 +780,9 @@ export function AskMuftiStepper() {
                       whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
                       transition={APPLE_SPRING_TACTILE}
                       onClick={resetForm}
-                      className="apple-press-btn rounded-xl border border-[#2878D0]/28 dark:border-white/20 px-3.5 py-2.5 text-xs font-semibold text-[#4A6282] dark:text-white/80 hover:bg-[#DCEBFA]/45 dark:hover:bg-white/10"
+                      className={`apple-press-btn rounded-xl border border-[#2878D0]/28 dark:border-white/20 px-3.5 py-2.5 font-semibold text-[#4A6282] dark:text-white/80 hover:bg-[#DCEBFA]/45 dark:hover:bg-white/10 ${
+                        urdu ? "urdu-btn" : "text-xs"
+                      }`}
                     >
                       {urdu ? "نیا سوال لکھیں" : "Reset"}
                     </motion.button>
@@ -707,9 +794,11 @@ export function AskMuftiStepper() {
                         whileTap={!submittingQueue && !prefersReducedMotion ? { scale: 0.968 } : undefined}
                         transition={APPLE_SPRING_TACTILE}
                         onClick={handleRegisterInquiry}
-                        className="apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#123B66] bg-[#123B66] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#0A192F] disabled:opacity-60"
+                        className={`apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#123B66] bg-[#123B66] px-4 py-2.5 font-bold text-white shadow transition hover:bg-[#0A192F] disabled:opacity-60 ${
+                          urdu ? "urdu-btn" : "text-xs uppercase tracking-wider"
+                        }`}
                       >
-                        <CheckCircle2 className="h-4 w-4" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0" />
                         <span>
                           {submittingQueue
                             ? (urdu ? "محفوظ ہو رہا ہے..." : "Registering...")
@@ -725,9 +814,11 @@ export function AskMuftiStepper() {
                       whileHover={prefersReducedMotion ? undefined : { y: -1 }}
                       whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
                       transition={APPLE_SPRING_TACTILE}
-                      className="apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#1B528C] bg-[#1B528C] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow transition hover:bg-[#123B66]"
+                      className={`apple-press-btn inline-flex items-center gap-2 rounded-xl border border-[#1B528C] bg-[#1B528C] px-4 py-2.5 font-bold text-white shadow transition hover:bg-[#123B66] ${
+                        urdu ? "urdu-btn" : "text-xs uppercase tracking-wider"
+                      }`}
                     >
-                      <MessageCircle className="h-4 w-4" />
+                      <MessageCircle className="h-4 w-4 shrink-0" />
                       <span>{urdu ? "واٹس ایپ پر بھیجیں" : "Send via WhatsApp"}</span>
                     </motion.a>
                     <motion.button
@@ -735,9 +826,11 @@ export function AskMuftiStepper() {
                       whileHover={prefersReducedMotion ? undefined : { y: -1 }}
                       whileTap={prefersReducedMotion ? undefined : { scale: 0.968 }}
                       transition={APPLE_SPRING_TACTILE}
-                      className="apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#2878D0] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-lg transition hover:bg-[#1E66B8]"
+                      className={`apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#2878D0] px-5 py-2.5 font-bold text-white shadow-lg transition hover:bg-[#1E66B8] ${
+                        urdu ? "urdu-btn" : "text-xs uppercase tracking-wider"
+                      }`}
                     >
-                      <Send className="h-4 w-4" />
+                      <Send className="h-4 w-4 shrink-0" />
                       <span>{urdu ? "ای میل مسودہ کھولیں" : "Open Email Draft"}</span>
                     </motion.button>
                   </div>
@@ -754,10 +847,10 @@ export function AskMuftiStepper() {
             className="liquid-glass-strong liquid-specular-track relative mt-8 rounded-2xl border border-[#2878D0]/22 dark:border-white/18 p-6 sm:p-10 text-[#172B45] dark:text-white"
             dir={urdu ? "rtl" : "ltr"}
           >
-            <h3 className={`relative z-10 text-2xl font-bold text-[#123B66] dark:text-white ${urdu ? "font-urdu" : "font-display"}`}>
+            <h3 className={`relative z-10 font-bold text-[#123B66] dark:text-white ${urdu ? "urdu-h2" : "font-display text-2xl"}`}>
               {urdu ? "اپنے سوال کی تازہ صورتحال معلوم کریں" : "Track Reference Code or Follow Up"}
             </h3>
-            <p className="relative z-10 mt-2 text-sm leading-relaxed text-[#4A6282] dark:text-white/75">
+            <p className={`relative z-10 mt-2 text-[#4A6282] dark:text-white/75 ${urdu ? "urdu-body" : "text-sm leading-relaxed"}`}>
               {urdu
                 ? `اگر آپ کو دارالافتاء کا حوالہ نمبر (مثلاً DI-${new Date().getFullYear()}-...) موصول ہوا ہے تو نیچے اسٹیٹس دیکھیں، یا ای میل اور واٹس ایپ پر رابطہ فرمائیں۔`
                 : `Enter your inquiry reference code (e.g., DI-${new Date().getFullYear()}-...) below to check status, or contact our desk directly.`}
@@ -765,14 +858,15 @@ export function AskMuftiStepper() {
 
             <form onSubmit={handleTrackSubmit} className="relative z-10 mt-5 flex flex-col gap-3 sm:flex-row">
               <div className="flex flex-1 items-center gap-2 rounded-xl border border-[#123B66]/22 dark:border-white/20 bg-white/92 dark:bg-[#081B33] px-3.5 py-2.5">
-                <Search className="h-4 w-4 text-[#2878D0] dark:text-[#93C5FD]" />
+                <Search className="h-4 w-4 shrink-0 text-[#2878D0] dark:text-[#93C5FD]" />
                 <input
                   type="text"
+                  dir="ltr"
                   value={lookupCode}
                   onChange={(e) => setLookupCode(e.target.value)}
                   placeholder={`DI-${new Date().getFullYear()}-XXXXXX`}
                   aria-label={urdu ? "حوالہ نمبر درج کریں" : "Enter reference code"}
-                  className="w-full bg-transparent font-mono text-sm uppercase outline-none"
+                  className="ltr-isolate w-full bg-transparent font-mono text-sm uppercase outline-none"
                 />
               </div>
               <motion.button
@@ -780,29 +874,43 @@ export function AskMuftiStepper() {
                 disabled={lookupLoading}
                 whileTap={!lookupLoading && !prefersReducedMotion ? { scale: 0.968 } : undefined}
                 transition={APPLE_SPRING_TACTILE}
-                className="apple-press-btn rounded-xl bg-[#123B66] px-5 py-2.5 font-sans text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#2878D0] disabled:opacity-60"
+                className={`apple-press-btn rounded-xl bg-[#123B66] px-5 py-2.5 font-bold text-white transition hover:bg-[#2878D0] disabled:opacity-60 ${
+                  urdu ? "urdu-btn" : "font-sans text-xs uppercase tracking-wider"
+                }`}
               >
                 {lookupLoading ? (urdu ? "تلاش..." : "Checking...") : (urdu ? "اسٹیٹس دیکھیں" : "Check Status")}
               </motion.button>
             </form>
 
             {lookupError && (
-              <p className="relative z-10 mt-3 font-sans text-xs font-medium text-[#B45309] dark:text-[#FBBF24]" role="status">
+              <p
+                className={`relative z-10 mt-3 font-medium text-[#B45309] dark:text-[#FBBF24] ${
+                  urdu ? "urdu-label" : "font-sans text-xs"
+                }`}
+                role="status"
+              >
                 {lookupError}
               </p>
             )}
 
             {lookupResult && (
-              <div className="relative z-10 mt-4 rounded-xl border border-[#2878D0]/30 bg-[#EDF4FB] dark:bg-white/[0.06] p-4 text-xs" role="status">
+              <div
+                className={`relative z-10 mt-4 rounded-xl border border-[#2878D0]/30 bg-[#EDF4FB] dark:bg-white/[0.06] p-4 ${
+                  urdu ? "urdu-label" : "text-xs"
+                }`}
+                role="status"
+              >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-mono font-bold text-[#123B66] dark:text-[#DCEBFA]">
+                  <span className="ltr-isolate font-mono font-bold text-[#123B66] dark:text-[#DCEBFA]">
                     {lookupResult.referenceCode}
                   </span>
                   <span className="font-semibold text-[#2878D0] dark:text-[#93C5FD]">
                     {STATUS_LABELS[lookupResult.status]?.[urdu ? "ur" : "en"] || lookupResult.status}
                   </span>
                 </div>
-                <p className="mt-2 font-sans text-sm font-semibold">{lookupResult.subject}</p>
+                <p className={`mt-2 font-semibold ${urdu ? "urdu-body font-semibold" : "font-sans text-sm"}`}>
+                  {lookupResult.subject}
+                </p>
               </div>
             )}
 
@@ -812,8 +920,10 @@ export function AskMuftiStepper() {
                 className="apple-press-btn flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
               >
                 <Mail className="h-5 w-5 text-[#2878D0] dark:text-[#93C5FD]" />
-                <span className="text-xs font-bold uppercase tracking-wider">{urdu ? "سرکاری ای میل" : "Official Email"}</span>
-                <span className="break-all text-xs text-[#4A6282] dark:text-white/75">{OFFICIAL_EMAIL}</span>
+                <span className={`font-bold ${urdu ? "urdu-label" : "text-xs uppercase tracking-wider"}`}>
+                  {urdu ? "سرکاری ای میل" : "Official Email"}
+                </span>
+                <span className="ltr-isolate break-all font-sans text-xs text-[#4A6282] dark:text-white/75">{OFFICIAL_EMAIL}</span>
               </a>
 
               <a
@@ -823,8 +933,8 @@ export function AskMuftiStepper() {
                 className="apple-press-btn flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
               >
                 <MessageCircle className="h-5 w-5 text-[#2878D0] dark:text-[#93C5FD]" />
-                <span className="text-xs font-bold uppercase tracking-wider">WhatsApp</span>
-                <span className="text-xs text-[#4A6282] dark:text-white/75">+92 333 2617671</span>
+                <span className="ltr-isolate font-sans text-xs font-bold uppercase tracking-wider">WhatsApp</span>
+                <span className="ltr-isolate font-sans text-xs text-[#4A6282] dark:text-white/75">+92 333 2617671</span>
               </a>
 
               <a
@@ -832,8 +942,10 @@ export function AskMuftiStepper() {
                 className="apple-press-btn flex flex-col gap-2 rounded-xl border border-[#2878D0]/20 dark:border-white/18 bg-[#EDF4FB] dark:bg-white/[0.06] p-5 transition hover:border-[#2878D0] dark:hover:border-[#93C5FD]"
               >
                 <Phone className="h-5 w-5 text-[#2878D0] dark:text-[#93C5FD]" />
-                <span className="text-xs font-bold uppercase tracking-wider">{urdu ? "فون رابطہ" : "Telephone"}</span>
-                <span className="text-xs text-[#4A6282] dark:text-white/75">+92 333 2617671</span>
+                <span className={`font-bold ${urdu ? "urdu-label" : "text-xs uppercase tracking-wider"}`}>
+                  {urdu ? "فون رابطہ" : "Telephone"}
+                </span>
+                <span className="ltr-isolate font-sans text-xs text-[#4A6282] dark:text-white/75">+92 333 2617671</span>
               </a>
             </div>
           </div>

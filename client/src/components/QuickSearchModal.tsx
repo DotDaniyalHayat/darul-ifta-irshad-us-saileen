@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, BookOpen, FileText, Search, Sparkles, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { FATAWA, type Fatwa } from "@/data/fatawa";
+import { FATWA_CATEGORY_LABELS } from "@/data/fatwaLocalization";
 import {
   APPLE_SPRING_GENTLE,
   APPLE_SPRING_TACTILE,
@@ -99,7 +100,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
             onChange={(e) => setQuery(e.target.value)}
             placeholder={urdu ? "فتویٰ کا عنوان، نمبر یا موضوع تلاش کریں..." : "Search fatwas by topic, title, or ID..."}
             autoFocus
-            className="w-full bg-transparent font-sans text-base outline-none placeholder:text-[#6E85A3] dark:placeholder:text-white/45"
+            className={`w-full bg-transparent outline-none placeholder:text-[#6E85A3] dark:placeholder:text-white/45 ${urdu ? "urdu-body py-1" : "font-sans text-base"}`}
           />
           {query && (
             <motion.button
@@ -128,7 +129,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
                 onClick={() => setSelectedCategory(cat.key)}
                 whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                 transition={APPLE_SPRING_TACTILE}
-                className={`relative rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
+                className={`relative rounded-lg px-2.5 py-1.5 transition-colors ${urdu ? "urdu-label font-medium" : "font-medium"} ${
                   active
                     ? "text-white"
                     : "text-[#4A6282] dark:text-white/75 hover:text-[#123B66] dark:hover:text-white"
@@ -151,7 +152,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
         <div className="relative z-10 max-h-[380px] overflow-y-auto p-3 sm:p-4">
           {filteredResults.length > 0 ? (
             <div className="space-y-1.5">
-              <p className="px-2 text-[10px] font-bold uppercase tracking-wider text-[#4A6282] dark:text-white/55">
+              <p className={`px-2 text-[#4A6282] dark:text-white/60 ${urdu ? "urdu-label font-semibold" : "text-[10px] font-bold uppercase tracking-wider"}`}>
                 {query ? (urdu ? "تلاش کے نتائج" : "Search Results") : urdu ? "نمایاں فتاویٰ" : "Featured Fatwas"}
               </p>
               {filteredResults.map((fatwa) => (
@@ -162,20 +163,20 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
                   whileHover={prefersReducedMotion ? undefined : { x: urdu ? -2 : 2 }}
                   whileTap={prefersReducedMotion ? undefined : { scale: 0.985 }}
                   transition={APPLE_SPRING_TACTILE}
-                  className="group flex w-full items-start justify-between gap-3 rounded-xl p-2.5 text-left transition-colors hover:bg-[#DCEBFA]/60 dark:hover:bg-white/10"
+                  className={`group flex w-full items-start justify-between gap-3 rounded-xl p-2.5 transition-colors hover:bg-[#DCEBFA]/60 dark:hover:bg-white/10 ${urdu ? "text-right" : "text-left"}`}
                 >
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2878D0]/14 text-[#123B66] dark:bg-[#2878D0]/25 dark:text-[#93C5FD]">
+                    <div className="mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#2878D0]/14 text-[#123B66] dark:bg-[#2878D0]/25 dark:text-[#93C5FD]">
                       <FileText className="h-4 w-4" />
                     </div>
                     <div>
-                      <p className="font-urdu text-base font-semibold leading-relaxed text-[#172B45] dark:text-white group-hover:text-[#2878D0] dark:group-hover:text-[#93C5FD]">
+                      <p lang="ur" dir="rtl" className="urdu-h3 font-semibold text-[#172B45] dark:text-white group-hover:text-[#2878D0] dark:group-hover:text-[#93C5FD]">
                         {fatwa.titleUr}
                       </p>
-                      <div className="mt-0.5 flex items-center gap-2 text-xs text-[#4A6282] dark:text-white/65">
-                        <span>#{fatwa.number}</span>
+                      <div className={`mt-1 flex flex-wrap items-center gap-2 text-[#4A6282] dark:text-white/65 ${urdu ? "urdu-label" : "text-xs"}`}>
+                        <span className="ltr-isolate font-semibold">#{fatwa.number}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{fatwa.category}</span>
+                        <span>{urdu ? (FATWA_CATEGORY_LABELS[fatwa.category]?.ur ?? fatwa.category) : fatwa.category}</span>
                         <span aria-hidden="true">·</span>
                         <span>{fatwa.scholar}</span>
                       </div>
@@ -186,7 +187,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
               ))}
             </div>
           ) : (
-            <div className="py-8 text-center text-sm text-[#4A6282] dark:text-white/65">
+            <div className={`py-8 text-center text-[#4A6282] dark:text-white/65 ${urdu ? "urdu-body" : "text-sm"}`}>
               <p>{urdu ? "کوئی فتویٰ دستیاب نہیں ملا۔" : "No matching fatwas found."}</p>
             </div>
           )}
@@ -194,7 +195,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
           {/* Popular Query Shortcuts */}
           {!query && (
             <div className="mt-4 border-t border-[#2878D0]/15 dark:border-white/12 pt-3">
-              <p className="flex items-center gap-1.5 px-2 text-[10px] font-bold uppercase tracking-wider text-[#4A6282] dark:text-white/55">
+              <p className={`flex items-center gap-1.5 px-2 text-[#4A6282] dark:text-white/60 ${urdu ? "urdu-label font-semibold" : "text-[10px] font-bold uppercase tracking-wider"}`}>
                 <Sparkles className="h-3 w-3 text-[#2878D0] dark:text-[#93C5FD]" />
                 {urdu ? "زیادہ تلاش کیے جانے والے سوالات" : "Popular Searches"}
               </p>
@@ -207,7 +208,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
                     whileHover={prefersReducedMotion ? undefined : { y: -1 }}
                     whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                     transition={APPLE_SPRING_TACTILE}
-                    className="apple-press-btn rounded-lg border border-[#2878D0]/24 dark:border-white/18 bg-white/85 dark:bg-white/8 px-3 py-1.5 text-xs text-[#334E6E] dark:text-white/85 hover:border-[#2878D0] hover:text-[#123B66] dark:hover:text-[#93C5FD]"
+                    className={`apple-press-btn rounded-lg border border-[#2878D0]/24 dark:border-white/18 bg-white/85 dark:bg-white/8 px-3 py-1.5 text-[#334E6E] dark:text-white/85 hover:border-[#2878D0] hover:text-[#123B66] dark:hover:text-[#93C5FD] ${urdu ? "urdu-label" : "text-xs"}`}
                   >
                     {urdu ? item.ur : item.en}
                   </motion.button>
@@ -218,7 +219,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
         </div>
 
         {/* Footer */}
-        <div className="relative z-10 flex items-center justify-between border-t border-[#2878D0]/15 dark:border-white/12 bg-[#EDF4FB]/90 dark:bg-white/[0.04] px-4 py-3 text-xs text-[#4A6282] dark:text-white/70">
+        <div className={`relative z-10 flex items-center justify-between gap-3 border-t border-[#2878D0]/15 dark:border-white/12 bg-[#EDF4FB]/90 dark:bg-white/[0.04] px-4 py-3 text-[#4A6282] dark:text-white/70 ${urdu ? "urdu-label" : "text-xs"}`}>
           <span className="flex items-center gap-1.5">
             <BookOpen className="h-3.5 w-3.5 text-[#123B66] dark:text-[#93C5FD]" />
             {urdu ? `${FATAWA.length} مستند فتاویٰ آرکائیو میں موجود` : `${FATAWA.length} verified fatwas indexed`}
@@ -227,7 +228,7 @@ export function QuickSearchModal({ isOpen, onClose }: QuickSearchModalProps) {
             type="button"
             onClick={handleSearchAll}
             whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-            className="font-semibold text-[#123B66] dark:text-[#93C5FD] hover:underline"
+            className={`font-semibold text-[#123B66] dark:text-[#93C5FD] hover:underline ${urdu ? "urdu-btn" : ""}`}
           >
             {urdu ? "تمام فتاویٰ آرکائیو میں دیکھیں ←" : "Explore full archive →"}
           </motion.button>

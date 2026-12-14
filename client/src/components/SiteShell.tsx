@@ -95,13 +95,13 @@ export function useLanguage() {
 
 export function BrandMark({ compact = false, centered = false }: { compact?: boolean; centered?: boolean }) {
   return (
-    <Link href="/" className={`group flex items-center gap-3 ${centered ? "brand-mark-center flex-col gap-0.5" : "text-left"}`} aria-label="Darul Ifta Irshad-us-Saileen home">
+    <Link href="/" className={`group flex items-center gap-3 ${centered ? "brand-mark-center flex-col gap-0.5" : "text-start"}`} aria-label="Darul Ifta Irshad-us-Saileen home">
       <span className={`${centered ? "h-[62px] w-[62px] sm:h-[72px] sm:w-[72px]" : compact ? "h-11 w-11" : "h-14 w-14"} flex shrink-0 items-center justify-center overflow-hidden bg-transparent transition duration-300 group-hover:-translate-y-0.5`}>
         <img src={officialLogo} alt="Darul Ifta Irshad-us-Saileen official logo" className="h-full w-full object-contain transition duration-300 group-hover:scale-105" />
       </span>
       <span className={`min-w-0 leading-none ${centered ? "text-center" : "text-white"}`}>
-        <span className={`block font-urdu ${centered ? "brand-urdu-name text-[21px] leading-[1.55] text-[#123B66] sm:text-[25px]" : "text-[13px] leading-6 text-[#DCEBFA]"}`}>دارالافتاء ارشاد السائلین</span>
-        <span className={`block font-sans font-semibold uppercase ${centered ? "brand-english-name mt-1 text-[11px] tracking-[0.20em] text-[#2878D0] sm:text-[13px]" : "text-[9px] tracking-[0.18em] text-white/85 sm:text-[10px]"}`}>Darul Ifta Irshad-us-Saileen</span>
+        <span lang="ur" dir="rtl" className={`block font-urdu ${centered ? "brand-urdu-name urdu-h3 text-[#123B66]" : "text-[18px] leading-[1.8] text-[#DCEBFA]"}`}>دارالافتاء ارشاد السائلین</span>
+        <span lang="en" dir="ltr" className={`block font-sans font-semibold uppercase ${centered ? "brand-english-name mt-1 text-[11px] tracking-[0.20em] text-[#2878D0] sm:text-[13px]" : "text-[9px] tracking-[0.18em] text-white/85 sm:text-[10px]"}`}>Darul Ifta Irshad-us-Saileen</span>
       </span>
     </Link>
   );
@@ -142,13 +142,17 @@ function InstitutionalLetterhead() {
 }
 
 export function SectionHeading({ eyebrow, title, description, align = "start", tone = "navy" }: { eyebrow: string; title: string; description?: string; align?: "start" | "center"; tone?: "navy" | "light" }) {
+  const { language } = useLanguage();
+  const urdu = language === "ur";
   return (
     <div className={`section-heading ${align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}>
       <div className={`section-eyebrow mb-4 flex items-center gap-3 ${align === "center" ? "justify-center" : ""}`}>
-        <span className="h-px w-9 bg-[#2878D0]" /><span className={`font-sans text-[10px] font-bold uppercase tracking-[0.22em] ${tone === "light" ? "text-[#F2E3BC]" : "text-[#075A9B]"}`}>{eyebrow}</span><span className="h-1.5 w-1.5 rotate-45 bg-[#2878D0]" />
+        <span className="h-px w-9 bg-[#2878D0]" />
+        <span className={`${urdu ? "urdu-label font-semibold" : "font-sans text-[10px] font-bold uppercase tracking-[0.22em]"} ${tone === "light" ? "text-[#F2E3BC]" : "text-[#075A9B]"}`}>{eyebrow}</span>
+        <span className="h-1.5 w-1.5 rotate-45 bg-[#2878D0]" />
       </div>
-      <h2 className={`section-title font-display text-4xl leading-[1.08] ${tone === "light" ? "text-[#FFF9E8]" : "text-[#0B2A4A]"} sm:text-5xl`}>{title}</h2>
-      {description && <p className={`section-description mt-5 max-w-xl font-sans text-sm leading-7 ${tone === "light" ? "text-white/80" : "text-[#4A6282]"} sm:text-base`}>{description}</p>}
+      <h2 className={`section-title ${urdu ? "urdu-h2" : "font-display text-4xl leading-[1.08] sm:text-5xl"} ${tone === "light" ? "text-[#FFF9E8]" : "text-[#0B2A4A]"}`}>{title}</h2>
+      {description && <p className={`section-description mt-5 max-w-xl ${urdu ? "urdu-body" : "font-sans text-sm leading-7 sm:text-base"} ${tone === "light" ? "text-white/80" : "text-[#4A6282]"}`}>{description}</p>}
     </div>
   );
 }
@@ -343,17 +347,18 @@ export default function SiteShell({ children }: { children: ReactNode }) {
           <div className="mx-auto grid max-w-[1360px] grid-cols-[1fr_auto_1fr] items-center gap-4 font-sans text-[10px] tracking-wide sm:text-xs">
             <div className="flex items-center gap-3 text-white/80">
               <a href="tel:+923332617671" className="flex items-center gap-2 transition hover:text-[#93C5FD]">
-                <Phone className="h-3.5 w-3.5 text-[#93C5FD]" />+92 333 2617671
+                <Phone className="h-3.5 w-3.5 text-[#93C5FD]" />
+                <span className="ltr-isolate">+92 333 2617671</span>
               </a>
             </div>
-            <span className="bismillah-script text-center">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</span>
+            <span className="bismillah-script text-center" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</span>
             <div className="flex items-center justify-end gap-3 text-white/80">
-              <span className="hidden md:inline text-[11px] text-[#BFDBFE]">
+              <span className={`hidden md:inline text-[#BFDBFE] ${urdu ? "urdu-label text-[15px] leading-[1.7]" : "text-[11px]"}`}>
                 {institutionalDate.hijri[language]} · {institutionalDate.gregorian[language]}
               </span>
               <a href="https://wa.me/923332617671" className="flex items-center gap-1.5 transition hover:text-[#93C5FD]" target="_blank" rel="noreferrer">
                 <MessageCircle className="h-3.5 w-3.5 text-[#93C5FD]" />
-                <span className="hidden sm:inline">WhatsApp</span>
+                <span className="hidden sm:inline font-sans">WhatsApp</span>
               </a>
             </div>
           </div>
@@ -376,7 +381,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                 {/* Compact Mobile Brand Anchor */}
                 <Link href="/" className="flex min-w-0 items-center gap-2 transition active:scale-[0.97] lg:hidden" aria-label="Darul Ifta Irshad-us-Saileen home">
                   <img src={officialLogo} alt="" aria-hidden="true" className="h-8 w-8 shrink-0 object-contain drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]" />
-                  <span className="truncate font-sans text-xs font-bold tracking-wide text-white">
+                  <span className={`truncate text-white ${urdu ? "urdu-nav py-0.5 font-semibold" : "font-sans text-xs font-bold tracking-wide"}`}>
                     {language === "ur" ? "دارالافتاء ارشاد السائلین" : "Darul Ifta"}
                   </span>
                 </Link>
@@ -488,9 +493,9 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                                 exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
                                 transition={prefersReducedMotion ? { duration: 0.01 } : APPLE_SPRING_TACTILE}
                                 dir={urdu ? "rtl" : "ltr"}
-                                className="absolute top-full left-0 z-50 mt-2.5 w-64 overflow-hidden rounded-2xl border border-[#BFDBFE]/32 bg-[#071D38]/92 p-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_22px_50px_-10px_rgba(2,12,28,0.62)] backdrop-blur-2xl"
+                                className={`absolute top-full z-50 mt-2.5 w-72 overflow-hidden rounded-2xl border border-[#BFDBFE]/32 bg-[#071D38]/92 p-2.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_22px_50px_-10px_rgba(2,12,28,0.62)] backdrop-blur-2xl ${urdu ? "right-0" : "left-0"}`}
                               >
-                                <p className="px-2.5 pt-1 pb-1.5 font-sans text-[9.5px] font-bold uppercase tracking-[0.18em] text-[#93C5FD]">
+                                <p className={`px-2.5 pt-1 pb-1.5 text-[#93C5FD] ${urdu ? "urdu-label" : "font-sans text-[9.5px] font-bold uppercase tracking-[0.18em]"}`}>
                                   {urdu ? "فقہی ابواب" : "Fatwa Divisions"}
                                 </p>
                                 <div className="flex flex-col gap-0.5">
@@ -499,9 +504,9 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                                       key={div.key}
                                       href={div.href}
                                       onClick={() => setFatawaMenuOpen(false)}
-                                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-xs text-white/90 transition hover:bg-white/[0.12] hover:text-white active:scale-[0.98]"
+                                      className="flex items-center justify-between rounded-xl px-2.5 py-2 text-white/90 transition hover:bg-white/[0.12] hover:text-white active:scale-[0.98]"
                                     >
-                                      <span className={urdu ? "font-urdu text-sm leading-6" : "font-sans font-medium"}>
+                                      <span className={urdu ? "urdu-nav" : "font-sans text-xs font-medium"}>
                                         {urdu ? div.ur : div.en}
                                       </span>
                                       <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-[#93C5FD] ${urdu ? "rotate-180" : ""}`} />
@@ -567,13 +572,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                     whileHover={prefersReducedMotion ? undefined : APPLE_PRESS_BUTTON.whileHover}
                     whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_BUTTON.whileTap}
                     transition={APPLE_SPRING_TACTILE}
-                    className="apple-press-btn flex h-9 items-center gap-1.5 rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] px-2.5 text-xs text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-white"
+                    className={`apple-press-btn flex items-center gap-1.5 rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] px-2.5 text-white/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-white ${urdu ? "min-h-[2.45rem] py-1" : "h-9 text-xs"}`}
                     title={language === "ur" ? "فوری تلاش (Ctrl+K)" : "Search Fatwas (Ctrl+K)"}
                     aria-label="Search Fatwas"
                   >
                     <Search className="h-3.5 w-3.5 text-[#93C5FD]" />
-                    <span className="hidden xl:inline font-sans text-[11px]">{language === "ur" ? "تلاش..." : "Search..."}</span>
-                    <kbd className="hidden xl:inline rounded border border-[#BFDBFE]/25 bg-white/[0.08] px-1 font-mono text-[9px] text-[#BFDBFE]">⌘K</kbd>
+                    <span className={`hidden xl:inline ${urdu ? "urdu-btn" : "font-sans text-[11px]"}`}>{language === "ur" ? "تلاش..." : "Search..."}</span>
+                    <kbd className="hidden xl:inline rounded border border-[#BFDBFE]/25 bg-white/[0.08] px-1 font-mono text-[9px] text-[#BFDBFE]" dir="ltr">⌘K</kbd>
                   </motion.button>
 
                   {toggleTheme && (
@@ -607,7 +612,9 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                     whileHover={prefersReducedMotion ? undefined : APPLE_PRESS_BUTTON.whileHover}
                     whileTap={prefersReducedMotion ? undefined : APPLE_PRESS_BUTTON.whileTap}
                     transition={APPLE_SPRING_TACTILE}
-                    className="apple-press-btn h-9 rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] px-2.5 font-sans text-[11px] font-bold tracking-wide text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-[#BAE6FD]"
+                    lang={urdu ? "en" : "ur"}
+                    dir={urdu ? "ltr" : "rtl"}
+                    className={`apple-press-btn rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] px-2.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-[#BAE6FD] ${urdu ? "h-9 font-sans text-xs font-bold tracking-wide" : "min-h-[2.45rem] py-0.5 font-urdu text-[16px] leading-[1.85] px-3"}`}
                     aria-label="Switch language"
                   >
                     {t.lang}
@@ -615,7 +622,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
                   <Link
                     href="/ask-fatwa"
-                    className="apple-press-btn relative hidden sm:inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#93C5FD]/50 bg-gradient-to-b from-[#3B82F6]/90 to-[#1D4ED8]/95 px-3.5 font-sans text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_6px_18px_rgba(29,78,216,0.36)] hover:-translate-y-0.5 hover:from-[#60A5FA]/95 hover:to-[#2563EB] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_rgba(37,99,235,0.44)]"
+                    className={`apple-press-btn relative hidden sm:inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#93C5FD]/50 bg-gradient-to-b from-[#3B82F6]/90 to-[#1D4ED8]/95 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.42),0_6px_18px_rgba(29,78,216,0.36)] hover:-translate-y-0.5 hover:from-[#60A5FA]/95 hover:to-[#2563EB] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.5),0_10px_24px_rgba(37,99,235,0.44)] ${urdu ? "min-h-[2.45rem] px-3.5 py-1 urdu-btn font-semibold" : "h-9 px-3.5 font-sans text-xs font-bold"}`}
                   >
                     <BookOpenCheck className="h-3.5 w-3.5 text-[#E0F2FE]" />
                     <span>{language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa"}</span>
@@ -661,7 +668,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
               className="mobile-nav-panel"
             >
               <div className="mb-4 flex items-center justify-between border-b border-[#BFDBFE]/15 pb-3.5">
-                <p className="font-sans text-[10px] font-bold uppercase tracking-[.18em] text-[#93C5FD]">
+                <p className={`text-[#93C5FD] ${urdu ? "urdu-label font-semibold" : "font-sans text-[10px] font-bold uppercase tracking-[.18em]"}`}>
                   {language === "ur" ? "رہنمائی کے راستے" : "Explore guidance"}
                 </p>
                 <motion.button
@@ -744,7 +751,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                   <div className="flex items-center justify-between gap-3">
                     <Link href="/" className="flex items-center gap-2.5 transition active:scale-95" onClick={() => setIsExpanded(false)}>
                       <img src={officialLogo} alt="" className="h-6 w-6 object-contain drop-shadow" />
-                      <span className="font-sans text-xs font-bold text-white tracking-wide truncate max-w-[180px] sm:max-w-xs">
+                      <span className={`text-white truncate max-w-[195px] sm:max-w-xs ${urdu ? "urdu-nav py-0.5 font-semibold" : "font-sans text-xs font-bold tracking-wide"}`}>
                         {language === "ur" ? "دارالافتاء ارشاد السائلین" : "Darul Ifta Irshad-us-Saileen"}
                       </span>
                     </Link>
@@ -763,7 +770,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                       <button
                         type="button"
                         onClick={() => setIsExpanded(true)}
-                        className="flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2878D0] to-[#123B66] px-4 py-1.5 font-sans text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_14px_rgba(40,120,208,0.34)] transition hover:from-[#3B82F6] hover:to-[#1D4ED8]"
+                        className={`flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2878D0] to-[#123B66] px-4 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_4px_14px_rgba(40,120,208,0.34)] transition hover:from-[#3B82F6] hover:to-[#1D4ED8] ${urdu ? "urdu-btn py-1 font-semibold" : "py-1.5 font-sans text-xs font-bold"}`}
                         aria-expanded={isExpanded}
                       >
                         <Menu className="h-3.5 w-3.5" />
@@ -781,7 +788,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                     <div className="flex items-center justify-between border-b border-white/15 pb-3">
                       <Link href="/" onClick={() => setIsExpanded(false)} className="flex items-center gap-2">
                         <img src={officialLogo} alt="" className="h-7 w-7 object-contain" />
-                        <span className="font-sans text-xs font-bold text-white">
+                        <span className={`text-white ${urdu ? "urdu-nav font-semibold" : "font-sans text-xs font-bold"}`}>
                           {language === "ur" ? "دارالافتاء ارشاد السائلین" : "Darul Ifta Irshad-us-Saileen"}
                         </span>
                       </Link>
@@ -799,7 +806,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                       <Link
                         href="/"
                         onClick={() => setIsExpanded(false)}
-                        className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/[0.16]"
+                        className={`flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-2 text-white transition hover:bg-white/[0.16] ${urdu ? "urdu-nav" : "text-xs font-semibold"}`}
                       >
                         <span>{t.home}</span>
                       </Link>
@@ -808,7 +815,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                           key={item.label}
                           href={item.href}
                           onClick={() => setIsExpanded(false)}
-                          className="flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-white/[0.16]"
+                          className={`flex items-center gap-2 rounded-xl bg-white/[0.08] px-3.5 py-2 text-white transition hover:bg-white/[0.16] ${urdu ? "urdu-nav" : "text-xs font-semibold"}`}
                         >
                           <span>{item.label}</span>
                         </Link>
@@ -823,7 +830,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                             setIsExpanded(false);
                             setSearchOpen(true);
                           }}
-                          className="flex items-center gap-1.5 rounded-xl bg-white/[0.1] px-3 py-2 text-xs text-white hover:bg-white/[0.18]"
+                          className={`flex items-center gap-1.5 rounded-xl bg-white/[0.1] px-3 py-1.5 text-white hover:bg-white/[0.18] ${urdu ? "urdu-btn" : "text-xs"}`}
                         >
                           <Search className="h-3.5 w-3.5 text-[#93C5FD]" />
                           <span>{language === "ur" ? "تلاش" : "Search"}</span>
@@ -831,7 +838,9 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                         <button
                           type="button"
                           onClick={() => setLanguage(language === "ur" ? "en" : "ur")}
-                          className="rounded-xl bg-white/[0.1] px-3 py-2 text-xs font-bold text-white hover:bg-white/[0.18]"
+                          lang={urdu ? "en" : "ur"}
+                          dir={urdu ? "ltr" : "rtl"}
+                          className={`rounded-xl bg-white/[0.1] px-3 py-1.5 font-bold text-white hover:bg-white/[0.18] ${urdu ? "font-sans text-xs" : "font-urdu text-base leading-[1.6]"}`}
                         >
                           {t.lang}
                         </button>
@@ -839,7 +848,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                       <Link
                         href="/ask-fatwa"
                         onClick={() => setIsExpanded(false)}
-                        className="rounded-xl bg-[#2878D0] px-3.5 py-2 text-xs font-bold text-white shadow-md hover:bg-[#1D4ED8]"
+                        className={`rounded-xl bg-[#2878D0] px-3.5 py-1.5 text-white shadow-md hover:bg-[#1D4ED8] ${urdu ? "urdu-btn font-semibold" : "text-xs font-bold"}`}
                       >
                         {language === "ur" ? "فتویٰ دریافت کریں" : "Ask a Fatwa"}
                       </Link>
@@ -872,7 +881,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
               {/* Brand and Mission */}
               <div>
                 <BrandMark />
-                <p className="mt-6 max-w-sm font-sans text-sm leading-7 text-white/70">{t.aboutText}</p>
+                <p className={`mt-6 max-w-sm text-white/75 ${urdu ? "urdu-body" : "font-sans text-sm leading-7 text-white/70"}`}>{t.aboutText}</p>
                 <div className="mt-6 flex flex-wrap gap-2.5">
                   <a href="https://wa.me/923332617671" target="_blank" rel="noreferrer" className="footer-icon apple-press-btn" aria-label="WhatsApp">
                     <MessageCircle className="h-4 w-4" />
@@ -922,7 +931,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
               {/* Official Channels & Contact */}
               <div>
                 <h3 className="footer-title">{language === "ur" ? "سرکاری علمی ذرائع" : "Follow Official Updates"}</h3>
-                <p className="mt-2 font-sans text-xs leading-relaxed text-white/70">
+                <p className={`mt-2 text-white/75 ${urdu ? "urdu-body" : "font-sans text-xs leading-relaxed text-white/70"}`}>
                   {language === "ur"
                     ? "روزانہ شرعی پیغامات اور اعلانات کے لیے ہمارے سرکاری واٹس ایپ چینل اور روزانہ پوسٹس سے جڑے رہیں۔"
                     : "Stay connected with published Daily Posts and verified announcements through our official channels."}
@@ -932,14 +941,14 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                     href={whatsappChannelUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-[#2878D0] px-3.5 py-2 text-xs font-bold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:bg-[#1E66B8]"
+                    className={`apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-[#2878D0] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] hover:bg-[#1E66B8] ${urdu ? "urdu-btn px-4 py-1.5 font-semibold" : "px-3.5 py-2 text-xs font-bold"}`}
                   >
                     <Radio className="h-3.5 w-3.5" />
                     <span>{language === "ur" ? "واٹس ایپ چینل" : "WhatsApp Channel"}</span>
                   </a>
                   <Link
                     href="/daily-posts"
-                    className="apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/[0.10] px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md hover:border-[#93C5FD] hover:bg-white/[0.16] hover:text-[#DCEBFA]"
+                    className={`apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-white/25 bg-white/[0.10] text-white backdrop-blur-md hover:border-[#93C5FD] hover:bg-white/[0.16] hover:text-[#DCEBFA] ${urdu ? "urdu-btn px-4 py-1.5 font-semibold" : "px-3.5 py-2 text-xs font-semibold"}`}
                   >
                     <span>{t.dailyPosts}</span>
                   </Link>
@@ -947,38 +956,40 @@ export default function SiteShell({ children }: { children: ReactNode }) {
 
                 <div className="mt-6 border-t border-white/10 pt-4">
                   <h3 className="footer-title">{t.contactUs}</h3>
-                  <p className="mt-1 font-sans text-xs leading-5 text-white/70">{t.location}</p>
-                  <a href="tel:+923332617671" className="mt-2 block font-sans text-xs font-semibold text-[#DCEBFA] transition hover:text-white">+92 333 2617671</a>
-                  <a href="mailto:ask.darulifa.irshadussaaileen@gmail.com" className="mt-1 block break-all font-sans text-xs text-[#DCEBFA] transition hover:text-white">
+                  <p className={`mt-1 text-white/75 ${urdu ? "urdu-label" : "font-sans text-xs leading-5 text-white/70"}`}>{t.location}</p>
+                  <a href="tel:+923332617671" className="mt-2 inline-block ltr-isolate text-xs font-semibold text-[#DCEBFA] transition hover:text-white">+92 333 2617671</a>
+                  <a href="mailto:ask.darulifa.irshadussaaileen@gmail.com" className="mt-1 block break-all ltr-isolate text-xs text-[#DCEBFA] transition hover:text-white">
                     ask.darulifa.irshadussaaileen@gmail.com
                   </a>
-                  <a href={whatsappChannelUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-1.5 font-sans text-xs text-[#93C5FD] transition hover:text-white">
+                  <a href={whatsappChannelUrl} target="_blank" rel="noreferrer" className={`mt-2 inline-flex items-center gap-1.5 text-[#93C5FD] transition hover:text-white ${urdu ? "urdu-nav" : "font-sans text-xs"}`}>
                     <Radio className="h-3.5 w-3.5" />
-                    {language === "ur" ? "واٹس ایپ چینل" : "WhatsApp Channel"}
+                    <span>{language === "ur" ? "واٹس ایپ چینل" : "WhatsApp Channel"}</span>
                     <ExternalLink className="h-3 w-3" />
                   </a>
-                  <Link href="/ask-fatwa" className="mt-3 inline-flex items-center gap-2 text-xs text-white transition hover:text-[#93C5FD]">
-                    <HeartHandshake className="h-4 w-4 text-[#60A5FA]" />
-                    {language === "ur" ? "شرعی سوال جمع کروائیں" : "Submit a question"}
-                  </Link>
+                  <div className="mt-3">
+                    <Link href="/ask-fatwa" className={`inline-flex items-center gap-2 text-white transition hover:text-[#93C5FD] ${urdu ? "urdu-btn" : "text-xs"}`}>
+                      <HeartHandshake className="h-4 w-4 text-[#60A5FA]" />
+                      <span>{language === "ur" ? "شرعی سوال جمع کروائیں" : "Submit a question"}</span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Copyright & Legal Links */}
-            <div className="flex flex-col items-center justify-between gap-3 pt-7 font-sans text-[11px] text-white/55 sm:flex-row">
-              <span>© {new Date().getFullYear()} Darul Ifta Irshad-us-Saileen Karachi. {t.rights}</span>
-              <div className="flex items-center gap-4">
+            <div className={`flex flex-col items-center justify-between gap-3 pt-7 text-white/60 sm:flex-row ${urdu ? "urdu-label" : "font-sans text-[11px]"}`}>
+              <span><span className="ltr-isolate">© {new Date().getFullYear()} Darul Ifta Irshad-us-Saileen Karachi.</span> {t.rights}</span>
+              <div className="flex flex-wrap items-center justify-center gap-4">
                 <Link href="/privacy" className="transition hover:text-[#DCEBFA]">
-                  {language === "ur" ? "تحفظِ راز داری (Privacy Policy)" : "Privacy Policy"}
+                  {language === "ur" ? "تحفظِ راز داری" : "Privacy Policy"}
                 </Link>
                 <span className="text-white/20">•</span>
                 <Link href="/terms" className="transition hover:text-[#DCEBFA]">
-                  {language === "ur" ? "شرائط و ضوابط (Terms & Conditions)" : "Terms & Conditions"}
+                  {language === "ur" ? "شرائط و ضوابط" : "Terms & Conditions"}
                 </Link>
                 <span className="text-white/20">•</span>
                 <Link href="/admin" className="transition hover:text-[#93C5FD] font-semibold">
-                  {urdu ? "انتظامیہ (Admin)" : "Admin Portal"}
+                  {urdu ? "انتظامیہ" : "Admin Portal"}
                 </Link>
               </div>
             </div>

@@ -175,25 +175,27 @@ function CampusPlaceMarker({
           onCloseClick={() => setInfoOpen(false)}
         >
           <div className="p-1 text-[#172B45]" dir={urdu ? "rtl" : "ltr"}>
-            <p className="font-display text-sm font-bold text-[#123B66]">
+            <p className={urdu ? "urdu-h3 font-bold text-[#123B66]" : "font-display text-sm font-bold text-[#123B66]"}>
               {urdu
                 ? "دارالافتاء ارشاد السائلین کراچی"
                 : "Darul Ifta Irshad-us-Saileen Karachi"}
             </p>
-            <p className="mt-1 font-sans text-xs leading-5 text-[#4A6282]">
+            <p className="ltr-isolate mt-1 font-sans text-xs leading-5 text-[#4A6282]">
               {VERIFIED_ADDRESS}
             </p>
-            <p className="mt-0.5 font-mono text-[11px] text-[#64748B]">
+            <p className="ltr-isolate mt-0.5 font-mono text-[11px] text-[#64748B]">
               Plus Code: W55X+R47 · 24.909531, 67.197787
             </p>
             <a
               href={directionsHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-2 inline-flex items-center gap-1 font-sans text-xs font-bold text-[#2878D0] underline hover:text-[#123B66]"
+              className={`mt-2 inline-flex items-center gap-1 font-bold text-[#2878D0] underline hover:text-[#123B66] ${
+                urdu ? "urdu-label" : "font-sans text-xs"
+              }`}
             >
               <span>{urdu ? "سمت معلوم کریں" : "Get Directions"}</span>
-              <ExternalLink className="h-3 w-3" />
+              <ExternalLink className="h-3 w-3 shrink-0" />
             </a>
           </div>
         </InfoWindow>
@@ -269,12 +271,12 @@ export function CampusLocationMap({
         <div className="space-y-1 text-[#334E6E] dark:text-white/85">
           <div className="flex items-start gap-2 font-sans font-semibold text-[#172B45] dark:text-white">
             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#2878D0] dark:text-[#93C5FD]" />
-            <span>{VERIFIED_ADDRESS}</span>
+            <span className="ltr-isolate">{VERIFIED_ADDRESS}</span>
           </div>
-          <p className="font-sans text-[11px] text-[#4A6282] dark:text-white/70">
+          <p className="ltr-isolate font-sans text-[11px] text-[#4A6282] dark:text-white/70">
             Plus Code: <span className="font-mono font-semibold">{VERIFIED_PLUS_CODE}</span>
           </p>
-          <p className="font-mono text-[11px] text-[#4A6282] dark:text-white/60">
+          <p className="ltr-isolate font-mono text-[11px] text-[#4A6282] dark:text-white/60">
             Coordinates: 24.909531, 67.197787 ({VERIFIED_DMS})
           </p>
         </div>
@@ -284,19 +286,23 @@ export function CampusLocationMap({
             href={directionsHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-4 py-2 font-sans text-xs font-bold text-white transition-colors hover:bg-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2"
+            className={`apple-press-btn inline-flex items-center gap-2 rounded-xl bg-[#123B66] px-4 py-2 font-bold text-white transition-colors hover:bg-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2 ${
+              urdu ? "urdu-btn" : "font-sans text-xs"
+            }`}
           >
-            <Navigation className="h-3.5 w-3.5" />
-            <span>{urdu ? "سمت معلوم کریں (Get Directions)" : "Get Directions"}</span>
+            <Navigation className="h-3.5 w-3.5 shrink-0" />
+            <span>{urdu ? "سمت معلوم کریں" : "Get Directions"}</span>
           </a>
           <a
             href={GOOGLE_MAPS_SHARE_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-[#2878D0]/30 dark:border-white/24 bg-white/88 dark:bg-[#123B66] px-3.5 py-2 font-sans text-xs font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2"
+            className={`apple-press-btn inline-flex items-center gap-1.5 rounded-xl border border-[#2878D0]/30 dark:border-white/24 bg-white/88 dark:bg-[#123B66] px-3.5 py-2 font-semibold text-[#123B66] dark:text-[#DCEBFA] transition hover:border-[#2878D0] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2878D0] focus-visible:ring-offset-2 ${
+              urdu ? "urdu-btn" : "font-sans text-xs"
+            }`}
           >
             <span>{urdu ? "گوگل میپس" : "Google Maps"}</span>
-            <ExternalLink className="h-3 w-3" />
+            <ExternalLink className="h-3 w-3 shrink-0" />
           </a>
         </div>
       </div>

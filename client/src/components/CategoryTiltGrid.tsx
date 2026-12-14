@@ -179,15 +179,15 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
           >
             <Icon className="h-6 w-6" />
           </motion.div>
-          <span className="rounded-full border border-[#2878D0]/15 dark:border-white/15 bg-white/55 dark:bg-white/8 px-2.5 py-1 font-mono text-xs font-semibold text-[#4A6282] dark:text-[#B9D5F2]">
+          <span className={`rounded-full border border-[#2878D0]/15 dark:border-white/15 bg-white/55 dark:bg-white/8 text-[#4A6282] dark:text-[#B9D5F2] ${urdu ? "urdu-label px-3 py-0.5 font-semibold" : "px-2.5 py-1 font-mono text-xs font-semibold"}`}>
             {category.count.toLocaleString()} {urdu ? "فتاویٰ" : "Fatwas"}
           </span>
         </div>
 
         <h3
-          className={`mt-5 text-xl font-bold transition-colors group-hover:text-[#2878D0] dark:group-hover:text-[#93C5FD] ${
+          className={`mt-5 font-bold transition-colors group-hover:text-[#2878D0] dark:group-hover:text-[#93C5FD] ${
             urdu
-              ? "font-urdu text-2xl leading-[1.6] text-[#172B45] dark:text-white"
+              ? "urdu-h3 text-[#172B45] dark:text-white"
               : "font-display text-xl text-[#172B45] dark:text-white"
           }`}
         >
@@ -195,8 +195,8 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
         </h3>
 
         <p
-          className={`mt-2 text-sm leading-relaxed text-[#4A6282] dark:text-white/75 ${
-            urdu ? "font-urdu text-base leading-8" : "font-sans"
+          className={`mt-2 text-[#4A6282] dark:text-white/75 ${
+            urdu ? "urdu-body" : "font-sans text-sm leading-relaxed"
           }`}
         >
           {urdu ? category.descUr : category.descEn}
@@ -206,7 +206,7 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
       <div className="relative z-10 mt-6 pt-4 border-t border-[#2878D0]/15 dark:border-white/12 flex items-center justify-between">
         <Link
           href={href}
-          className="apple-press-btn inline-flex items-center gap-1.5 font-sans text-xs font-bold uppercase tracking-wider text-[#123B66] dark:text-[#93C5FD] transition group-hover:text-[#2878D0] dark:group-hover:text-white"
+          className={`apple-press-btn inline-flex items-center gap-1.5 text-[#123B66] dark:text-[#93C5FD] transition group-hover:text-[#2878D0] dark:group-hover:text-white ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-wider"}`}
         >
           <span>{urdu ? "فتاویٰ ملاحظہ کریں" : "Explore rulings"}</span>
           <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -229,13 +229,13 @@ export function CategoryTiltGrid() {
       <div className="mx-auto max-w-[1360px]">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#2878D0] dark:text-[#93C5FD]">
+            <div className={`flex items-center gap-2 text-[#2878D0] dark:text-[#93C5FD] ${urdu ? "urdu-label font-semibold" : "text-xs font-bold uppercase tracking-[0.2em]"}`}>
               <span className="h-px w-8 bg-[#2878D0]" />
               <span>{urdu ? "فقہی ابواب و موضوعات" : "Core Jurisprudence"}</span>
             </div>
             <h2
-              className={`mt-3 font-display text-3xl sm:text-4xl lg:text-5xl text-[#123B66] dark:text-white ${
-                urdu ? "font-urdu text-4xl sm:text-5xl leading-tight" : ""
+              className={`mt-3 text-[#123B66] dark:text-white ${
+                urdu ? "urdu-h2" : "font-display text-3xl sm:text-4xl lg:text-5xl"
               }`}
             >
               {urdu ? "جامع فقہی ابواب کی فہرست" : "Browse by Islamic Subject"}
@@ -243,7 +243,7 @@ export function CategoryTiltGrid() {
           </div>
           <Link
             href="/fatawa"
-            className="apple-press-btn inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.15em] text-[#123B66] dark:text-[#93C5FD] hover:text-[#2878D0] dark:hover:text-white"
+            className={`apple-press-btn inline-flex items-center gap-2 text-[#123B66] dark:text-[#93C5FD] hover:text-[#2878D0] dark:hover:text-white ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[0.15em]"}`}
           >
             {urdu ? "تمام ابواب و فتاویٰ دیکھیں" : "View all indexed topics"}
             <ArrowUpRight className="h-4 w-4" />

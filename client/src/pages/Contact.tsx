@@ -25,11 +25,11 @@ export default function Contact() {
             lang={language}
             dir={urdu ? "rtl" : "ltr"}
           >
-            <p className="font-urdu text-xl text-[#DCEBFA]">دارالافتاء ارشاد السائلین</p>
-            <h1 className="mt-4 max-w-3xl font-display text-4xl leading-tight text-white sm:text-6xl">
+            <p lang="ur" dir="rtl" className={urdu ? "urdu-h3 text-[#DCEBFA]" : "urdu-h3 text-left text-[#DCEBFA]"}>دارالافتاء ارشاد السائلین</p>
+            <h1 className={urdu ? "mt-4 max-w-3xl urdu-display text-white" : "mt-4 max-w-3xl font-display text-4xl leading-tight text-white sm:text-6xl"}>
               {urdu ? "رابطہ، اوقات اور مرکزی مقام" : "Contact, Hours & Campus Location"}
             </h1>
-            <p className="mt-4 max-w-2xl font-sans text-sm leading-7 text-white/75 sm:text-base">
+            <p className={urdu ? "mt-4 max-w-2xl urdu-body text-white/80" : "mt-4 max-w-2xl font-sans text-sm leading-7 text-white/75 sm:text-base"}>
               {urdu
                 ? "شرعی مسائل، علمی مشاورت یا دارالافتاء کے مرکزی پتہ اور سرکاری ذرائع سے رابطے کے لیے تمام تفصیلات یہاں ملاحظہ کریں۔"
                 : "Reach Darul Ifta Irshad-us-Saileen Karachi through our official inquiry desk, verified channels, or visit our Model Colony campus."}
@@ -55,19 +55,19 @@ export default function Contact() {
                   <div className="flex items-start gap-3">
                     <MapPin className="mt-1 h-5 w-5 shrink-0 text-[#123B66] dark:text-[#93C5FD]" />
                     <div>
-                      <p className="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[#2878D0] dark:text-[#93C5FD]">
+                      <p className={urdu ? "urdu-label font-bold text-[#2878D0] dark:text-[#93C5FD]" : "font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[#2878D0] dark:text-[#93C5FD]"}>
                         {urdu ? "مکمل پتہ" : "INSTITUTIONAL ADDRESS"}
                       </p>
-                      <p className="mt-1 font-display text-2xl text-[#172B45] dark:text-white">
+                      <p className="ltr-isolate mt-1 font-display text-2xl text-[#172B45] dark:text-white">
                         Al-Mujeeb Garden A-31, Model Colony, Karachi, Pakistan
                       </p>
-                      <p className="mt-1 font-urdu text-lg leading-9 text-[#4A6282] dark:text-white/75">
+                      <p lang="ur" dir="rtl" className="mt-1 urdu-h3 text-[#4A6282] dark:text-white/80">
                         المجیب گارڈن اے-31، ماڈل کالونی، کراچی، پاکستان
                       </p>
-                      <p className="mt-2 font-sans text-xs text-[#4A6282] dark:text-white/70">
+                      <p className="ltr-isolate mt-2 font-sans text-xs text-[#4A6282] dark:text-white/70">
                         Plus Code: <span className="font-mono font-semibold">W55X+R47 Surti Housing Society, Karachi, Pakistan</span>
                       </p>
-                      <p className="mt-0.5 font-mono text-xs text-[#4A6282]/85 dark:text-white/60">
+                      <p className="ltr-isolate mt-0.5 font-mono text-xs text-[#4A6282]/85 dark:text-white/60">
                         Coordinates: 24.909531, 67.197787 (24°54&apos;34.3&quot;N 67°11&apos;52.0&quot;E)
                       </p>
                     </div>
@@ -76,21 +76,23 @@ export default function Contact() {
                   <div className="mt-5 flex items-start gap-3 border-t border-[#2878D0]/18 dark:border-white/12 pt-5">
                     <Clock className="mt-1 h-5 w-5 shrink-0 text-[#123B66] dark:text-[#93C5FD]" />
                     <div>
-                      <p className="font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[#2878D0] dark:text-[#93C5FD]">
+                      <p className={urdu ? "urdu-label font-bold text-[#2878D0] dark:text-[#93C5FD]" : "font-sans text-[11px] font-bold uppercase tracking-[0.16em] text-[#2878D0] dark:text-[#93C5FD]"}>
                         {urdu ? "تحریری و آن لائن استفتاء" : "WRITTEN & DIGITAL INTAKE"}
                       </p>
-                      <p className="mt-1 font-sans text-sm leading-6 text-[#4A6282] dark:text-white/75">
+                      <p className={`mt-1 text-[#4A6282] dark:text-white/75 ${urdu ? "urdu-body" : "font-sans text-sm leading-6"}`}>
                         {urdu
                           ? "آن لائن سوال فارم، سرکاری ای میل اور واٹس ایپ کے ذریعے سوالات وصول کیے جاتے ہیں اور تحقیق کے بعد جواب دیا جاتا ہے۔"
                           : "Questions are received through the online intake portal, official email, and WhatsApp desk for individual Mufti review."}
                       </p>
                       <Link
                         href="/ask-fatwa"
-                        className="apple-press-btn mt-3 inline-flex items-center gap-2 font-sans text-xs font-bold uppercase tracking-[0.14em] text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0] hover:underline"
+                        className={`apple-press-btn mt-3 inline-flex items-center gap-2 font-bold text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0] hover:underline ${
+                          urdu ? "urdu-btn" : "font-sans text-xs uppercase tracking-[0.14em]"
+                        }`}
                       >
-                        <BookOpenCheck className="h-4 w-4" />
+                        <BookOpenCheck className="h-4 w-4 shrink-0" />
                         <span>{urdu ? "شرعی سوال جمع کروائیں" : "Submit a Fatwa Question"}</span>
-                        <ArrowUpRight className="h-4 w-4" />
+                        <ArrowUpRight className="h-4 w-4 shrink-0" />
                       </Link>
                     </div>
                   </div>
@@ -99,7 +101,7 @@ export default function Contact() {
 
               <div>
                 <CampusLocationMap heightClass="h-[300px] sm:h-[400px]" />
-                <p className="mt-2 font-sans text-[11px] text-[#4A6282] dark:text-white/55">
+                <p className={`mt-2 text-[#4A6282] dark:text-white/55 ${urdu ? "urdu-label" : "font-sans text-[11px]"}`}>
                   {urdu
                     ? "نقشے کی سہولت گوگل میپس کے ذریعے فراہم کی گئی ہے۔"
                     : "Interactive map powered by Google Maps Platform."}
@@ -121,8 +123,8 @@ export default function Contact() {
                   className="contact-card"
                 >
                   <MessageCircle className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
-                  <h3>WhatsApp Desk</h3>
-                  <p>+92 333 2617671</p>
+                  <h3>{urdu ? "واٹس ایپ ڈیسک" : "WhatsApp Desk"}</h3>
+                  <p className="ltr-isolate font-sans">+92 333 2617671</p>
                 </a>
 
                 <a
@@ -142,13 +144,13 @@ export default function Contact() {
                 >
                   <Mail className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
                   <h3>{urdu ? "سرکاری ای میل" : "Official Email"}</h3>
-                  <p className="break-all">{OFFICIAL_EMAIL}</p>
+                  <p className="ltr-isolate break-all font-sans">{OFFICIAL_EMAIL}</p>
                 </a>
 
                 <a href="tel:+923332617671" className="contact-card">
                   <Phone className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
                   <h3>{urdu ? "فون کال" : "Telephone"}</h3>
-                  <p>+92 333 2617671</p>
+                  <p className="ltr-isolate font-sans">+92 333 2617671</p>
                 </a>
 
                 <a
@@ -170,7 +172,7 @@ export default function Contact() {
                 >
                   <Youtube className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
                   <h3>{urdu ? "یوٹیوب چینل" : "YouTube Channel"}</h3>
-                  <p>@MuftiFaisalHayat</p>
+                  <p className="ltr-isolate font-sans">@MuftiFaisalHayat</p>
                 </a>
               </div>
             </div>

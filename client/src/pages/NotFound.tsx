@@ -26,13 +26,13 @@ export default function NotFound() {
               <AlertCircle className="h-14 w-14 text-[#2878D0] dark:text-[#93C5FD]" />
             </div>
 
-            <h1 className="mb-2 font-display text-4xl font-bold text-[#172B45] dark:text-white">404</h1>
+            <h1 className="ltr-isolate mb-2 font-display text-4xl font-bold text-[#172B45] dark:text-white">404</h1>
 
-            <h2 className={urdu ? "mb-4 font-urdu text-2xl font-semibold text-[#172B45] dark:text-[#DCEBFA]" : "mb-4 text-xl font-semibold text-[#172B45] dark:text-[#DCEBFA]"}>
+            <h2 className={urdu ? "mb-4 urdu-h2 text-center font-semibold text-[#172B45] dark:text-[#DCEBFA]" : "mb-4 text-xl font-semibold text-[#172B45] dark:text-[#DCEBFA]"}>
               {urdu ? "صفحہ موجود نہیں" : "Page Not Found"}
             </h2>
 
-            <p className={urdu ? "mb-8 font-urdu text-lg leading-loose text-[#4A6282] dark:text-[#DCEBFA]/85" : "mb-8 leading-relaxed text-[#4A6282] dark:text-[#DCEBFA]/85"}>
+            <p className={urdu ? "mb-8 urdu-body text-center text-[#4A6282] dark:text-[#DCEBFA]/85" : "mb-8 leading-relaxed text-[#4A6282] dark:text-[#DCEBFA]/85"}>
               {urdu
                 ? "آپ جس صفحے کو تلاش کر رہے ہیں وہ موجود نہیں ہے۔"
                 : "Sorry, the page you are looking for doesn't exist."}
@@ -45,9 +45,11 @@ export default function NotFound() {
             <div className="flex flex-col justify-center gap-3 sm:flex-row">
               <Button
                 onClick={handleGoHome}
-                className="apple-press-btn rounded-xl bg-[#123B66] px-6 py-2.5 text-white shadow-md transition-all duration-200 hover:bg-[#2878D0] hover:shadow-lg dark:bg-[#2878D0] dark:text-white dark:hover:bg-[#1E66B8]"
+                className={`apple-press-btn rounded-xl bg-[#123B66] px-6 py-2.5 text-white shadow-md transition-all duration-200 hover:bg-[#2878D0] hover:shadow-lg dark:bg-[#2878D0] dark:text-white dark:hover:bg-[#1E66B8] ${
+                  urdu ? "urdu-btn" : ""
+                }`}
               >
-                <Home className="w-4 h-4" />
+                <Home className="w-4 h-4 shrink-0" />
                 {urdu ? "سرورق پر جائیں" : "Go Home"}
               </Button>
             </div>

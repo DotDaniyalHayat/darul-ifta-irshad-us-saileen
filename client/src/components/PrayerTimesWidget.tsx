@@ -63,11 +63,11 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
             <Clock className="h-4 w-4" />
           </div>
           <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#93C5FD]">
-              <MapPin className="h-3 w-3" />
+            <div className={`flex items-center gap-1.5 text-[#93C5FD] ${urdu ? "urdu-label font-semibold" : "text-[11px] font-bold uppercase tracking-wider"}`}>
+              <MapPin className="h-3 w-3 shrink-0" />
               <span>{urdu ? "اوقاتِ نماز · کراچی" : "Prayer Times · Karachi"}</span>
             </div>
-            <p className={`text-xs text-white/82 ${urdu ? "font-urdu" : "font-sans"}`}>
+            <p className={`text-white/85 ${urdu ? "urdu-label" : "font-sans text-xs text-white/82"}`}>
               {status?.hijri[language] || (urdu ? "تاریخِ ہجری" : "Hijri Date")}
               {status?.gregorian[language] ? ` · ${status.gregorian[language]}` : ""}
             </p>
@@ -116,10 +116,10 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
                     }`}
                   >
                     <Icon className="mx-auto h-3.5 w-3.5 opacity-85" />
-                    <p className="mt-1 font-sans text-[11px] font-semibold text-white/95">
+                    <p className={`mt-1 font-semibold text-white/95 ${urdu ? "urdu-label" : "font-sans text-[11px]"}`}>
                       {urdu ? p.nameUr : p.nameEn}
                     </p>
-                    <p className="mt-0.5 font-mono text-xs font-bold tracking-tight text-[#93C5FD]">
+                    <p className="mt-0.5 font-mono text-xs font-bold tracking-tight text-[#93C5FD]" dir="ltr">
                       {p.time}
                     </p>
                   </div>
@@ -129,17 +129,17 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
 
             {/* Daily Wisdom / Hadith */}
             <div className="bg-[#081B33]/65 p-3.5 sm:p-4">
-              <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#93C5FD]">
-                <BookOpen className="h-3 w-3" />
+              <div className={`flex items-center gap-1.5 text-[#93C5FD] ${urdu ? "urdu-label font-semibold" : "text-[10px] font-bold uppercase tracking-wider"}`}>
+                <BookOpen className="h-3.5 w-3.5 shrink-0" />
                 <span>{urdu ? "فرمانِ نبوی ﷺ" : "Daily Wisdom"}</span>
               </div>
-              <p className="mt-1.5 font-arabic-quran text-base leading-loose text-white">
+              <p lang="ar" dir="rtl" className="arabic-quote mt-1.5 text-lg sm:text-xl text-white">
                 {DAILY_HADITH.ar}
               </p>
-              <p className="mt-1 text-xs leading-normal text-white/85">
+              <p className={`mt-1 text-white/90 ${urdu ? "urdu-body" : "font-sans text-sm leading-relaxed"}`}>
                 {urdu ? DAILY_HADITH.ur : DAILY_HADITH.en}
               </p>
-              <p className="mt-1 font-mono text-[9px] text-white/60 text-right rtl:text-left">
+              <p lang="ar" dir="rtl" className="arabic-ref mt-1.5 text-sm text-white/75 text-right">
                 {DAILY_HADITH.ref}
               </p>
             </div>

@@ -100,7 +100,7 @@ export function BrandMark({ compact = false, centered = false }: { compact?: boo
         <img src={officialLogo} alt="Darul Ifta Irshad-us-Saileen official logo" className="h-full w-full object-contain transition duration-300 group-hover:scale-105" />
       </span>
       <span className={`min-w-0 leading-none ${centered ? "text-center" : "text-white"}`}>
-        <span lang="ur" dir="rtl" className={`block font-urdu ${centered ? "brand-urdu-name urdu-h3 text-[#123B66]" : "text-[18px] leading-[1.8] text-[#DCEBFA]"}`}>دارالافتاء ارشاد السائلین</span>
+        <span lang="ur" dir="rtl" className={`block ${centered ? "brand-urdu-name urdu-h3 text-[#123B66]" : "urdu-h3 text-[#DCEBFA]"}`}>دارالافتاء ارشاد السائلین</span>
         <span lang="en" dir="ltr" className={`block font-sans font-semibold uppercase ${centered ? "brand-english-name mt-1 text-[11px] tracking-[0.20em] text-[#2878D0] sm:text-[13px]" : "text-[9px] tracking-[0.18em] text-white/85 sm:text-[10px]"}`}>Darul Ifta Irshad-us-Saileen</span>
       </span>
     </Link>
@@ -353,7 +353,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
             </div>
             <span className="bismillah-script text-center" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</span>
             <div className="flex items-center justify-end gap-3 text-white/80">
-              <span className={`hidden md:inline text-[#BFDBFE] ${urdu ? "urdu-label text-[15px] leading-[1.7]" : "text-[11px]"}`}>
+              <span className={`hidden md:inline text-[#BFDBFE] ${urdu ? "urdu-label" : "text-[11px]"}`}>
                 {institutionalDate.hijri[language]} · {institutionalDate.gregorian[language]}
               </span>
               <a href="https://wa.me/923332617671" className="flex items-center gap-1.5 transition hover:text-[#93C5FD]" target="_blank" rel="noreferrer">
@@ -614,7 +614,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                     transition={APPLE_SPRING_TACTILE}
                     lang={urdu ? "en" : "ur"}
                     dir={urdu ? "ltr" : "rtl"}
-                    className={`apple-press-btn rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] px-2.5 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-[#BAE6FD] ${urdu ? "h-9 font-sans text-xs font-bold tracking-wide" : "min-h-[2.45rem] py-0.5 font-urdu text-[16px] leading-[1.85] px-3"}`}
+                    className={`apple-press-btn rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-[#BAE6FD] ${urdu ? "h-9 px-2.5 font-sans text-xs font-bold tracking-wide" : "min-h-[2.45rem] py-0.5 urdu-btn px-3"}`}
                     aria-label="Switch language"
                   >
                     {t.lang}
@@ -656,11 +656,13 @@ export default function SiteShell({ children }: { children: ReactNode }) {
             exit={{ opacity: 0 }}
             transition={{ duration: prefersReducedMotion ? 0.01 : 0.2 }}
             className="mobile-nav-overlay lg:hidden"
+            dir="ltr"
             role="presentation"
           >
             <button type="button" className="mobile-nav-backdrop" aria-label="Close navigation" onClick={() => setOpen(false)} />
             <motion.div
               id="mobile-primary-navigation"
+              dir={urdu ? "rtl" : "ltr"}
               initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 28, scale: 0.98 }}
               animate={{ opacity: 1, x: 0, scale: 1 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, x: 24, scale: 0.98 }}
@@ -840,7 +842,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                           onClick={() => setLanguage(language === "ur" ? "en" : "ur")}
                           lang={urdu ? "en" : "ur"}
                           dir={urdu ? "ltr" : "rtl"}
-                          className={`rounded-xl bg-white/[0.1] px-3 py-1.5 font-bold text-white hover:bg-white/[0.18] ${urdu ? "font-sans text-xs" : "font-urdu text-base leading-[1.6]"}`}
+                          className={`rounded-xl bg-white/[0.1] px-3 py-1.5 font-bold text-white hover:bg-white/[0.18] ${urdu ? "font-sans text-xs" : "urdu-btn"}`}
                         >
                           {t.lang}
                         </button>

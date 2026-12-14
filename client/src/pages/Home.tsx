@@ -189,7 +189,7 @@ function LatestDailyPosts() {
           />
           <Link href="/daily-posts" className="text-link">
             {urdu ? "تمام روزانہ پوسٹس" : "View all Daily Posts"}
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
           </Link>
         </div>
 
@@ -229,7 +229,7 @@ function LatestDailyPosts() {
                   className={`apple-press-btn mt-6 inline-flex items-center gap-2 text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0] ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-wider"}`}
                 >
                   <span>{urdu ? "مکمل مطالعہ فرمائیں" : "Read Full Post"}</span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
                 </Link>
               </article>
             </AppleScrollReveal>
@@ -505,9 +505,9 @@ export default function Home() {
                   rel="noreferrer"
                   className="hero-bayan"
                 >
-                  <Radio className="hero-bayan-icon h-4 w-4" />
+                  <Radio className="hero-bayan-icon h-4 w-4 shrink-0" />
                   {urdu ? "آن لائن بیان" : "Online Bayan"}
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
                 </a>
               </div>
             </motion.div>
@@ -566,7 +566,7 @@ export default function Home() {
                   className="h-[410px] w-full object-cover"
                 />
               </div>
-              <div className="liquid-glass-dark absolute -bottom-6 -right-3 max-w-[260px] rounded-2xl border border-[#93C5FD]/35 p-5 text-white shadow-2xl sm:-right-7">
+              <div className={`liquid-glass-dark absolute -bottom-6 max-w-[260px] rounded-2xl border border-[#93C5FD]/35 p-5 text-white shadow-2xl ${urdu ? "-left-3 sm:-left-7 text-right" : "-right-3 sm:-right-7"}`}>
                 <p className={urdu ? "urdu-h3 text-[#DCEBFA]" : "font-display text-lg leading-7 text-[#DCEBFA]"}>
                   {urdu ? "شرعی رہنمائی، اعتماد کے ساتھ" : "Guidance rooted in scholarly care."}
                 </p>
@@ -618,7 +618,7 @@ export default function Home() {
               />
               <Link href="/ask-fatwa" className="text-link">
                 {urdu ? "اپنا سوال جمع کریں" : "Submit your question"}
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
               </Link>
             </div>
 
@@ -666,7 +666,7 @@ export default function Home() {
                 className={`mt-8 inline-flex items-center gap-2 border-b border-[#DCEBFA]/65 pb-2 text-[#DCEBFA] transition hover:border-white hover:text-white ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[0.14em]"}`}
               >
                 {urdu ? "فتاویٰ کی فہرست دیکھیں" : "Explore the library"}
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
               </Link>
             </div>
 
@@ -707,7 +707,7 @@ export default function Home() {
                   className={`apple-press-btn inline-flex min-h-[3.5rem] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2878D0] px-6 text-white transition hover:bg-[#1E66B8] ${urdu ? "urdu-btn py-2 font-semibold" : "h-14 font-sans text-xs font-bold uppercase tracking-[.14em]"}`}
                 >
                   {urdu ? "تلاش کریں" : "Search"}
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
                 </motion.button>
               </form>
               <p className={`relative z-10 mt-5 text-white/65 ${urdu ? "urdu-label" : "font-sans text-xs leading-6 text-white/60"}`}>
@@ -736,7 +736,7 @@ export default function Home() {
               />
               <Link href="/scholars" className="text-link">
                 {urdu ? "تمام علماء دیکھیں" : "View all scholars"}
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
               </Link>
             </div>
 
@@ -768,7 +768,7 @@ export default function Home() {
                       className={`apple-press-btn mt-6 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 text-[#123B66] dark:text-[#DCEBFA] transition hover:text-[#2878D0] ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[.13em]"}`}
                     >
                       <span>{urdu ? "پروفائل دیکھیں" : "View profile"}</span>
-                      <ArrowUpRight className="h-4 w-4" />
+                      <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
                     </Link>
                   </article>
                 </AppleScrollReveal>
@@ -802,7 +802,7 @@ export default function Home() {
                 className="text-link"
               >
                 {urdu ? "مفتی فیصل حیات یوٹیوب" : "Visit @MuftiFaisalHayat"}
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
               </a>
             </div>
 
@@ -846,7 +846,7 @@ export default function Home() {
 
                       <div className={`mt-7 inline-flex items-center gap-2 border-t border-[#2878D0]/18 dark:border-white/12 pt-4 text-[#123B66] dark:text-[#DCEBFA] transition group-hover:text-[#2878D0] ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[0.13em]"}`}>
                         <span>{channel.cta}</span>
-                        <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        <ArrowUpRight className={`h-4 w-4 shrink-0 transition-transform duration-200 ${urdu ? "-scale-x-100 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"} group-hover:-translate-y-0.5`} />
                       </div>
                     </a>
                   </AppleScrollReveal>
@@ -975,7 +975,7 @@ export default function Home() {
                 className="contact-card"
               >
                 <MessageCircle className="h-6 w-6 text-[#123B66] dark:text-[#93C5FD]" />
-                <h3 dir="ltr" className="ltr-isolate font-display text-2xl text-[#123B66] dark:text-white">WhatsApp</h3>
+                <h3 dir="ltr" className={`ltr-isolate font-display text-2xl text-[#123B66] dark:text-white ${urdu ? "text-right" : ""}`}>WhatsApp</h3>
                 <p className="ltr-isolate">+92 333 2617671</p>
               </a>
 
@@ -1049,7 +1049,7 @@ export default function Home() {
                 className={`inline-flex items-center gap-2 text-[#123B66] dark:text-[#DCEBFA] hover:text-[#2878D0] ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[0.14em]"}`}
               >
                 <span>{urdu ? "مکمل رابطہ و اوقات" : "Full Contact & Campus Page"}</span>
-                <ArrowUpRight className="h-4 w-4" />
+                <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
               </Link>
             </div>
             <div className="mt-6">

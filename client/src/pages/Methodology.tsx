@@ -24,7 +24,7 @@ export default function Methodology() {
       <main className="methodology-page bg-[#F4F8FC] dark:bg-[#081B33]">
         <section className="page-hero methodology-hero">
           <div className="page-hero-pattern" />
-          <div className="relative mx-auto max-w-[1360px] px-5 py-18 sm:px-8 sm:py-24">
+          <div className="relative mx-auto max-w-[1360px] px-5 py-18 sm:px-8 sm:py-24" dir={urdu ? "rtl" : "ltr"}>
             <p lang="ur" dir="rtl" className={urdu ? "urdu-h3 text-[#DCEBFA]" : "urdu-h3 text-left text-[#DCEBFA]"}>منہجِ رہنمائی</p>
             <h1 className={urdu ? "mt-5 max-w-4xl urdu-display text-white" : "mt-5 max-w-4xl font-display text-5xl text-white sm:text-7xl"}>{urdu ? "اعتماد، احتیاط اور علمی ذمہ داری" : "Guidance with care and responsibility"}</h1>
             <p className={urdu ? "mt-5 max-w-3xl urdu-body text-white/80" : "mt-5 max-w-3xl font-sans text-sm leading-7 text-white/75 sm:text-base"}>{urdu ? "دارالافتاء کی عمومی رہنمائی کے اصول اور سوالات کے جائزے کا ذمہ دارانہ طریقہ۔" : "The Darul Ifta’s public principles for considered guidance and the responsible review of questions."}</p>
@@ -48,7 +48,7 @@ export default function Methodology() {
             <article className="methodology-publication" lang={language} dir={urdu ? "rtl" : "ltr"}>
               <SectionHeading eyebrow={urdu ? "اصول" : "PRINCIPLES"} title={urdu ? "علمی رہنمائی کا طریقہ" : "A careful path to guidance"} description={urdu ? "یہ صفحہ عمومی معلومات کے لیے ہے۔ مخصوص معاملات میں تفصیل اور متعلقہ حالات کی بنیاد پر علمی تحقیق ضروری ہوتی ہے۔" : "This page explains general practice. Individual matters require appropriate detail and scholarly review in their particular circumstances."} />
               <div className="methodology-principles mt-10">
-                {principles.map((principle) => <section key={principle.id} id={principle.id} className="methodology-principle scroll-mt-36"><div className="methodology-principle-index ltr-isolate">{principle.index}</div><div><p className="methodology-principle-kicker">{urdu ? "رہنمائی کا اصول" : "Guiding principle"}</p><h2 className={urdu ? "urdu-h2" : "font-display"}>{principle.title}</h2><p>{principle.detail}</p></div></section>)}
+                {principles.map((principle) => <section key={principle.id} id={principle.id} className="methodology-principle scroll-mt-36"><div className="methodology-principle-index ltr-isolate">{principle.index}</div><div><p className="methodology-principle-kicker">{urdu ? "رہنمائی کا اصول" : "Guiding principle"}</p><h2 className={urdu ? "urdu-h3" : "font-display"}>{principle.title}</h2><p>{principle.detail}</p></div></section>)}
               </div>
             </article>
 

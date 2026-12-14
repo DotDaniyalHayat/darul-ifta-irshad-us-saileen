@@ -63,7 +63,7 @@ export function DailyPostContent({ value, language }: { value: string; language:
         <blockquote
           key={index}
           className={`my-7 rounded-xl border-s-4 border-[#2878D0] bg-[#EDF4FB] dark:bg-[#0D2340]/80 px-5 py-4 text-[#172B45] dark:text-[#DCEBFA] ${
-            urdu ? "urdu-fatwa" : "font-urdu text-xl leading-10"
+            urdu ? "urdu-fatwa-answer" : "font-sans text-base leading-8"
           }`}
         >
           {inlineText(line.slice(2))}

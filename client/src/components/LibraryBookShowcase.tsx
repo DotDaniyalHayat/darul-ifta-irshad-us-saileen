@@ -322,7 +322,7 @@ export function LibraryBookShowcase() {
                 }`}
               >
                 <span>{urdu ? "متعلقہ فتاویٰ کھولیں" : "Open Division Fatawa"}</span>
-                <ArrowUpRight className="h-4 w-4 shrink-0" />
+                <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
               </Link>
             </div>
           </div>
@@ -396,7 +396,7 @@ export function LibraryBookShowcase() {
               }`}
             >
               <span>{urdu ? "مکمل فہرستِ فتاویٰ کھولیں" : "Open Full Fatwa Library"}</span>
-              <ArrowUpRight className="h-4 w-4 shrink-0" />
+              <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
             </Link>
           </div>
         </div>

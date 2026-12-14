@@ -92,7 +92,7 @@ export default function Contact() {
                       >
                         <BookOpenCheck className="h-4 w-4 shrink-0" />
                         <span>{urdu ? "شرعی سوال جمع کروائیں" : "Submit a Fatwa Question"}</span>
-                        <ArrowUpRight className="h-4 w-4 shrink-0" />
+                        <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
                       </Link>
                     </div>
                   </div>

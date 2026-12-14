@@ -63,7 +63,7 @@ export default function ScholarProfile() {
             <aside className="fatwa-actions-panel h-fit" dir={urdu ? "rtl" : "ltr"}>
               <p className={urdu ? "urdu-label font-bold text-[#4A6282] dark:text-[#93C5FD]" : "font-sans text-[10px] font-bold uppercase tracking-[0.16em] text-[#4A6282] dark:text-[#93C5FD]"}>{urdu ? "پروفائل" : "Profile"}</p>
               <div className="mt-3 grid gap-2">
-                <Link href="/scholars" className="utility-button utility-button-primary apple-press-btn"><BookOpenCheck className="h-4 w-4 shrink-0" />{urdu ? "تمام علماء" : "All scholars"}<ArrowUpRight className="ms-auto h-3.5 w-3.5 shrink-0" /></Link>
+                <Link href="/scholars" className="utility-button utility-button-primary apple-press-btn"><BookOpenCheck className="h-4 w-4 shrink-0" />{urdu ? "تمام علماء" : "All scholars"}<ArrowUpRight className={`ms-auto h-3.5 w-3.5 shrink-0 ${urdu ? "-scale-x-100" : ""}`} /></Link>
                 <Link href="/ask-fatwa" className="utility-button apple-press-btn"><BriefcaseBusiness className="h-4 w-4 shrink-0" />{urdu ? "فتویٰ دریافت کریں" : "Ask a Fatwa"}</Link>
               </div>
               <div className="mt-6 space-y-4 border-t border-[#2878D0]/18 pt-5 text-[#4A6282] dark:border-white/15 dark:text-[#93C5FD]">

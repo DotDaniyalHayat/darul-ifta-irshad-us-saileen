@@ -42,7 +42,7 @@ export default function Scholars() {
                   <h2 className={urdu ? "mt-3 urdu-h3 text-[#172B45] dark:text-white" : "mt-3 font-display text-3xl leading-tight text-[#172B45] dark:text-white"}>{scholar.name[language]}</h2>
                   <p className={urdu ? "mt-4 urdu-body text-[#4A6282] dark:text-[#DCEBFA]" : "mt-4 font-sans text-sm leading-7 text-[#4A6282] dark:text-[#DCEBFA]"}>{scholar.shortIntroduction[language]}</p>
                   <Link href={`/scholars/${scholar.slug}`} className={`apple-press-btn mt-auto inline-flex items-center gap-2 pt-7 font-bold text-[#123B66] transition hover:text-[#2878D0] dark:text-[#DCEBFA] dark:hover:text-[#93C5FD] ${urdu ? "urdu-btn" : "font-sans text-xs uppercase tracking-[0.13em]"}`}>
-                    {urdu ? "پروفائل دیکھیں" : "View profile"}<ArrowUpRight className="h-4 w-4 shrink-0" />
+                    {urdu ? "پروفائل دیکھیں" : "View profile"}<ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
                   </Link>
                 </article>
               ))}

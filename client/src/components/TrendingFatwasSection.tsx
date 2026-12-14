@@ -344,7 +344,7 @@ export function TrendingFatwasSection() {
                 </h4>
                 <p
                   className={`mt-3 whitespace-pre-line text-[#172B45] dark:text-white/90 ${
-                    urdu ? "urdu-fatwa" : "text-base leading-relaxed"
+                    urdu ? "urdu-fatwa-question" : "text-base font-medium leading-relaxed"
                   }`}
                 >
                   {urdu ? selectedFatwa.questionUr : selectedFatwa.questionEn}
@@ -367,7 +367,7 @@ export function TrendingFatwasSection() {
                 </div>
                 <p
                   className={`mt-4 whitespace-pre-line text-[#172B45] dark:text-white/92 ${
-                    urdu ? "urdu-fatwa" : "text-base leading-relaxed"
+                    urdu ? "urdu-fatwa-answer" : "text-base leading-relaxed"
                   }`}
                 >
                   {urdu ? selectedFatwa.answerUr : selectedFatwa.answerEn}
@@ -436,7 +436,7 @@ export function TrendingFatwasSection() {
                   }`}
                 >
                   <span>{urdu ? "مکمل صفحہ و پی ڈی ایف" : "Full Record & PDF"}</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0" />
+                  <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
                 </Link>
                 {selectedFatwa.pdfUrl && (
                   <a

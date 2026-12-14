@@ -133,13 +133,13 @@ export function PrayerTimesWidget({ compact = false }: { compact?: boolean }) {
                 <BookOpen className="h-3.5 w-3.5 shrink-0" />
                 <span>{urdu ? "فرمانِ نبوی ﷺ" : "Daily Wisdom"}</span>
               </div>
-              <p lang="ar" dir="rtl" className="arabic-quote mt-1.5 text-lg sm:text-xl text-white">
+              <p lang="ar" dir="rtl" className="arabic-quote mt-1.5 text-white">
                 {DAILY_HADITH.ar}
               </p>
               <p className={`mt-1 text-white/90 ${urdu ? "urdu-body" : "font-sans text-sm leading-relaxed"}`}>
                 {urdu ? DAILY_HADITH.ur : DAILY_HADITH.en}
               </p>
-              <p lang="ar" dir="rtl" className="arabic-ref mt-1.5 text-sm text-white/75 text-right">
+              <p lang="ar" dir="rtl" className="arabic-ref mt-1.5 text-white/75 text-start">
                 {DAILY_HADITH.ref}
               </p>
             </div>

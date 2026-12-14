@@ -209,7 +209,7 @@ function TiltCard({ category }: { category: CategoryCardProps }) {
           className={`apple-press-btn inline-flex items-center gap-1.5 text-[#123B66] dark:text-[#93C5FD] transition group-hover:text-[#2878D0] dark:group-hover:text-white ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-wider"}`}
         >
           <span>{urdu ? "فتاویٰ ملاحظہ کریں" : "Explore rulings"}</span>
-          <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          <ArrowUpRight className={`h-4 w-4 shrink-0 transition-transform duration-200 ${urdu ? "-scale-x-100 group-hover:-translate-x-0.5" : "group-hover:translate-x-0.5"} group-hover:-translate-y-0.5`} />
         </Link>
       </div>
     </motion.div>
@@ -246,7 +246,7 @@ export function CategoryTiltGrid() {
             className={`apple-press-btn inline-flex items-center gap-2 text-[#123B66] dark:text-[#93C5FD] hover:text-[#2878D0] dark:hover:text-white ${urdu ? "urdu-btn font-semibold" : "font-sans text-xs font-bold uppercase tracking-[0.15em]"}`}
           >
             {urdu ? "تمام ابواب و فتاویٰ دیکھیں" : "View all indexed topics"}
-            <ArrowUpRight className="h-4 w-4" />
+            <ArrowUpRight className={`h-4 w-4 shrink-0 ${urdu ? "-scale-x-100" : ""}`} />
           </Link>
         </div>
 

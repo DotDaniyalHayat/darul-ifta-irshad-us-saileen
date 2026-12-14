@@ -28,17 +28,21 @@
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --radius-xl: 1.375rem;
-  --font-sans: "Manrope", sans-serif;
+  --font-english: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: var(--font-english);
   --font-display: "Cinzel Decorative", "Playfair Display", "DM Serif Display", Georgia, serif;
   --font-display-serif: "Playfair Display", "DM Serif Display", Georgia, serif;
   --font-cinzel: "Cinzel Decorative", "Playfair Display", "DM Serif Display", serif;
   --font-playfair: "Playfair Display", "DM Serif Display", Georgia, serif;
-  --font-nastaliq: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
-  --font-urdu: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  --font-urdu-heading: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  --font-urdu-body: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  --font-urdu-ui: "Noto Naskh Arabic", "Noto Nastaliq Urdu", sans-serif;
+  --font-nastaliq: var(--font-urdu-heading);
+  --font-urdu: var(--font-urdu-body);
   --font-arabic: "Noto Naskh Arabic", "Amiri", serif;
   --font-arabic-quran: "Amiri Quran", "Noto Naskh Arabic", "Amiri", serif;
   --font-arabic-calligraphy: "Aref Ruqaa", "Aref Ruqaa Ink", "Noto Naskh Arabic", "Amiri", serif;
-  --font-calligraphy: "Cinzel Decorative", "Playfair Display", Georgia, serif;
+  --font-calligraphy: var(--font-display);
   --font-script: "Playfair Display", Georgia, serif;
 }
 
@@ -103,36 +107,84 @@
   --glass-shadow-hover: 0 26px 60px -14px rgba(10, 25, 47, 0.18), 0 8px 24px -6px rgba(40, 120, 208, 0.16);
   --ease-apple: cubic-bezier(0.16, 1, 0.3, 1);
 
-  /* Centralized Urdu Nastaliq Typography Scale (Desktop) */
-  --urdu-size-display: clamp(2.25rem, 2.9vw, 2.75rem);      /* 36px–44px */
-  --urdu-size-h2: clamp(1.75rem, 2.2vw, 2.125rem);          /* 28px–34px */
-  --urdu-size-h3: clamp(1.375rem, 1.6vw, 1.625rem);         /* 22px–26px */
-  --urdu-size-body: clamp(1.1875rem, 1.32vw, 1.3125rem);    /* 19px–21px */
-  --urdu-size-fatwa: clamp(1.3125rem, 1.48vw, 1.5rem);      /* 21px–24px */
-  --urdu-size-nav: 1.0625rem;                               /* 17px */
-  --urdu-size-btn: 1.125rem;                                /* 18px */
-  --urdu-size-label: 1rem;                                  /* 16px */
+  /* Centralized Medium-Sized Urdu Typography Scale (Desktop) */
+  --urdu-heading-size: clamp(1.875rem, 2.25vw, 2.1875rem);       /* 30px–35px */
+  --urdu-section-size: clamp(1.5625rem, 1.8vw, 1.8125rem);       /* 25px–29px */
+  --urdu-card-heading-size: clamp(1.25rem, 1.42vw, 1.4375rem);   /* 20px–23px */
+  --urdu-body-size: clamp(1.0625rem, 1.16vw, 1.1875rem);         /* 17px–19px */
+  --urdu-fatwa-question-size: clamp(1.1875rem, 1.3vw, 1.3125rem);/* 19px–21px */
+  --urdu-fatwa-answer-size: clamp(1.125rem, 1.22vw, 1.25rem);    /* 18px–20px */
+  --urdu-nav-size: clamp(0.9375rem, 1.02vw, 1.0625rem);          /* 15px–17px */
+  --urdu-btn-size: clamp(0.9375rem, 1.02vw, 1.0625rem);          /* 15px–17px */
+  --urdu-label-size: clamp(0.8125rem, 0.92vw, 0.9375rem);        /* 13px–15px */
+  --urdu-line-height: 1.98;
+  --urdu-letter-spacing: 0;
 
-  /* Nastaliq-Safe Vertical Rhythm */
-  --urdu-lh-display: 1.75;
-  --urdu-lh-heading: 1.82;
-  --urdu-lh-card-heading: 1.9;
-  --urdu-lh-body: 2.2;
-  --urdu-lh-fatwa: 2.35;
-  --urdu-lh-ui: 1.85;
+  /* Semantic Token Aliases */
+  --urdu-size-display: var(--urdu-heading-size);
+  --urdu-size-h2: var(--urdu-section-size);
+  --urdu-size-h3: var(--urdu-card-heading-size);
+  --urdu-size-body: var(--urdu-body-size);
+  --urdu-size-fatwa-q: var(--urdu-fatwa-question-size);
+  --urdu-size-fatwa-a: var(--urdu-fatwa-answer-size);
+  --urdu-size-fatwa: var(--urdu-fatwa-answer-size);
+  --urdu-size-nav: var(--urdu-nav-size);
+  --urdu-size-btn: var(--urdu-btn-size);
+  --urdu-size-label: var(--urdu-label-size);
+
+  /* Controlled Nastaliq & Naskh Vertical Rhythm */
+  --urdu-lh-display: 1.72;
+  --urdu-lh-heading: 1.78;
+  --urdu-lh-card-heading: 1.84;
+  --urdu-lh-body: var(--urdu-line-height);
+  --urdu-lh-fatwa-q: 2.02;
+  --urdu-lh-fatwa-a: 2.08;
+  --urdu-lh-fatwa: var(--urdu-lh-fatwa-a);
+  --urdu-lh-ui: 1.6;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    /* Centralized Medium-Sized Urdu Scale (Laptop & Tablet) */
+    --urdu-heading-size: clamp(1.75rem, 3.1vw, 2rem);            /* 28px–32px */
+    --urdu-section-size: clamp(1.4375rem, 2.4vw, 1.6875rem);     /* 23px–27px */
+    --urdu-card-heading-size: clamp(1.1875rem, 2vw, 1.375rem);   /* 19px–22px */
+    --urdu-body-size: 1.0625rem;                                 /* 17px */
+    --urdu-fatwa-question-size: 1.1875rem;                       /* 19px */
+    --urdu-fatwa-answer-size: 1.125rem;                          /* 18px */
+    --urdu-nav-size: 0.96875rem;                                 /* 15.5px */
+    --urdu-btn-size: 0.96875rem;                                 /* 15.5px */
+    --urdu-label-size: 0.875rem;                                 /* 14px */
+  }
 }
 
 @media (max-width: 767px) {
   :root {
-    /* Centralized Urdu Nastaliq Typography Scale (Mobile) */
-    --urdu-size-display: clamp(1.8125rem, 6.4vw, 2.125rem); /* 29px–34px */
-    --urdu-size-h2: clamp(1.5625rem, 5.2vw, 1.8125rem);     /* 25px–29px */
-    --urdu-size-h3: clamp(1.25rem, 4.3vw, 1.4375rem);       /* 20px–23px */
-    --urdu-size-body: clamp(1.125rem, 3.8vw, 1.25rem);      /* 18px–20px */
-    --urdu-size-fatwa: clamp(1.1875rem, 4.1vw, 1.375rem);   /* 19px–22px */
-    --urdu-size-nav: 1.0625rem;                             /* 17px */
-    --urdu-size-btn: 1.0625rem;                             /* 17px */
-    --urdu-size-label: 0.9375rem;                           /* 15px */
+    /* Centralized Medium-Sized Urdu Scale (Mobile) */
+    --urdu-heading-size: clamp(1.5625rem, 5.8vw, 1.8125rem);     /* 25px–29px */
+    --urdu-section-size: clamp(1.3125rem, 4.6vw, 1.5625rem);     /* 21px–25px */
+    --urdu-card-heading-size: clamp(1.125rem, 3.8vw, 1.25rem);   /* 18px–20px */
+    --urdu-body-size: 1.03125rem;                                /* 16.5px */
+    --urdu-fatwa-question-size: 1.125rem;                        /* 18px */
+    --urdu-fatwa-answer-size: 1.0625rem;                         /* 17px */
+    --urdu-nav-size: 0.96875rem;                                 /* 15.5px */
+    --urdu-btn-size: 0.9375rem;                                  /* 15px */
+    --urdu-label-size: 0.84375rem;                               /* 13.5px */
+  }
+}
+
+@media (max-width: 479px) {
+  :root {
+    /* Centralized Medium-Sized Urdu Scale (Small Mobile) */
+    --urdu-heading-size: 1.5rem;                                 /* 24px */
+    --urdu-section-size: 1.25rem;                                /* 20px */
+    --urdu-card-heading-size: 1.125rem;                          /* 18px */
+    --urdu-body-size: 1rem;                                      /* 16px */
+    --urdu-fatwa-question-size: 1.0625rem;                       /* 17px */
+    --urdu-fatwa-answer-size: 1rem;                              /* 16px */
+    --urdu-nav-size: 0.9375rem;                                  /* 15px */
+    --urdu-btn-size: 0.9375rem;                                  /* 15px */
+    --urdu-label-size: 0.8125rem;                                /* 13px */
   }
 }
 
@@ -170,7 +222,7 @@
       radial-gradient(circle at 8% 4%, rgba(40, 120, 208, 0.12), transparent 32rem),
       radial-gradient(circle at 92% 18%, rgba(18, 59, 102, 0.09), transparent 34rem),
       linear-gradient(180deg, #F8FBFF 0%, #F4F8FC 100%);
-    font-family: "Manrope", sans-serif;
+    font-family: var(--font-english);
   }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
@@ -320,97 +372,121 @@
 
   /* Centralized Semantic Urdu Typography Classes */
   .urdu-display {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-display);
     line-height: var(--urdu-lh-display);
-    letter-spacing: 0;
-    word-spacing: 0.04em;
+    font-weight: 700;
+    letter-spacing: var(--urdu-letter-spacing);
+    word-spacing: 0.03em;
     text-transform: none;
-    padding-block: 0.12em;
+    text-wrap: balance;
+    padding-block: 0.08em;
   }
   .urdu-h2 {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-h2);
     line-height: var(--urdu-lh-heading);
-    letter-spacing: 0;
-    word-spacing: 0.04em;
+    font-weight: 700;
+    letter-spacing: var(--urdu-letter-spacing);
+    word-spacing: 0.03em;
     text-transform: none;
-    padding-block: 0.1em;
+    text-wrap: balance;
+    padding-block: 0.06em;
   }
   .urdu-h3 {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-h3);
     line-height: var(--urdu-lh-card-heading);
-    letter-spacing: 0;
-    word-spacing: 0.03em;
+    font-weight: 600;
+    letter-spacing: var(--urdu-letter-spacing);
+    word-spacing: 0.02em;
     text-transform: none;
-    padding-block: 0.08em;
+    padding-block: 0.05em;
   }
   .urdu-body {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-body);
     line-height: var(--urdu-lh-body);
-    letter-spacing: 0;
+    font-weight: 400;
+    letter-spacing: var(--urdu-letter-spacing);
+    word-spacing: 0.02em;
+    text-transform: none;
+    overflow-wrap: break-word;
+  }
+  .urdu-fatwa-question {
+    font-family: var(--font-urdu-heading);
+    font-size: var(--urdu-size-fatwa-q);
+    line-height: var(--urdu-lh-fatwa-q);
+    font-weight: 600;
+    letter-spacing: var(--urdu-letter-spacing);
     word-spacing: 0.03em;
     text-transform: none;
     overflow-wrap: break-word;
+    padding-block: 0.06em;
   }
+  .urdu-fatwa-answer,
   .urdu-fatwa {
-    font-family: var(--font-urdu);
-    font-size: var(--urdu-size-fatwa);
-    line-height: var(--urdu-lh-fatwa);
-    letter-spacing: 0;
-    word-spacing: 0.04em;
+    font-family: var(--font-urdu-body);
+    font-size: var(--urdu-size-fatwa-a);
+    line-height: var(--urdu-lh-fatwa-a);
+    font-weight: 400;
+    letter-spacing: var(--urdu-letter-spacing);
+    word-spacing: 0.03em;
     text-transform: none;
     overflow-wrap: break-word;
+    padding-block: 0.06em;
   }
   .urdu-nav {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-nav);
     line-height: var(--urdu-lh-ui);
-    letter-spacing: 0;
+    font-weight: 600;
+    letter-spacing: var(--urdu-letter-spacing);
     text-transform: none;
-    padding-block: 0.14em;
+    padding-block: 0.06em;
   }
   .urdu-btn {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
-    letter-spacing: 0;
+    font-weight: 600;
+    letter-spacing: var(--urdu-letter-spacing);
     text-transform: none;
-    padding-block: 0.14em;
+    padding-block: 0.06em;
   }
   .urdu-label {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
-    letter-spacing: 0;
+    font-weight: 600;
+    letter-spacing: var(--urdu-letter-spacing);
     text-transform: none;
-    padding-block: 0.08em;
+    padding-block: 0.04em;
   }
   .arabic-quote {
     font-family: var(--font-arabic-quran);
     direction: rtl;
     unicode-bidi: isolate;
-    line-height: 2.2;
+    font-size: clamp(1.125rem, 1.35vw, 1.3125rem);
+    line-height: 2.15;
     letter-spacing: 0;
     text-transform: none;
-    padding-block: 0.25rem;
+    padding-block: 0.2rem;
   }
   .arabic-ref {
     font-family: var(--font-arabic);
     direction: rtl;
     unicode-bidi: isolate;
     font-size: var(--urdu-size-label);
-    line-height: 1.95;
+    line-height: 1.85;
     letter-spacing: 0;
     text-transform: none;
   }
   .ltr-isolate {
     direction: ltr;
     unicode-bidi: isolate;
-    text-align: left;
-    font-family: var(--font-sans);
+    font-family: var(--font-english);
+    font-variant-numeric: tabular-nums;
   }
 
   .font-nastaliq,
@@ -419,6 +495,8 @@
   .urdu-h2,
   .urdu-h3,
   .urdu-body,
+  .urdu-fatwa-question,
+  .urdu-fatwa-answer,
   .urdu-fatwa,
   .urdu-nav,
   .urdu-btn,
@@ -815,10 +893,11 @@
   }
   .hero-urdu-identity {
     margin: 0.18rem 0 0;
-    font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif;
+    font-family: var(--font-urdu-heading);
     color: #FFFFFF;
-    font-size: clamp(1.88rem, 3.3vw, 3.12rem);
-    line-height: 2.2;
+    font-size: clamp(1.55rem, 2.25vw, 2.125rem);
+    line-height: var(--urdu-lh-display);
+    font-weight: 700;
     text-shadow: 0 4px 20px rgba(2, 12, 28, 0.44);
   }
   .hero-english-identity {
@@ -1103,11 +1182,11 @@
   .fatwa-library-order { color: rgba(255, 255, 255, 0.72); font-family: "Manrope", sans-serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.2em; }
   .fatwa-library-main { display: block; padding: 1.75rem; min-width: 0; }
   .fatwa-library-record-link { display: block; color: #172B45; text-decoration: none; }
-  .fatwa-library-urdu-title { margin: 0; color: #10223A; font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif; font-size: clamp(1.35rem, 2.2vw, 1.75rem); line-height: 2.05; }
+  .fatwa-library-urdu-title { margin: 0; color: #10223A; font-family: var(--font-urdu-heading); font-size: var(--urdu-size-h3); line-height: var(--urdu-lh-card-heading); font-weight: 600; }
   .fatwa-library-rule { margin: 0.35rem 0; color: #2878D0; font-family: "Aref Ruqaa Ink", "Amiri", serif; font-size: 1.2rem; }
-  .fatwa-library-english-title { margin: 0; color: #123B66; font-family: "Manrope", sans-serif; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
-  .fatwa-library-summary { display: -webkit-box; margin: 0.85rem 0 0; overflow: hidden; color: #4A6282; font-family: "Manrope", sans-serif; font-size: 0.875rem; line-height: 1.65; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .fatwa-library-meta { display: flex; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(40, 120, 208, 0.18); color: #4A6282; font-family: "Manrope", sans-serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; }
+  .fatwa-library-english-title { margin: 0; color: #123B66; font-family: var(--font-english); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+  .fatwa-library-summary { display: -webkit-box; margin: 0.85rem 0 0; overflow: hidden; color: #4A6282; font-family: var(--font-english); font-size: 0.875rem; line-height: 1.65; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+  .fatwa-library-meta { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid rgba(40, 120, 208, 0.18); color: #4A6282; font-family: var(--font-english); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; }
   .fatwa-library-action { display: flex; flex-direction: column; justify-content: center; gap: 0.85rem; padding: 1.4rem 1.75rem; border-radius: 0 0 1rem 1rem; border-top: 1px solid rgba(40, 120, 208, 0.18); background: #EDF4FB; }
   .fatwa-library-action > p { margin: 0; color: #2878D0; font-family: "Manrope", sans-serif; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.16em; }
   .fatwa-library-pdf-link { display: inline-flex; align-items: center; gap: 0.5rem; width: fit-content; color: #123B66; font-family: "Manrope", sans-serif; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.07em; text-decoration: none; text-transform: uppercase; }
@@ -1183,7 +1262,12 @@
     @apply mt-5 font-sans text-[10px] font-bold uppercase tracking-[0.22em] text-[#93C5FD];
   }
   .detail-urdu-title {
-    @apply mt-4 max-w-4xl font-urdu text-4xl leading-[2.05] text-white sm:text-5xl;
+    @apply mt-4 max-w-4xl text-white;
+    font-family: var(--font-urdu-heading);
+    font-size: var(--urdu-size-display);
+    line-height: var(--urdu-lh-display);
+    font-weight: 700;
+    letter-spacing: var(--urdu-letter-spacing);
     text-shadow: 0 5px 22px rgba(2, 12, 28, 0.3);
   }
   .detail-english-reference {
@@ -1226,6 +1310,7 @@
   }
   .utility-button {
     @apply flex min-h-[2.75rem] items-center gap-2 rounded-xl border border-[#2878D0]/24 bg-white/88 px-3.5 py-2.5 font-sans text-xs font-semibold text-[#172B45];
+    text-align: start;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px -4px rgba(10, 25, 47, 0.08);
     transition: transform 180ms cubic-bezier(0.22, 1.2, 0.36, 1), border-color 180ms ease-out, background-color 180ms ease-out, color 180ms ease-out, box-shadow 180ms ease-out;
   }
@@ -1780,6 +1865,7 @@
     position: fixed;
     z-index: 70;
     inset: 0;
+    direction: ltr;
     pointer-events: auto;
     display: grid;
     grid-template-columns: minmax(1.5rem, 1fr) minmax(0, 22rem);
@@ -1904,18 +1990,26 @@
 
   /* Scoped Urdu & RTL Typography Overrides (Only when document is Urdu / RTL, plus always-Urdu archive titles) */
   .fatwa-library-urdu-title {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-h3);
     line-height: var(--urdu-lh-card-heading);
+    font-weight: 600;
     letter-spacing: 0;
     direction: rtl;
     unicode-bidi: isolate;
     text-align: right;
-    padding-block: 0.12em;
+    padding-block: 0.08em;
   }
 
   html[lang="ur"] body {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
+  }
+  html[lang="ur"] .site-reading-progress span {
+    transform-origin: right center;
+  }
+  html[lang="ur"] .service-card::after {
+    left: auto;
+    right: 0;
   }
   html[lang="ur"] .font-urdu,
   html[lang="ur"] .font-nastaliq {
@@ -1924,18 +2018,20 @@
     overflow-wrap: break-word;
   }
   html[lang="ur"] .nav-link {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-nav);
     line-height: var(--urdu-lh-ui);
+    font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
-    padding-block: 0.25rem;
+    padding-block: 0.3rem;
   }
   html[lang="ur"] .mobile-nav-link,
   html[lang="ur"] .mobile-nav-bayan {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-nav);
     line-height: var(--urdu-lh-ui);
+    font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
     padding-block: 0.65rem;
@@ -1944,38 +2040,41 @@
     transform: translateX(2px);
   }
   html[lang="ur"] .section-eyebrow span:nth-child(2) {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
+    font-weight: 700;
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .section-title {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-h2);
     line-height: var(--urdu-lh-heading);
+    font-weight: 700;
     letter-spacing: 0;
     text-transform: none;
-    padding-block: 0.12em;
+    padding-block: 0.08em;
   }
   html[lang="ur"] .section-description {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-body);
     line-height: var(--urdu-lh-body);
     letter-spacing: 0;
   }
   html[lang="ur"] .footer-title {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
+    font-weight: 700;
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .footer-links {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-nav);
-    line-height: 2;
-    gap: 0.65rem;
+    line-height: 1.85;
+    gap: 0.6rem;
   }
   html[lang="ur"] .hero-overlay {
     background:
@@ -1983,33 +2082,39 @@
       radial-gradient(circle at 18% 18%, rgba(40, 120, 208, 0.24), transparent 26rem);
   }
   html[lang="ur"] .hero-kicker {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .hero-urdu-identity {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-display);
     line-height: var(--urdu-lh-display);
+    font-weight: 700;
     letter-spacing: 0;
-    padding-block: 0.15em;
+    padding-block: 0.1em;
+  }
+  html[lang="ur"] .hero-english-identity {
+    text-align: right;
   }
   html[lang="ur"] .hero-primary,
   html[lang="ur"] .hero-secondary,
   html[lang="ur"] .hero-bayan {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
+    font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
-    padding-block: 0.5rem;
+    padding-block: 0.55rem;
   }
   html[lang="ur"] .text-link {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
+    font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
   }
@@ -2017,20 +2122,21 @@
     transform: translateX(-0.125rem);
   }
   html[lang="ur"] .filter-pill {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
+    font-weight: 600;
     letter-spacing: 0;
-    padding-block: 0.35rem;
+    padding-block: 0.38rem;
   }
   html[lang="ur"] .archive-introduction-note {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-body);
     line-height: var(--urdu-lh-body);
     letter-spacing: 0;
   }
   html[lang="ur"] .archive-result-bar {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
@@ -2046,7 +2152,7 @@
     padding-right: 0.65rem;
   }
   html[lang="ur"] .fatwa-library-summary {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-body);
     line-height: var(--urdu-lh-body);
     letter-spacing: 0;
@@ -2054,22 +2160,23 @@
     padding-bottom: 0.25rem;
   }
   html[lang="ur"] .fatwa-library-meta {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
   }
   html[lang="ur"] .fatwa-library-action > p {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .fatwa-library-pdf-link {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
+    font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
   }
@@ -2086,68 +2193,74 @@
     }
   }
   html[lang="ur"] .reading-label {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
+    font-weight: 700;
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .detail-record-code {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   .detail-urdu-title {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-display);
     line-height: var(--urdu-lh-display);
+    font-weight: 700;
     letter-spacing: 0;
     direction: rtl;
     unicode-bidi: isolate;
-    padding-block: 0.2rem;
+    padding-block: 0.15rem;
   }
   html[lang="ur"] .fatwa-record-body::before {
     left: auto;
     right: -0.9rem;
   }
   html[lang="ur"] .record-topic {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     padding-block: 0.28rem;
   }
   html[lang="ur"] .utility-button {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
+    font-weight: 600;
     letter-spacing: 0;
-    padding-block: 0.35rem;
+    padding-block: 0.42rem;
   }
   html[lang="ur"] .archive-empty-action {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
+    font-weight: 700;
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .form-label {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
+    font-weight: 700;
     letter-spacing: 0;
   }
   html[lang="ur"] .form-control {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-body);
-    line-height: 2;
-    min-height: 3.35rem;
+    line-height: 1.8;
+    min-height: 3.25rem;
     height: auto;
     padding-block: 0.5rem;
   }
   html[lang="ur"] textarea.form-control {
+    font-family: var(--font-urdu-body);
     line-height: var(--urdu-lh-body);
   }
   html[lang="ur"] .form-chamber input[type="file"]::file-selector-button {
@@ -2155,56 +2268,60 @@
     margin-left: 0.75rem;
     border-right: 0;
     border-left: 1px solid rgba(40, 120, 208, 0.35);
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
   }
   html[lang="ur"] .form-seal {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
   }
+  html[lang="ur"] .contact-card {
+    text-align: right;
+  }
   html[lang="ur"] .contact-card h3 {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-h3);
     line-height: var(--urdu-lh-card-heading);
+    font-weight: 600;
     letter-spacing: 0;
   }
   html[lang="ur"] .contact-card p {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-body);
     line-height: var(--urdu-lh-body);
     letter-spacing: 0;
   }
   html[lang="ur"] .methodology-hero-meta,
   html[lang="ur"] .ask-hero-trust {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .methodology-index summary {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .methodology-index nav a {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
   }
   html[lang="ur"] .methodology-index-note {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-body);
   }
   html[lang="ur"] .methodology-principle-kicker,
   html[lang="ur"] .methodology-reference-label {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
@@ -2213,87 +2330,89 @@
   html[lang="ur"] .methodology-principle h2,
   html[lang="ur"] .methodology-reference-card h2,
   html[lang="ur"] .methodology-contact-card h2 {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-h3);
     line-height: var(--urdu-lh-card-heading);
+    font-weight: 600;
     letter-spacing: 0;
   }
   html[lang="ur"] .methodology-principle p:last-child,
   html[lang="ur"] .methodology-reference-card p:last-child,
   html[lang="ur"] .methodology-contact-card p:not(.methodology-reference-label) {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-body);
     line-height: var(--urdu-lh-body);
   }
   html[lang="ur"] .methodology-question-link {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
   }
   html[lang="ur"] .ask-trust-note p {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-body);
     line-height: var(--urdu-lh-body);
   }
   html[lang="ur"] .ask-form-steps {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .ask-attachment-note {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-body);
   }
   html[lang="ur"] .ask-submit-button {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
+    font-weight: 600;
     letter-spacing: 0;
     text-transform: none;
     padding-block: 0.65rem;
   }
   html[lang="ur"] .platform-error-kicker {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .platform-error-card h1 {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-heading);
     font-size: var(--urdu-size-h2);
     line-height: var(--urdu-lh-heading);
     letter-spacing: 0;
   }
   html[lang="ur"] .platform-error-card p:not(.platform-error-kicker) {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-body);
     font-size: var(--urdu-size-body);
     line-height: var(--urdu-lh-body);
   }
   html[lang="ur"] .platform-error-action {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-btn);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
   }
   html[lang="ur"] .back-to-top {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
     text-transform: none;
-    padding-block: 0.35rem;
+    padding-block: 0.4rem;
   }
   html[lang="ur"] .floating-channel-pill {
-    font-family: var(--font-urdu);
+    font-family: var(--font-urdu-ui);
     font-size: var(--urdu-size-label);
     line-height: var(--urdu-lh-ui);
     letter-spacing: 0;
-    padding-block: 0.35rem;
+    padding-block: 0.4rem;
   }
 
   /* Dark Mode Parity (Midnight Navy & Deep Ocean Liquid Glass) */

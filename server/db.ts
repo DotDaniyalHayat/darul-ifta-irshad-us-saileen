@@ -712,10 +712,14 @@ let mockDatabase: ReturnType<typeof createDatabase> | undefined;
 export function getDb(): ReturnType<typeof createDatabase> {
   const databaseUrl = process.env.DATABASE_URL;
   if (databaseUrl) {
-    if (!database) {
-      database = createDatabase(databaseUrl);
+    try {
+      if (!database) {
+        database = createDatabase(databaseUrl);
+      }
+      return database;
+    } catch {
+      console.warn("[AI Studio] Database connection failed — using in-memory mock");
     }
-    return database;
   }
 
   if (!mockDatabase) {

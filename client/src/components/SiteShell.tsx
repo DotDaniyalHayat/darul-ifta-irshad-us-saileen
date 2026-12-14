@@ -129,7 +129,7 @@ function InstitutionalLetterhead() {
               className="letterhead-logo h-24 md:h-28 lg:h-32 w-auto object-contain mix-blend-multiply dark:mix-blend-normal"
             />
           </span>
-          <span className="letterhead-logo-caption text-[10px] leading-[15.2px]">Darul Ifta Irshad-us-Saileen</span>
+          <span className="letterhead-logo-caption text-[9px] leading-[15.2px]">Darul Ifta Irshad-us-Saileen</span>
         </Link>
 
         <div className="letterhead-urdu" lang="ur" dir="rtl">
@@ -354,7 +354,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                 <span className="ltr-isolate">+92 333 2617671</span>
               </a>
             </div>
-            <span className="bismillah-script text-center" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</span>
+            <span className="bismillah-script text-center text-[24px]" lang="ar" dir="rtl">بِسْمِ ٱللَّٰهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</span>
             <div className="flex items-center justify-end gap-3 text-white/80">
               <span className={`hidden md:inline text-[#BFDBFE] ${urdu ? "urdu-label" : "text-[11px]"}`}>
                 {institutionalDate.hijri[language]} · {institutionalDate.gregorian[language]}
@@ -617,7 +617,7 @@ export default function SiteShell({ children }: { children: ReactNode }) {
                     transition={APPLE_SPRING_TACTILE}
                     lang={urdu ? "en" : "ur"}
                     dir={urdu ? "ltr" : "rtl"}
-                    className={`apple-press-btn rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-[#BAE6FD] ${urdu ? "h-9 px-2.5 font-sans text-xs font-bold tracking-wide" : "min-h-[2.45rem] py-0.5 urdu-btn px-3"}`}
+                    className={`apple-press-btn rounded-xl border border-[#BFDBFE]/28 bg-white/[0.1] text-[12.6672px] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-md hover:border-[#93C5FD]/60 hover:bg-white/[0.18] hover:text-[#BAE6FD] ${urdu ? "h-9 px-2.5 font-sans font-bold tracking-wide" : "min-h-[2.45rem] py-0.5 urdu-btn px-3"}`}
                     aria-label="Switch language"
                   >
                     {t.lang}

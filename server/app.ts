@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import { createDailyPostStorageKey, inMemoryStorage, storagePut } from "./storage";
 import { createDailyPost, createDailyPostCategory, deleteDailyPost, deleteDailyPostCategory, duplicateDailyPost, getAdminDailyPost, getPublicDailyPost, getWhatsappChannelImportSettings, importWhatsappChannelPost, listAdminDailyPostCategories, listAdminDailyPosts, listPublicDailyPostCategories, listPublicDailyPosts, listRelatedPublicDailyPosts, listWhatsappChannelImportHistory, parseDailyPostCategoryInput, parseDailyPostInput, parseWhatsappImportInput, recordWhatsappImportFailure, updateDailyPost, updateDailyPostCategory, updateWhatsappChannelImportSettings } from "./dailyPosts";
 import { getInstitutionalDateStatus } from "./institutionalDate";
+import { getKarachiPrayerTimesToday } from "./prayerTimes";
 import { getPublicQuestionStatus, parseQuestionInput, submitPublicQuestion } from "./questions";
 import { createScholar, deleteScholar, getPublishedScholar, getScholarById, listAllScholars, listPublishedScholars, parseScholarInput, updateScholar } from "./scholars";
 
@@ -68,6 +69,15 @@ export function createScholarApi({ serverless = false }: { serverless?: boolean 
     } catch {
       return res.json(await getInstitutionalDateStatus({ useOfficialPakistanDecisions: false, fetchSource: async () => { throw new Error("offline"); } }));
     }
+  });
+
+  api.get("/api/prayer-times/today", async (req, res) => {
+    const forceFresh = req.query.fresh === "1";
+    res.setHeader(
+      "Cache-Control",
+      forceFresh ? "no-store" : "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+    );
+    return res.json(await getKarachiPrayerTimesToday({ forceFresh }));
   });
 
   const hasAdministratorAccess = (req: express.Request) => {
